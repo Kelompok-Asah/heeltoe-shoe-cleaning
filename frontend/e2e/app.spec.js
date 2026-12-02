@@ -268,7 +268,7 @@ test.describe('Transaksi dan detail order', () => {
     ).toBeVisible()
 
     await expect(
-      detail.getByText('Sneaker E2E', { exact: true })
+      detail.getByRole('cell', { name: 'Sneaker E2E', exact: true })
     ).toBeVisible()
 
     // Pastikan data pelanggan tampil pada halaman detail.
