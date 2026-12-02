@@ -264,7 +264,7 @@ test.describe('Transaksi dan detail order', () => {
 
     // Pastikan informasi item tampil pada halaman detail.
     await expect(
-      detail.getByText(/Fast Clean/)
+      detail.getByText('Fast Clean', { exact: true })
     ).toBeVisible()
 
     await expect(
