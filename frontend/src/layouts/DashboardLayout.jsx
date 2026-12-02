@@ -25,6 +25,7 @@ const NAV_GROUPS = [
       { path: 'kasir', label: 'Order baru', icon: '+', roles: ['frontoffice'] },
       { path: 'orders', label: 'Semua order', icon: '☷', roles: ['frontoffice', 'backoffice'] },
       { path: 'produksi', label: 'Produksi', icon: '▥', roles: ['frontoffice', 'backoffice'] },
+      { path: 'tugas', label: 'Tugas pengerjaan', icon: '✓', roles: ['frontoffice', 'backoffice'] },
       { path: 'dispatch', label: 'Delivery & dispatch', icon: '🚚', roles: ['frontoffice', 'backoffice'] },
       { path: 'kurir', label: 'Tugas saya', icon: '🛵', roles: ['kurir'] },
       { path: 'dispute', label: 'Dispute', icon: '⚠', roles: ['frontoffice', 'backoffice'] },

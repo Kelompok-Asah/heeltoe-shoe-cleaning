@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const { all, get, run, tx, getSetting } = require('../db');
 const { bad, notFound, forbidden, now, today, addDays, normPhone, rupiah } = require('../lib/util');
 const inventory = require('./inventory');
+const tasks = require('./tasks');
 const qris = require('../lib/qris');
 
 const STATUS = {
@@ -139,6 +140,7 @@ function createOrder({ customer, items = [], discount = 0, deliveryFee = 0, retu
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       code, customerId, status, source, returnMethod, address, discount, deliveryFee, notes, user ? user.id : null, t, t).lastInsertRowid);
     const { subtotal, due } = writeItems(id, norm);
+    tasks.syncOrderTasks(id);
     run('UPDATE orders SET subtotal = ?, due_date = ? WHERE id = ?', subtotal, due, id);
     const total = recalcTotal(id);
     if (discount > subtotal + deliveryFee) throw bad('Diskon melebihi nilai order');
@@ -154,6 +156,9 @@ function updateOrder(orderId, { items, discount, deliveryFee, returnMethod, addr
     const norm = normalizeItems(items);
     if (!norm.length && o.status !== 'BOOKED') throw bad('Order harus memiliki minimal satu item');
     const { subtotal, due } = writeItems(orderId, norm);
+    // Item hanya bisa diubah sebelum pencucian, jadi tugas baru selalu lahir
+    // sebagai PENDING; penugasan dan status tugas lama tetap dipertahankan.
+    tasks.syncOrderTasks(orderId);
     const rm = returnMethod || o.return_method;
     const addr = address !== undefined ? address : o.address;
     if (rm === 'DELIVERY' && !addr) throw bad('Alamat antar wajib diisi untuk layanan antar');
@@ -210,6 +215,14 @@ function changeStatus(orderId, to, { user = null, note = null, system = false } 
 
     run('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?', to, now(), orderId);
     log(orderId, to, note, userName);
+
+    // Merapikan tugas yang tertinggal. Perubahan status order selalu tindakan
+    // sadar staf, dan tiap tugas yang ikut berubah dicatat di order_logs.
+    // Order masuk QC -> pekerjaan yang belum ditandai ikut menunggu diperiksa;
+    // order lolos QC -> sisa pemeriksaan dianggap selesai.
+    if (to === 'QC') tasks.closeOpenTasks(orderId, 'WAITING_QC', { user });
+    if (to === 'READY') tasks.closeOpenTasks(orderId, 'COMPLETED', { user, includeQc: true });
+    if (to === 'CANCELLED') tasks.closeOpenTasks(orderId, 'CANCELLED', { user, includeQc: true });
 
     if (to === 'READY' && o.return_method === 'DELIVERY') {
       const active = get(`SELECT id FROM deliveries WHERE order_id = ? AND type = 'DROPOFF' AND status IN ('PENDING','ASSIGNED','ON_THE_WAY')`, orderId);
@@ -421,6 +434,9 @@ function orderFull(id) {
     payments: all(`SELECT p.*, u.name AS user_name FROM payments p LEFT JOIN users u ON u.id = p.user_id WHERE order_id = ? ORDER BY p.id`, id),
     deliveries: all(`SELECT d.*, u.name AS courier_name FROM deliveries d LEFT JOIN users u ON u.id = d.courier_id WHERE order_id = ? ORDER BY d.id`, id),
     disputes: all('SELECT id, code, category, status, resolution, refund_amount, created_at FROM disputes WHERE order_id = ? ORDER BY id', id),
+    tasks: tasks.listOrderTasks(id),
+    units: tasks.listUnits(id),
+    progress: tasks.orderProgress(id),
     materials: all(
       `SELECT i.name, i.unit, SUM(m.qty) AS qty, ROUND(SUM(m.qty * m.unit_cost)) AS cost
          FROM stock_moves m JOIN items i ON i.id = m.item_id

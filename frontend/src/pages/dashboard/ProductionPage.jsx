@@ -41,6 +41,35 @@ function formatDate(value) {
   })
 }
 
+// Ringkasan tugas per order: berapa tugas layanan yang sudah selesai dari
+// keseluruhan, supaya pengelola melihat progres tanpa membuka detail order.
+function TaskProgress({ order }) {
+  const total = Number(order.task_total) || 0
+
+  if (!total) return <span className="muted">-</span>
+
+  const done = Number(order.task_done) || 0
+  const working = Number(order.task_working) || 0
+  const waitingQc = Number(order.task_waiting_qc) || 0
+  const tone = done === total ? 'b-ok' : working > 0 ? 'b-brand' : waitingQc > 0 ? 'b-info' : 'b-warn'
+
+  return (
+    <>
+      <span className={`badge ${tone}`}>
+        {done}/{total} lolos QC
+      </span>
+
+      {working > 0 && (
+        <div className="small muted">{working} sedang dikerjakan</div>
+      )}
+
+      {waitingQc > 0 && (
+        <div className="small muted">{waitingQc} menunggu QC</div>
+      )}
+    </>
+  )
+}
+
 export default function ProductionPage() {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
@@ -291,6 +320,7 @@ export default function ProductionPage() {
                     <th>Nomor order</th>
                     <th>Pelanggan</th>
                     <th>Sepatu & layanan</th>
+                    <th>Progres tugas</th>
                     <th>Status</th>
                     <th>Estimasi</th>
                     <th className="right">Total</th>
@@ -327,6 +357,10 @@ export default function ProductionPage() {
 
                         <td>
                           {order.items_text || '-'}
+                        </td>
+
+                        <td className="small nowrap">
+                          <TaskProgress order={order} />
                         </td>
 
                         <td>

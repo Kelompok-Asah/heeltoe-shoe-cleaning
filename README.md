@@ -10,6 +10,7 @@ Full-stack web application untuk mendukung operasional UMKM **HeelToe Shoe Clean
 - **Autentikasi dan hak akses:** Admin/Pemilik, Front Office, Back Office, dan Kurir.
 - **Kasir dan order:** pelanggan, pembuatan order, pembayaran DP, tunai, kembalian, QRIS, dan nota.
 - **Produksi dan QC:** penerimaan order, proses pencucian, pemeriksaan kualitas, dan cuci ulang.
+- **Progress tracking dan pembagian tugas:** kode unik per barang beserta label cetak ber-QR, beberapa tugas layanan dalam satu barang yang ditugaskan kepada staf berbeda, status pengerjaan per tugas, antrian berdasarkan target penyelesaian, serta pemeriksaan QC per layanan dengan form catatan.
 - **Inventori LIFO:** barang, batch stok, pembelian, pemakaian bahan otomatis berdasarkan resep/BOM, dan stok opname.
 - **Layanan dan resep:** pengelolaan layanan, harga, durasi, bahan, HPP, dan margin.
 - **Delivery dan dispatch:** penjadwalan, penugasan kurir, penjemputan, pengantaran, dan COD.
@@ -39,6 +40,70 @@ SQLite (node:sqlite)
 - Database: SQLite melalui modul bawaan `node:sqlite`.
 - Frontend production disajikan oleh `server.js` dari `frontend/dist`.
 - Folder `public/` root berisi implementasi HTML/CSS/JavaScript lama yang dipertahankan untuk referensi transisi. Folder tersebut tidak dihapus dan bukan lagi entry point frontend production React.
+
+## Progress tracking dan pembagian tugas
+
+Unit kerja di toko adalah **barang fisik**, bukan baris nota: satu sepatu dapat membutuhkan cuci dan reparasi yang dikerjakan staf berbeda. Karena itu `order_items` (sumber harga) diturunkan menjadi tabel pelacakan tersendiri.
+
+```text
+orders
+└── order_items            baris nota: layanan, qty, harga
+    ↓ diturunkan otomatis
+    order_units            barang fisik (kode BRG-00001, label, nomor rak)
+    └── order_tasks        1 barang × 1 layanan = 1 tugas (penanggung jawab + status)
+        └── task_reviews   catatan pemeriksaan QC per tugas
+```
+
+Baris nota dengan nama barang yang sama digabung menjadi satu unit. Jumlah unit per barang mengikuti qty terbanyak pada satu layanan. Tugas dibentuk ulang setiap kali item order diubah, namun penugasan staf, status pengerjaan, kode barang, dan nomor rak yang sudah ada tetap dipertahankan.
+
+### Kode barang dan label cetak
+
+Sepatu antar pelanggan sering mirip dan mudah tertukar, sehingga tiap barang menerima **kode unik global** berformat `BRG-00001`. Kode dicetak sebagai label untuk ditempel atau digantung pada sepatu, memuat nama usaha, kode, nama barang, nama pelanggan, nomor order, dan QR code. QR tersebut membuka halaman order dengan barang yang bersangkutan disorot, dan dapat dipindai memakai kamera ponsel biasa tanpa alat pemindai khusus.
+
+Kode diisi ulang otomatis setiap aplikasi dijalankan bila ada barang yang kodenya masih kosong.
+
+### Alur status tugas
+
+```text
+Menunggu ──► Sedang dikerjakan ──► Menunggu QC ──► Lolos QC
+                     ▲                   │
+                     └─── QC minta diulang
+```
+
+Pengerja menandai pekerjaannya selesai (`WAITING_QC`), lalu QC memeriksa **tiap layanan secara terpisah** dan mengisi form catatan. Bila pekerjaan harus diulang, catatan wajib diisi dan tugas kembali ke `IN_PROGRESS` tanpa mengubah penanggung jawabnya. Setiap pemeriksaan tersimpan di `task_reviews` lengkap dengan hasil, catatan, nama pemeriksa, dan waktunya, sehingga riwayat pengulangan tetap terbaca.
+
+### Hubungan dengan status order
+
+Ketika seluruh tugas lolos QC, API mengembalikan `progress.suggested_status` sebagai **saran**; status order tetap dinaikkan oleh staf melalui endpoint status order yang sudah ada. Sebaliknya, saat staf menaikkan status order, tugas yang tertinggal ikut dirapikan: order masuk `QC` membuat pekerjaan yang belum ditandai menjadi `WAITING_QC`, order `READY` menutup sisa pemeriksaan, dan pembatalan order membatalkan tugasnya. Setiap perubahan tersebut dicatat di `order_logs`.
+
+### Endpoint
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| `GET` | `/api/orders/:id/tasks` | Tugas, unit, dan ringkasan progres satu order |
+| `GET` | `/api/tasks/queue` | Antrian tugas tanpa penanggung jawab |
+| `GET` | `/api/tasks/qc-queue` | Antrian pekerjaan yang menunggu diperiksa |
+| `GET` | `/api/my/tasks` | Tugas milik staf yang sedang login |
+| `GET` | `/api/tasks/:id/reviews` | Riwayat pemeriksaan QC satu tugas |
+| `POST` | `/api/tasks/:id/assign` | Menugaskan, mengambil, atau melepas tugas |
+| `POST` | `/api/tasks/:id/status` | Memperbarui status pengerjaan tugas |
+| `POST` | `/api/tasks/:id/review` | Menyimpan hasil QC (`PASS` / `FAIL`) beserta catatan |
+
+`GET /api/orders/:id` juga mengembalikan `tasks`, `units` (beserta QR label), dan `progress`.
+
+### Hak akses
+
+Admin selalu diizinkan. Kurir tidak memiliki akses ke tugas produksi dan tidak dapat ditugaskan.
+
+| Tindakan | Admin | Back office | Front office |
+|---|---|---|---|
+| Menugaskan staf lain | Ya | Tidak | Tidak |
+| Mengambil tugas tanpa penanggung jawab | Ya | Ya, untuk dirinya sendiri | Ya, untuk dirinya sendiri |
+| Melepas tugas | Ya | Hanya tugas miliknya | Hanya tugas miliknya |
+| Mengubah status tugas | Ya | Hanya tugas miliknya | Hanya tugas miliknya |
+| Memeriksa QC | Ya | Ya | Tidak |
+
+Tugas tanpa penanggung jawab otomatis menjadi milik staf yang memulainya, sehingga tidak ada pekerjaan berjalan tanpa penanggung jawab. QC boleh memeriksa pekerjaannya sendiri; pembatasan tersebut dilonggarkan karena jumlah staf toko terbatas.
 
 ## Persyaratan
 
@@ -100,7 +165,13 @@ npm run build
 npm run lint:frontend
 ```
 
-Jumlah pengujian yang sudah lulus pada saat repository disiapkan: **10 backend tests** dan **35 Playwright E2E tests**. Jalankan kembali tes setelah setiap perubahan; angka tersebut bukan jaminan hasil tes di masa mendatang.
+Jumlah pengujian backend yang lulus saat ini: **43 tests** (10 alur bisnis inti, 16 lapisan data progress tracking dan QC, 17 API tugas dan QC). Jalankan kembali tes setelah setiap perubahan; angka tersebut bukan jaminan hasil tes di masa mendatang.
+
+Playwright E2E memerlukan unduhan browser terlebih dahulu:
+
+```powershell
+npx --prefix frontend playwright install
+```
 
 ## Database dan data lokal
 

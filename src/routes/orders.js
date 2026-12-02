@@ -65,7 +65,11 @@ module.exports = (r) => {
               c.name AS customer_name, c.phone AS customer_phone,
               (SELECT COALESCE(SUM(amount), 0) FROM payments p WHERE p.order_id = o.id AND p.status = 'PAID' AND p.method <> 'REFUND') AS paid,
               (SELECT GROUP_CONCAT(qty || '× ' || service_name, ', ') FROM order_items i WHERE i.order_id = o.id) AS items_text,
-              (SELECT COALESCE(SUM(qty), 0) FROM order_items i WHERE i.order_id = o.id) AS pairs
+              (SELECT COALESCE(SUM(qty), 0) FROM order_items i WHERE i.order_id = o.id) AS pairs,
+              (SELECT COUNT(*) FROM order_tasks t WHERE t.order_id = o.id AND t.status <> 'CANCELLED') AS task_total,
+              (SELECT COUNT(*) FROM order_tasks t WHERE t.order_id = o.id AND t.status = 'COMPLETED') AS task_done,
+              (SELECT COUNT(*) FROM order_tasks t WHERE t.order_id = o.id AND t.status = 'IN_PROGRESS') AS task_working,
+              (SELECT COUNT(*) FROM order_tasks t WHERE t.order_id = o.id AND t.status = 'WAITING_QC') AS task_waiting_qc
          FROM orders o JOIN customers c ON c.id = o.customer_id
         ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
         ORDER BY o.id DESC LIMIT 300`, ...params);
@@ -77,6 +81,12 @@ module.exports = (r) => {
     const base = getSetting('public_url', '').replace(/\/$/, '');
     o.track_url = `${base}/lacak?kode=${encodeURIComponent(o.code)}`;
     o.track_qr_svg = qr.toSvg(o.track_url, { level: 'M', border: 2 });
+    // QR label barang: dipindai staf dengan kamera HP biasa untuk langsung
+    // membuka order ini dengan barang yang bersangkutan disorot.
+    o.units = o.units.map((u) => {
+      const url = `${base}/app/order/${o.id}?barang=${encodeURIComponent(u.code || '')}`;
+      return { ...u, label_url: url, label_qr_svg: qr.toSvg(url, { level: 'M', border: 1 }) };
+    });
     return o;
   });
 

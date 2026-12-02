@@ -261,12 +261,126 @@ CREATE TABLE IF NOT EXISTS contact_messages (
 );
 `;
 
+// v2 — progress tracking per barang.
+// Unit kerja toko adalah barang fisik, bukan baris nota: satu sepatu bisa butuh
+// cuci dan reparasi yang dikerjakan staf berbeda. order_items tetap menjadi
+// sumber harga; dua tabel di bawah adalah turunannya untuk pelacakan pengerjaan.
+const SCHEMA_V2 = `
+CREATE TABLE IF NOT EXISTS order_units (
+  id            INTEGER PRIMARY KEY,
+  order_id      INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  label         TEXT NOT NULL,
+  ordinal       INTEGER NOT NULL DEFAULT 0,
+  note          TEXT,
+  rack_location TEXT,
+  created_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_order_units_order ON order_units (order_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_order_units_slot ON order_units (order_id, label, ordinal);
+CREATE INDEX IF NOT EXISTS idx_order_units_rack ON order_units (rack_location);
+
+CREATE TABLE IF NOT EXISTS order_tasks (
+  id            INTEGER PRIMARY KEY,
+  order_id      INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  unit_id       INTEGER NOT NULL REFERENCES order_units(id) ON DELETE CASCADE,
+  order_item_id INTEGER REFERENCES order_items(id) ON DELETE SET NULL,
+  service_id    INTEGER NOT NULL REFERENCES services(id),
+  service_name  TEXT NOT NULL,
+  assigned_to   INTEGER REFERENCES users(id),
+  status        TEXT NOT NULL DEFAULT 'PENDING'
+                CHECK (status IN ('PENDING','IN_PROGRESS','COMPLETED','CANCELLED')),
+  started_at    TEXT,
+  finished_at   TEXT,
+  created_at    TEXT NOT NULL,
+  updated_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_order_tasks_order ON order_tasks (order_id);
+CREATE INDEX IF NOT EXISTS idx_order_tasks_unit ON order_tasks (unit_id);
+CREATE INDEX IF NOT EXISTS idx_order_tasks_staff ON order_tasks (assigned_to, status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_order_tasks_slot ON order_tasks (unit_id, service_id);
+`;
+
+// v3 — kode barang yang dicetak, dan QC per layanan.
+// Sepatu antar pelanggan mudah tertukar, jadi tiap barang mendapat kode unik
+// global yang ditempel secara fisik. Pekerja menandai pekerjaannya selesai,
+// lalu QC memeriksa tiap layanan dan mencatat hasilnya di task_reviews.
+// Tabel order_tasks dibangun ulang karena CHECK status bertambah WAITING_QC —
+// SQLite tidak bisa mengubah CHECK lewat ALTER TABLE.
+const SCHEMA_V3 = `
+ALTER TABLE order_units ADD COLUMN code TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_order_units_code ON order_units (code);
+
+CREATE TABLE order_tasks_v3 (
+  id            INTEGER PRIMARY KEY,
+  order_id      INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  unit_id       INTEGER NOT NULL REFERENCES order_units(id) ON DELETE CASCADE,
+  order_item_id INTEGER REFERENCES order_items(id) ON DELETE SET NULL,
+  service_id    INTEGER NOT NULL REFERENCES services(id),
+  service_name  TEXT NOT NULL,
+  assigned_to   INTEGER REFERENCES users(id),
+  status        TEXT NOT NULL DEFAULT 'PENDING'
+                CHECK (status IN ('PENDING','IN_PROGRESS','WAITING_QC','COMPLETED','CANCELLED')),
+  started_at    TEXT,
+  finished_at   TEXT,
+  created_at    TEXT NOT NULL,
+  updated_at    TEXT NOT NULL
+);
+INSERT INTO order_tasks_v3
+  (id, order_id, unit_id, order_item_id, service_id, service_name, assigned_to, status, started_at, finished_at, created_at, updated_at)
+  SELECT id, order_id, unit_id, order_item_id, service_id, service_name, assigned_to, status, started_at, finished_at, created_at, updated_at
+    FROM order_tasks;
+DROP TABLE order_tasks;
+ALTER TABLE order_tasks_v3 RENAME TO order_tasks;
+CREATE INDEX IF NOT EXISTS idx_order_tasks_order ON order_tasks (order_id);
+CREATE INDEX IF NOT EXISTS idx_order_tasks_unit ON order_tasks (unit_id);
+CREATE INDEX IF NOT EXISTS idx_order_tasks_staff ON order_tasks (assigned_to, status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_order_tasks_slot ON order_tasks (unit_id, service_id);
+
+CREATE TABLE IF NOT EXISTS task_reviews (
+  id              INTEGER PRIMARY KEY,
+  order_id        INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  task_id         INTEGER NOT NULL REFERENCES order_tasks(id) ON DELETE CASCADE,
+  result          TEXT NOT NULL CHECK (result IN ('PASS','FAIL')),
+  note            TEXT,
+  checked_by      INTEGER REFERENCES users(id),
+  checked_by_name TEXT NOT NULL,
+  created_at      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_task_reviews_task ON task_reviews (task_id, id);
+CREATE INDEX IF NOT EXISTS idx_task_reviews_order ON task_reviews (order_id);
+`;
+
 function migrate() {
-  const v = db.prepare('PRAGMA user_version').get().user_version;
+  let v = db.prepare('PRAGMA user_version').get().user_version;
   if (v < 1) {
     db.exec(SCHEMA);
     db.exec('PRAGMA user_version = 1');
+    v = 1;
   }
+  if (v < 2) {
+    db.exec(SCHEMA_V2);
+    db.exec('PRAGMA user_version = 2');
+    // require di dalam fungsi: services/tasks.js memuat modul ini, dan migrate()
+    // selalu dipanggil setelah db.js selesai dimuat.
+    require('./services/tasks').backfillExisting();
+    v = 2;
+  }
+  if (v < 3) {
+    // Pembangunan ulang tabel harus di luar transaksi dan tanpa penegakan FK.
+    db.exec('PRAGMA foreign_keys = OFF');
+    try {
+      db.exec(SCHEMA_V3);
+    } finally {
+      db.exec('PRAGMA foreign_keys = ON');
+    }
+    db.exec('PRAGMA user_version = 3');
+  }
+  // Pengisian kode barang sengaja dijalankan setiap start, bukan sekali saat
+  // migrasi. Perubahan struktur tidak bisa diulang, tetapi pengisian data bisa
+  // gagal di tengah jalan — kalau nomor versi sudah terlanjur naik, baris yang
+  // belum terisi tidak akan pernah diperbaiki. Query ini murah: hanya mencari
+  // kode yang masih kosong.
+  require('./services/tasks').backfillUnitCodes();
 }
 
 function getSetting(key, fallback = null) {

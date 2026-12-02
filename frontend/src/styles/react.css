@@ -810,3 +810,123 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ---------- Progress tracking: barang, tugas, dan QC ---------- */
+
+.task-unit {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.task-unit-active {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 25%, transparent);
+}
+
+.task-unit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.task-unit-code {
+  background: var(--chip, rgba(127, 127, 127, .14));
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-weight: 600;
+}
+
+.qc-form {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--chip, rgba(127, 127, 127, .07));
+  max-width: 420px;
+}
+
+.qc-form-row {
+  display: flex;
+  gap: 16px;
+  margin: 8px 0 10px;
+}
+
+.qc-form textarea {
+  width: 100%;
+}
+
+.qc-history {
+  margin: 10px 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.qc-history li {
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Label barang yang ditempel ke sepatu. Hanya tampil saat dicetak. */
+#label-print-area {
+  display: none;
+}
+
+.shoe-label {
+  text-align: center;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: #000;
+}
+
+.shoe-label-shop {
+  font-size: 10pt;
+  font-weight: 700;
+}
+
+.shoe-label-code {
+  font-size: 20pt;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 2mm 0;
+}
+
+.shoe-label-name {
+  font-size: 11pt;
+  font-weight: 600;
+}
+
+.shoe-label-meta {
+  font-size: 9pt;
+  margin-top: 1mm;
+}
+
+.shoe-label-qr {
+  margin: 2mm auto 0;
+  width: 28mm;
+}
+
+.shoe-label-qr svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media print {
+  body.printing-label {
+    background: #fff !important;
+  }
+
+  body.printing-label > *:not(#label-print-area) {
+    display: none !important;
+  }
+
+  body.printing-label #label-print-area {
+    display: block !important;
+    width: 50mm;
+    margin: 0;
+  }
+}
