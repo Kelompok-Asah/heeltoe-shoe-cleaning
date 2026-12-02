@@ -17,6 +17,7 @@ const router = new Router();
 require('./src/routes/public')(router);
 require('./src/routes/auth')(router);
 require('./src/routes/orders')(router);
+require('./src/routes/tasks')(router);
 require('./src/routes/inventory')(router);
 require('./src/routes/admin')(router);
 

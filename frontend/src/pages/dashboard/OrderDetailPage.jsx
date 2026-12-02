@@ -10,6 +10,7 @@ import {
 
 import { api, formatRupiah } from '../../services/api'
 import PaymentModal from '../../components/orders/PaymentModal'
+import OrderTasksPanel from '../../components/orders/OrderTasksPanel'
 
 const STATUS_LABEL = {
   BOOKED: 'Menunggu dijemput',
@@ -951,6 +952,13 @@ async function createDispute(event) {
               </div>
             </div>
           </section>
+
+          <OrderTasksPanel
+            order={order}
+            user={user}
+            info={info}
+            onChanged={refreshOrder}
+          />
 
           <section className="card">
             <div className="card-head">

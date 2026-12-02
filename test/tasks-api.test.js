@@ -1,0 +1,343 @@
+'use strict';
+// Tes API progress tracking: pembagian tugas multi-pengerja, pembaruan status
+// tiap tugas, dan pembatasan hak akses per peran.
+// Jalankan: npm test
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const path = require('node:path');
+const fs = require('node:fs');
+const os = require('node:os');
+
+const PORT = 3000 + Math.floor(Math.random() * 1000) + 2500;
+const BASE = `http://127.0.0.1:${PORT}`;
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-tasks-api-'));
+let proc;
+
+async function api(method, url, body, cookie) {
+  const res = await fetch(BASE + url, {
+    method,
+    headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json();
+  return { status: res.status, data, cookie: (res.headers.get('set-cookie') || '').split(';')[0] };
+}
+async function login(u, p) {
+  const r = await api('POST', '/api/auth/login', { username: u, password: p });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  return r.cookie;
+}
+
+let admin, fo, bo, kurir;
+let foId, boId;
+let svc = {};
+
+// Satu sepatu dengan dua layanan: skenario inti pembagian tugas multi-pengerja.
+async function newOrder(shoe = 'Adidas Samba cokelat') {
+  const r = await api('POST', '/api/orders', {
+    customer: { name: 'Pelanggan Uji', phone: '081288880001', address: 'Jl. Uji 2' },
+    items: [
+      { service_id: svc.DEEP, shoe, qty: 1 },
+      { service_id: svc.RGLU, shoe, qty: 1 },
+    ],
+  }, fo);
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  return r.data;
+}
+
+before(async () => {
+  proc = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(__dirname, '..', 'server.js')], {
+    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: path.join(tmp, 'test.db'), SEED_DEMO: '0' },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  await new Promise((resolve, reject) => {
+    proc.stdout.on('data', (d) => { if (String(d).includes('berjalan')) resolve(); });
+    proc.on('exit', (c) => reject(new Error('server exit ' + c)));
+  });
+  admin = await login('admin', 'admin123');
+  fo = await login('fo', 'fo123');
+  bo = await login('bo', 'bo123');
+  kurir = await login('kurir1', 'kurir123');
+
+  const users = (await api('GET', '/api/users', null, admin)).data;
+  foId = users.find((u) => u.username === 'fo').id;
+  boId = users.find((u) => u.username === 'bo').id;
+  for (const s of (await api('GET', '/api/public/services')).data) svc[s.code] = s.id;
+});
+
+after(async () => {
+  if (proc && proc.exitCode === null && proc.signalCode === null) {
+    const exited = new Promise((resolve) => proc.once('exit', resolve));
+    proc.kill();
+    await exited;
+  }
+  await fs.promises.rm(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+});
+
+test('order baru otomatis memiliki tugas, kurir tidak boleh mengaksesnya', async () => {
+  const order = await newOrder();
+  assert.equal(order.tasks.length, 2, 'detail order ikut membawa daftar tugas');
+  assert.equal(order.units.length, 1, 'dua layanan pada satu sepatu = satu unit barang');
+  assert.equal(order.progress.total, 2);
+
+  const r = await api('GET', `/api/orders/${order.id}/tasks`, null, bo);
+  assert.equal(r.status, 200);
+  assert.equal(r.data.tasks.length, 2);
+
+  assert.equal((await api('GET', `/api/orders/${order.id}/tasks`, null, kurir)).status, 403);
+  assert.equal((await api('GET', `/api/orders/${order.id}/tasks`)).status, 401);
+});
+
+test('admin membagi satu pesanan kepada dua staf berbeda', async () => {
+  const order = await newOrder();
+  const [cuci, reparasi] = order.tasks;
+
+  const a = await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: boId }, admin);
+  assert.equal(a.status, 200, JSON.stringify(a.data));
+  const b = await api('POST', `/api/tasks/${reparasi.id}/assign`, { user_id: foId }, admin);
+  assert.equal(b.status, 200);
+
+  const list = b.data.tasks;
+  assert.equal(list.find((t) => t.id === cuci.id).assigned_to, boId);
+  assert.equal(list.find((t) => t.id === reparasi.id).assigned_to, foId);
+  assert.equal(list.find((t) => t.id === cuci.id).staff_name, 'Dimas (Back Office)');
+});
+
+test('staf tidak boleh menugaskan staf lain, tetapi boleh mengambil tugas kosong', async () => {
+  const order = await newOrder();
+  const [cuci] = order.tasks;
+
+  const tolak = await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: boId }, fo);
+  assert.equal(tolak.status, 403, 'fo tidak boleh menugaskan bo');
+
+  const ambil = await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: foId }, fo);
+  assert.equal(ambil.status, 200, 'fo boleh mengambil tugas kosong untuk dirinya');
+  assert.equal(ambil.data.tasks.find((t) => t.id === cuci.id).assigned_to, foId);
+
+  const rebut = await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: boId }, bo);
+  assert.equal(rebut.status, 403, 'bo tidak boleh merebut tugas milik fo');
+
+  const lepas = await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: null }, fo);
+  assert.equal(lepas.status, 200, 'pemilik boleh melepas tugasnya sendiri');
+  assert.equal(lepas.data.tasks.find((t) => t.id === cuci.id).assigned_to, null);
+});
+
+test('kurir tidak bisa ditugaskan ke pekerjaan produksi', async () => {
+  const order = await newOrder();
+  const users = (await api('GET', '/api/users', null, admin)).data;
+  const kurirId = users.find((u) => u.username === 'kurir1').id;
+  const r = await api('POST', `/api/tasks/${order.tasks[0].id}/assign`, { user_id: kurirId }, admin);
+  assert.equal(r.status, 400);
+  assert.match(r.data.error || '', /Kurir tidak menangani/);
+});
+
+test('alur tugas lewat API: dikerjakan, ditandai selesai, lalu diperiksa QC', async () => {
+  const order = await newOrder();
+  const [cuci] = order.tasks;
+  await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: boId }, admin);
+
+  const mulai = await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'IN_PROGRESS' }, bo);
+  assert.equal(mulai.status, 200, JSON.stringify(mulai.data));
+  const berjalan = mulai.data.tasks.find((t) => t.id === cuci.id);
+  assert.equal(berjalan.status, 'IN_PROGRESS');
+  assert.equal(berjalan.status_label, 'Sedang dikerjakan');
+  assert.ok(berjalan.started_at);
+
+  // Pekerja menandai pekerjaannya selesai; belum terhitung beres.
+  const tandai = await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'WAITING_QC' }, bo);
+  assert.equal(tandai.status, 200);
+  assert.equal(tandai.data.progress.waiting_qc, 1);
+  assert.equal(tandai.data.progress.done, 0, 'menunggu QC belum terhitung selesai');
+
+  const qc = await api('POST', `/api/tasks/${cuci.id}/review`,
+    { result: 'PASS', note: 'Hasil cuci rapi, tidak ada noda tersisa' }, bo);
+  assert.equal(qc.status, 200, JSON.stringify(qc.data));
+  const diperiksa = qc.data.tasks.find((t) => t.id === cuci.id);
+  assert.equal(diperiksa.status, 'COMPLETED');
+  assert.equal(diperiksa.status_label, 'Lolos QC');
+  assert.equal(diperiksa.qc_result, 'PASS');
+  assert.equal(diperiksa.qc_by, 'Dimas (Back Office)');
+  assert.ok(diperiksa.qc_at, 'tanggal pemeriksaan tercatat');
+  assert.equal(qc.data.progress.done, 1);
+  assert.equal(qc.data.progress.percent, 50);
+});
+
+test('QC gagal mengembalikan pekerjaan, riwayat pemeriksaan tersimpan lengkap', async () => {
+  const order = await newOrder('Mizuno Runner');
+  const [cuci] = order.tasks;
+  await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: boId }, admin);
+  await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'IN_PROGRESS' }, bo);
+  await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'WAITING_QC' }, bo);
+
+  const kosong = await api('POST', `/api/tasks/${cuci.id}/review`, { result: 'FAIL' }, admin);
+  assert.equal(kosong.status, 400, 'alasan wajib diisi saat pekerjaan ditolak');
+
+  const gagal = await api('POST', `/api/tasks/${cuci.id}/review`,
+    { result: 'FAIL', note: 'Midsole masih kuning, mohon diulang' }, admin);
+  assert.equal(gagal.status, 200, JSON.stringify(gagal.data));
+  assert.equal(gagal.data.tasks.find((t) => t.id === cuci.id).status, 'IN_PROGRESS');
+
+  await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'WAITING_QC' }, bo);
+  await api('POST', `/api/tasks/${cuci.id}/review`, { result: 'PASS', note: 'Sudah bersih' }, admin);
+
+  const riwayat = await api('GET', `/api/tasks/${cuci.id}/reviews`, null, bo);
+  assert.equal(riwayat.status, 200);
+  assert.equal(riwayat.data.length, 2);
+  assert.equal(riwayat.data[0].result, 'PASS');
+  assert.equal(riwayat.data[1].result, 'FAIL');
+  assert.equal(riwayat.data[1].note, 'Midsole masih kuning, mohon diulang');
+  assert.equal(riwayat.data[1].checked_by_name, 'Pemilik (Admin)');
+});
+
+test('front office tidak boleh QC, antrian QC memuat pekerjaan siap periksa', async () => {
+  const order = await newOrder('Hoka Clifton');
+  const [cuci] = order.tasks;
+  await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: boId }, admin);
+  await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'IN_PROGRESS' }, bo);
+  await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'WAITING_QC' }, bo);
+
+  const tolak = await api('POST', `/api/tasks/${cuci.id}/review`, { result: 'PASS' }, fo);
+  assert.equal(tolak.status, 403, 'front office tidak menangani QC');
+
+  const antrian = await api('GET', '/api/tasks/qc-queue', null, bo);
+  assert.equal(antrian.status, 200);
+  assert.ok(antrian.data.some((t) => t.id === cuci.id), 'tugas siap periksa masuk antrian QC');
+
+  await api('POST', `/api/tasks/${cuci.id}/review`, { result: 'PASS', note: 'Oke' }, bo);
+  const sesudah = await api('GET', '/api/tasks/qc-queue', null, bo);
+  assert.ok(!sesudah.data.some((t) => t.id === cuci.id), 'yang sudah diperiksa keluar dari antrian');
+});
+
+test('tiap barang punya kode unik yang terbawa sampai daftar tugas', async () => {
+  const satu = await newOrder('Nike Air Max');
+  const dua = await newOrder('Nike Air Max');
+
+  const kodeSatu = satu.units[0].code;
+  const kodeDua = dua.units[0].code;
+
+  assert.match(kodeSatu, /^BRG-\d{5}$/);
+  assert.notEqual(kodeSatu, kodeDua, 'sepatu bermerek sama tetap punya kode berbeda');
+  assert.ok(satu.tasks.every((t) => t.unit_code === kodeSatu), 'tugas membawa kode barangnya');
+});
+
+test('staf lain tidak boleh mengubah status tugas yang bukan miliknya', async () => {
+  const order = await newOrder();
+  const [cuci] = order.tasks;
+  await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: boId }, admin);
+
+  const r = await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'IN_PROGRESS' }, fo);
+  assert.equal(r.status, 403);
+
+  const olehAdmin = await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'IN_PROGRESS' }, admin);
+  assert.equal(olehAdmin.status, 200, 'admin tetap boleh menimpa');
+});
+
+test('tugas kosong otomatis menjadi milik staf yang memulainya', async () => {
+  const order = await newOrder();
+  const [cuci] = order.tasks;
+
+  const langsungSelesai = await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'COMPLETED' }, bo);
+  assert.equal(langsungSelesai.status, 400, 'tidak boleh menyelesaikan tugas yang belum diambil');
+
+  const mulai = await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'IN_PROGRESS' }, bo);
+  assert.equal(mulai.status, 200);
+  assert.equal(mulai.data.tasks.find((t) => t.id === cuci.id).assigned_to, boId);
+});
+
+test('status tugas tidak valid dan lompatan alur ditolak', async () => {
+  const order = await newOrder();
+  const [cuci] = order.tasks;
+  await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: boId }, admin);
+
+  const salah = await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'ENTAH' }, bo);
+  assert.equal(salah.status, 400);
+
+  const lompat = await api('POST', `/api/tasks/${cuci.id}/status`, { status: 'COMPLETED' }, bo);
+  assert.equal(lompat.status, 400);
+  assert.match(lompat.data.error || '', /Tidak bisa mengubah tugas/);
+});
+
+test('daftar tugas saya hanya berisi tugas milik sendiri', async () => {
+  const order = await newOrder('Puma Suede hijau');
+  const [cuci, reparasi] = order.tasks;
+  await api('POST', `/api/tasks/${cuci.id}/assign`, { user_id: boId }, admin);
+  await api('POST', `/api/tasks/${reparasi.id}/assign`, { user_id: foId }, admin);
+
+  const milikBo = (await api('GET', '/api/my/tasks', null, bo)).data;
+  assert.ok(milikBo.some((t) => t.id === cuci.id));
+  assert.ok(!milikBo.some((t) => t.id === reparasi.id), 'tugas milik fo tidak ikut muncul');
+  assert.ok(milikBo.every((t) => t.order_code && t.unit_label), 'bawa konteks order dan nama barang');
+});
+
+test('antrian memuat tugas yang belum ada pemiliknya', async () => {
+  const order = await newOrder('Reebok Club C');
+  const antrian = (await api('GET', '/api/tasks/queue', null, fo)).data;
+  const kode = antrian.filter((t) => t.order_code === order.code);
+  assert.equal(kode.length, 2, 'dua tugas tanpa pemilik masuk antrian');
+
+  await api('POST', `/api/tasks/${order.tasks[0].id}/assign`, { user_id: boId }, admin);
+  const sesudah = (await api('GET', '/api/tasks/queue', null, fo)).data;
+  assert.equal(sesudah.filter((t) => t.order_code === order.code).length, 1,
+    'tugas yang sudah ada pemiliknya keluar dari antrian');
+});
+
+test('semua tugas selesai memunculkan saran kenaikan status order', async () => {
+  const order = await newOrder('Nike Dunk Low');
+  await api('POST', `/api/orders/${order.id}/status`, { status: 'WASHING' }, bo);
+
+  for (const t of order.tasks) {
+    await api('POST', `/api/tasks/${t.id}/assign`, { user_id: boId }, admin);
+    await api('POST', `/api/tasks/${t.id}/status`, { status: 'IN_PROGRESS' }, bo);
+  }
+  const belum = (await api('GET', `/api/orders/${order.id}/tasks`, null, bo)).data;
+  assert.equal(belum.progress.suggested_status, null, 'belum disarankan selagi ada tugas berjalan');
+
+  for (const t of order.tasks) {
+    await api('POST', `/api/tasks/${t.id}/status`, { status: 'WAITING_QC' }, bo);
+  }
+  const menungguQc = (await api('GET', `/api/orders/${order.id}/tasks`, null, bo)).data;
+  assert.equal(menungguQc.progress.suggested_status, null, 'belum disarankan selagi menunggu QC');
+
+  let akhir;
+  for (const t of order.tasks) {
+    akhir = await api('POST', `/api/tasks/${t.id}/review`, { result: 'PASS', note: 'Oke' }, bo);
+  }
+  assert.equal(akhir.data.progress.all_done, true);
+  assert.equal(akhir.data.progress.percent, 100);
+  assert.equal(akhir.data.progress.suggested_status, 'QC', 'saran muncul, bukan perubahan otomatis');
+
+  const masihWashing = (await api('GET', `/api/orders/${order.id}`, null, bo)).data;
+  assert.equal(masihWashing.status, 'WASHING', 'status order tetap menunggu konfirmasi staf');
+});
+
+test('menaikkan status order merapikan tugas yang tertinggal dan tercatat di riwayat', async () => {
+  const order = await newOrder('Vans Authentic');
+  await api('POST', `/api/orders/${order.id}/status`, { status: 'WASHING' }, bo);
+
+  const qc = await api('POST', `/api/orders/${order.id}/status`, { status: 'QC' }, bo);
+  assert.equal(qc.status, 200, JSON.stringify(qc.data));
+  const saatQc = (await api('GET', `/api/orders/${order.id}/tasks`, null, bo)).data;
+  assert.ok(saatQc.tasks.every((t) => t.status === 'WAITING_QC'),
+    'pekerjaan yang belum ditandai ikut menunggu diperiksa');
+
+  await api('POST', `/api/orders/${order.id}/status`, { status: 'READY' }, bo);
+  const saatReady = (await api('GET', `/api/orders/${order.id}/tasks`, null, bo)).data;
+  assert.ok(saatReady.tasks.every((t) => t.status === 'COMPLETED'),
+    'order lolos QC menutup sisa pemeriksaan');
+
+  const detail = (await api('GET', `/api/orders/${order.id}`, null, bo)).data;
+  const jejak = detail.logs.filter((l) => /^Tugas /.test(l.note || ''));
+  assert.equal(jejak.length, 4, 'tiap perubahan tugas meninggalkan catatan');
+});
+
+test('order yang sudah selesai menolak perubahan tugas', async () => {
+  const order = await newOrder('Onitsuka Tiger');
+  await api('POST', `/api/orders/${order.id}/status`, { status: 'CANCELLED' }, fo);
+
+  const sesudah = (await api('GET', `/api/orders/${order.id}/tasks`, null, bo)).data;
+  assert.ok(sesudah.tasks.every((t) => t.status === 'CANCELLED'), 'tugas ikut dibatalkan');
+
+  const r = await api('POST', `/api/tasks/${order.tasks[0].id}/status`, { status: 'IN_PROGRESS' }, admin);
+  assert.equal(r.status, 400);
+});

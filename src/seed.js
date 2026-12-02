@@ -8,6 +8,7 @@ const { now } = require('./lib/util');
 const qris = require('./lib/qris');
 const inventory = require('./services/inventory');
 const orders = require('./services/orders');
+const tasks = require('./services/tasks');
 
 function seed({ demoOrders = true } = {}) {
   if (get('SELECT COUNT(*) AS n FROM users').n > 0) return false;
@@ -135,6 +136,28 @@ function seedDemoOrders() {
     notes: '3 pasang sneakers, minta deep clean',
   });
   orders.createDelivery(c, 'PICKUP', { address: 'Jl. Kenanga 21, Pancoran', phone: '6281211110003', note: 'Booking dari website' });
+
+  // 4) Satu sepatu, dua layanan, dua staf berbeda.
+  // Ini skenario inti progress tracking: cuci dan reparasi pada barang yang sama
+  // berjalan terpisah, sehingga progres tiap tugas terlihat sendiri-sendiri.
+  const cuciId = svc('DEEP');
+  const reparasiId = svc('RGLU');
+  const d = orders.createOrder({
+    customer: { name: 'Citra Lestari', phone: '081211110004', address: 'Jl. Anggrek 8, Mampang' },
+    items: [
+      { service_id: cuciId, shoe: 'Adidas Samba cokelat', qty: 1, condition_note: 'Sol mulai lepas di bagian depan' },
+      { service_id: reparasiId, shoe: 'Adidas Samba cokelat', qty: 1 },
+    ],
+    user: fo,
+  });
+  const dTasks = tasks.listOrderTasks(d);
+  const cuci = dTasks.find((t) => t.service_id === cuciId);
+  const reparasi = dTasks.find((t) => t.service_id === reparasiId);
+  if (cuci) {
+    tasks.setAssignee(cuci.id, bo.id);
+    tasks.setTaskStatus(cuci.id, 'IN_PROGRESS');
+  }
+  if (reparasi) tasks.setAssignee(reparasi.id, fo.id);
 }
 
 module.exports = { seed };
