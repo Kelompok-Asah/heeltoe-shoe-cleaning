@@ -264,11 +264,11 @@ test.describe('Transaksi dan detail order', () => {
 
     // Pastikan informasi item tampil pada halaman detail.
     await expect(
-      detail.getByText(/Fast Clean/)
+      detail.getByText('Fast Clean', { exact: true })
     ).toBeVisible()
 
     await expect(
-      detail.getByText('Sneaker E2E', { exact: true })
+      detail.getByRole('cell', { name: 'Sneaker E2E', exact: true })
     ).toBeVisible()
 
     // Pastikan data pelanggan tampil pada halaman detail.

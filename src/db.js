@@ -352,34 +352,40 @@ CREATE INDEX IF NOT EXISTS idx_task_reviews_order ON task_reviews (order_id);
 
 function migrate() {
   let v = db.prepare('PRAGMA user_version').get().user_version;
+
   if (v < 1) {
     db.exec(SCHEMA);
     db.exec('PRAGMA user_version = 1');
     v = 1;
   }
+
   if (v < 2) {
     db.exec(SCHEMA_V2);
     db.exec('PRAGMA user_version = 2');
-    // require di dalam fungsi: services/tasks.js memuat modul ini, dan migrate()
-    // selalu dipanggil setelah db.js selesai dimuat.
-    require('./services/tasks').backfillExisting();
     v = 2;
   }
+
   if (v < 3) {
-    // Pembangunan ulang tabel harus di luar transaksi dan tanpa penegakan FK.
+    // Rebuild tabel harus di luar transaksi dan tanpa penegakan FK.
     db.exec('PRAGMA foreign_keys = OFF');
+
     try {
       db.exec(SCHEMA_V3);
     } finally {
       db.exec('PRAGMA foreign_keys = ON');
     }
+
     db.exec('PRAGMA user_version = 3');
   }
-  // Pengisian kode barang sengaja dijalankan setiap start, bukan sekali saat
-  // migrasi. Perubahan struktur tidak bisa diulang, tetapi pengisian data bisa
-  // gagal di tengah jalan — kalau nomor versi sudah terlanjur naik, baris yang
-  // belum terisi tidak akan pernah diperbaiki. Query ini murah: hanya mencari
-  // kode yang masih kosong.
+
+  // Backfill harus dilakukan setelah kolom order_units.code tersedia.
+  // Marker hanya disimpan setelah seluruh backfill berhasil.
+  if (getSetting('migration.tasks_backfill_after_v3') !== '1') {
+    require('./services/tasks').backfillExisting();
+    setSetting('migration.tasks_backfill_after_v3', '1');
+  }
+
+  // Isi kembali kode barang yang masih kosong.
   require('./services/tasks').backfillUnitCodes();
 }
 
