@@ -41,6 +41,57 @@ SQLite (node:sqlite)
 - Frontend production disajikan oleh `server.js` dari `frontend/dist`.
 - Folder `public/` root berisi implementasi HTML/CSS/JavaScript lama yang dipertahankan untuk referensi transisi. Folder tersebut tidak dihapus dan bukan lagi entry point frontend production React.
 
+## Integrasi AI Chatbot (Groq)
+
+Widget chat React mengirim pesan ke endpoint Node.js `POST /api/public/chat`. Node.js meneruskan request ke layanan FastAPI dari notebook `ai/02_Heeltoe_automation_chatbot.ipynb`, lalu FastAPI memanggil Groq. Browser tidak menerima Groq API key maupun token penghubung AI.
+
+```text
+React ChatWidget
+    | POST /api/public/chat (same origin)
+    v
+Node.js public route
+    | POST /chat + Authorization: Bearer <AI_CHAT_API_TOKEN>
+    v
+FastAPI (Colab + Ngrok atau host Python sendiri)
+    | Groq SDK
+    v
+Groq model API
+```
+
+### Menyiapkan layanan AI di Google Colab
+
+1. Buka `ai/02_Heeltoe_automation_chatbot.ipynb` di Google Colab. Notebook `02_Heeltoe_API_Server.ipynb` hanya menyediakan rekomendasi layanan (`/recommend`); gunakan notebook automation chatbot untuk endpoint `/chat`.
+2. Jika juga ingin mengaktifkan endpoint rekomendasi `/recommend`, upload `heeltoe_service_classifier.joblib` ke root runtime Colab. File classifier tidak wajib untuk endpoint percakapan `/chat`.
+3. Buat tiga Colab Secrets dengan nama `GROQ_API_KEY`, `NGROK_AUTH_TOKEN`, dan `AI_CHAT_API_TOKEN`. Gunakan token penghubung acak yang panjang untuk `AI_CHAT_API_TOKEN`; nilai yang sama harus dipasang pada backend Node.js. Jangan menulis token atau Groq API key ke file kode atau commit Git.
+4. Jalankan semua cell dari atas ke bawah. Cell terakhir baru akan menjalankan Uvicorn dan membuka tunnel Ngrok setelah route `/chat` terdaftar. Salin nilai `Chat API URL` yang dicetak, termasuk akhiran `/chat`.
+
+### Menjalankan aplikasi lokal di Windows PowerShell
+
+Di terminal backend, atur URL yang baru diperoleh dari Colab dan masukkan token penghubung yang sama secara tersembunyi:
+
+```powershell
+$env:AI_CHAT_API_URL = 'https://URL-NGROK-KAMU.ngrok-free.app/chat'
+$secureToken = Read-Host 'Masukkan AI_CHAT_API_TOKEN' -AsSecureString
+$env:AI_CHAT_API_TOKEN = [System.Net.NetworkCredential]::new('', $secureToken).Password
+npm run dev
+```
+
+Di terminal kedua, jalankan frontend Vite seperti biasa:
+
+```powershell
+npm run frontend:dev
+```
+
+Buka `http://127.0.0.1:5173`. Untuk mode production lokal, jalankan `npm run build`, lalu `npm start` pada terminal yang memiliki kedua environment variable tersebut. URL Ngrok dapat berubah saat runtime Colab dimulai ulang; perbarui `AI_CHAT_API_URL` dan mulai ulang backend Node.js setelah URL berubah.
+
+### Kontrak API dan keamanan
+
+- Request Node.js ke FastAPI berbentuk `{ "message": "...", "history": [{ "role": "user|assistant", "content": "..." }] }`. Maksimal pesan 500 karakter dan enam riwayat terakhir diteruskan.
+- FastAPI mengembalikan `status`, `intent`, `is_out_of_scope`, `reply`, dan `suggested_actions`; React menampilkan jawaban dan saran lanjutan dari model.
+- Endpoint proxy Node.js membatasi 30 request per IP per 10 menit dan timeout layanan upstream 25 detik.
+- `AI_CHAT_API_TOKEN` melindungi endpoint `/chat` dan `/recommend` yang terekspos melalui Ngrok. `GROQ_API_KEY` hanya digunakan oleh FastAPI. Jangan menambahkan kedua token itu ke kode frontend, file yang dilacak Git, atau tangkapan layar.
+- Jika notebook Colab berhenti, Ngrok tidak aktif, URL/token salah, atau Groq sedang gagal, UI menampilkan pesan gangguan/fallback, bukan balasan rule-based palsu.
+
 ## Progress tracking dan pembagian tugas
 
 Unit kerja di toko adalah **barang fisik**, bukan baris nota: satu sepatu dapat membutuhkan cuci dan reparasi yang dikerjakan staf berbeda. Karena itu `order_items` (sumber harga) diturunkan menjadi tabel pelacakan tersendiri.
@@ -222,3 +273,7 @@ heeltoe-shoe-cleaning/
 â”œâ”€â”€ README.md
 â””â”€â”€ .gitignore
 ```
+
+### Catatan integrasi AI Chatbot
+
+Chatbot website menggunakan React → endpoint proxy Node.js `/api/public/chat` → FastAPI di Google Colab/Ngrok → Groq. API key Groq dan token penghubung hanya berada pada server, tidak dikirim ke browser. Node.js menyertakan katalog layanan aktif serta pengaturan usaha dari SQLite pada setiap request agar jawaban harga, durasi, alamat, jam operasional, dan ongkir mengikuti data aplikasi. Lihat [`ai/README.md`](ai/README.md) untuk konfigurasi dan pengujian.
