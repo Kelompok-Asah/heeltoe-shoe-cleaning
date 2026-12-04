@@ -394,6 +394,7 @@ export default function HomePage() {
                           </div>
 
                           <select
+                            aria-label={`Layanan untuk sepatu ${index + 1}`}
                             value={item.service_id}
                             onChange={(e) =>
                               updateShoeItem(item.id, 'service_id', e.target.value)

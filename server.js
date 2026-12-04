@@ -125,7 +125,7 @@ async function handleApi(req, res, url) {
     setHeader: (k, v) => { headers[k] = v; },
   };
   let result;
-  for (const h of m.route.handlers) result = h(ctx);
+  for (const h of m.route.handlers) result = await h(ctx);
   sendJson(res, 200, result === undefined ? { ok: true } : result, { ...SECURITY_HEADERS, ...headers });
 }
 

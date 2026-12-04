@@ -142,6 +142,152 @@ test.describe('Halaman publik', () => {
     await expect(page.locator('#booking')).toBeAttached()
   })
 
+  test('Pelanggan dapat booking dua sepatu dengan layanan berbeda dalam satu order', async ({ page }) => {
+    const servicesResponse = await page.request.get('http://127.0.0.1:3000/api/public/services')
+    expect(servicesResponse.ok()).toBeTruthy()
+    const services = await servicesResponse.json()
+    const premium = services.find((service) => service.code === 'PREM')
+    const deep = services.find((service) => service.code === 'DEEP')
+
+    expect(premium).toBeTruthy()
+    expect(deep).toBeTruthy()
+
+    const phone = `0813${Date.now().toString().slice(-8)}`
+    await page.goto('/')
+    await page.locator('input[name="name"]').fill('Pelanggan Multi Shoe E2E')
+    await page.locator('input[name="phone"]').fill(phone)
+    await page.locator('textarea[name="address"]').fill('Jl. Pengujian Multi Shoe E2E')
+
+    await page.getByRole('button', { name: '+ Tambah sepatu' }).click()
+    await expect(page.getByText('Sepatu #2')).toBeVisible()
+
+    const brandInputs = page.getByPlaceholder('Merek / Jenis (mis. Converse)')
+    const materialInputs = page.getByPlaceholder('Warna & Bahan (mis. Putih / Suede)')
+    await brandInputs.nth(0).fill('Nike Air Force 1')
+    await materialInputs.nth(0).fill('Putih / Kulit')
+    await brandInputs.nth(1).fill('Adidas Ultraboost')
+    await materialInputs.nth(1).fill('Hitam / Mesh')
+
+    await page.getByRole('combobox', { name: 'Layanan untuk sepatu 1' })
+      .selectOption(String(premium.id))
+    await page.getByRole('combobox', { name: 'Layanan untuk sepatu 2' })
+      .selectOption(String(deep.id))
+
+    const bookingResponsePromise = page.waitForResponse((response) => (
+      response.url().endsWith('/api/public/booking') &&
+      response.request().method() === 'POST'
+    ))
+    await page.getByRole('button', { name: 'Kirim booking' }).click()
+    const bookingResponse = await bookingResponsePromise
+
+    expect(bookingResponse.ok()).toBeTruthy()
+    const booking = await bookingResponse.json()
+    await expect(page.getByRole('heading', { name: 'Booking berhasil!' })).toBeVisible()
+
+    const trackResponse = await page.request.post('http://127.0.0.1:3000/api/public/track', {
+      data: { code: booking.code, phone },
+    })
+    expect(trackResponse.ok()).toBeTruthy()
+    const trackedOrder = await trackResponse.json()
+
+    expect(trackedOrder.items).toHaveLength(2)
+    expect(trackedOrder.items.map((item) => item.service_name)).toEqual([
+      premium.name,
+      deep.name,
+    ])
+    expect(trackedOrder.items.map((item) => item.shoe)).toEqual([
+      'Nike Air Force 1 - Putih / Kulit',
+      'Adidas Ultraboost - Hitam / Mesh',
+    ])
+    expect(trackedOrder.subtotal).toBe(premium.price + deep.price)
+  })
+
+  test('Widget chatbot mempertahankan konteks percakapan multi-turn', async ({ page }) => {
+    const requests = []
+    await page.route('**/api/public/chat', async (route) => {
+      const request = route.request().postDataJSON()
+      requests.push(request)
+
+      if (requests.length === 1) {
+        expect(request.message).toBe('Sepatu suede kena noda minyak, layanan apa yang cocok?')
+        expect(request.history).toEqual([])
+      } else {
+        expect(request.message).toBe('Mengapa layanan tersebut lebih cocok?')
+        expect(request.history).toEqual([
+          { role: 'user', content: 'Sepatu suede kena noda minyak, layanan apa yang cocok?' },
+          {
+            role: 'assistant',
+            content: 'Untuk bahan suede, Premium Treatment lebih sesuai karena membutuhkan perawatan khusus.',
+          },
+        ])
+      }
+
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          status: 'ok',
+          intent: 'shoe_recommendation',
+          is_out_of_scope: false,
+          reply: requests.length === 1
+            ? 'Untuk bahan suede, Premium Treatment lebih sesuai karena membutuhkan perawatan khusus.'
+            : 'Karena bahan suede memerlukan perawatan khusus agar seratnya tidak mudah rusak.',
+          suggested_actions: requests.length === 1 ? ['Tanya harga Premium Treatment'] : [],
+        }),
+      })
+    })
+
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Buka Asisten HeelToe' }).click()
+    const input = page.getByRole('textbox', { name: 'Pesan untuk Asisten AI HeelToe' })
+    await input.fill('Sepatu suede kena noda minyak, layanan apa yang cocok?')
+    await page.getByRole('button', { name: 'Kirim', exact: true }).click()
+    await expect(page.getByText(/Premium Treatment lebih sesuai/i)).toBeVisible()
+
+    await input.fill('Mengapa layanan tersebut lebih cocok?')
+    await page.getByRole('button', { name: 'Kirim', exact: true }).click()
+    await expect(page.getByText(/memerlukan perawatan khusus agar seratnya/i)).toBeVisible()
+    expect(requests).toHaveLength(2)
+  })
+
+  test('Widget chatbot menampilkan fallback dan menyediakan tombol coba lagi', async ({ page }) => {
+    let attempts = 0
+    await page.route('**/api/public/chat', async (route) => {
+      attempts += 1
+      if (attempts === 1) {
+        await route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'Layanan AI sedang tidak tersedia.' }),
+        })
+        return
+      }
+
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          status: 'ok',
+          intent: 'service_info_price',
+          is_out_of_scope: false,
+          reply: 'Deep Clean tersedia dengan harga sesuai katalog layanan aktif.',
+          suggested_actions: [],
+        }),
+      })
+    })
+
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Buka Asisten HeelToe' }).click()
+    await page.getByRole('textbox', { name: 'Pesan untuk Asisten AI HeelToe' })
+      .fill('Berapa harga Deep Clean?')
+    await page.getByRole('button', { name: 'Kirim', exact: true }).click()
+
+    await expect(page.getByText(/Asisten AI sedang tidak tersedia/i)).toBeVisible()
+    await page.getByRole('button', { name: 'Coba lagi' }).click()
+    await expect(page.getByText(/Deep Clean tersedia dengan harga/i)).toBeVisible()
+    expect(attempts).toBe(2)
+  })
+
   test('Profil perusahaan berhasil dibuka', async ({ page }) => {
     await page.goto('/profil')
 

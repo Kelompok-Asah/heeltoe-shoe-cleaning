@@ -128,6 +128,131 @@ r.post('/api/public/booking', (ctx) => {
     const o = get('SELECT code FROM orders WHERE id = ?', id);
     return { code: o.code, message: 'Booking diterima! Kurir kami akan menghubungi Anda sebelum menjemput.' };
   });
+  // Chatbot publik: browser hanya berbicara ke Node.js; token AI tidak pernah dikirim ke frontend.
+  r.post('/api/public/chat', async (ctx) => {
+    limit(ctx, 'chat', 30, 10 * 60 * 1000);
+
+    if (typeof ctx.body.message !== 'string') throw bad('Pesan harus berupa teks');
+    const message = str(ctx.body.message, 'Pesan', { max: 500 });
+
+    const history = (Array.isArray(ctx.body.history) ? ctx.body.history : [])
+      .slice(-6)
+      .filter((item) => (
+        item &&
+        (item.role === 'user' || item.role === 'assistant') &&
+        typeof item.content === 'string' &&
+        item.content.trim().length > 0 &&
+        item.content.length <= 500
+      ))
+      .map((item) => ({ role: item.role, content: item.content.trim() }));
+
+    const aiUrlValue = String(process.env.AI_CHAT_API_URL || '').trim();
+    const aiToken = String(process.env.AI_CHAT_API_TOKEN || '').trim();
+    if (!aiUrlValue || !aiToken) {
+      throw new HttpError(503, 'Asisten AI belum dikonfigurasi. Atur AI_CHAT_API_URL dan AI_CHAT_API_TOKEN pada backend.');
+    }
+
+    let aiUrl;
+    try {
+      aiUrl = new URL(aiUrlValue);
+      if (!['http:', 'https:'].includes(aiUrl.protocol)) throw new Error('Unsupported protocol');
+    } catch {
+      throw new HttpError(503, 'Konfigurasi URL layanan AI tidak valid.');
+    }
+
+    // Katalog dan informasi usaha selalu diambil dari SQLite saat request dibuat.
+    // Dengan begitu harga/jam operasional yang diubah admin tidak bergantung pada
+    // salinan statis yang mungkin sudah kedaluwarsa di notebook AI.
+    const services = all(
+      `SELECT name, description, price, duration_days
+         FROM services
+        WHERE active = 1
+        ORDER BY sort, name`
+    ).map((service) => ({
+      name: String(service.name || '').slice(0, 120),
+      description: String(service.description || '').slice(0, 300),
+      price: Math.max(0, Number(service.price) || 0),
+      duration_days: Math.max(0, Number(service.duration_days) || 0),
+    }));
+
+    const configuredDeliveryFee = Number(getSetting('delivery_fee', 0));
+    const businessContext = {
+      business_name: String(getSetting('business_name', 'HeelToe Shoe Cleaning') || '').slice(0, 100),
+      address: String(getSetting('address', '') || '').slice(0, 300),
+      phone: String(getSetting('phone', '') || '').slice(0, 30),
+      open_hours: String(getSetting('open_hours', '') || '').slice(0, 160),
+      delivery_fee: Number.isFinite(configuredDeliveryFee) && configuredDeliveryFee >= 0
+        ? configuredDeliveryFee
+        : null,
+      services,
+    };
+
+    let upstream;
+    try {
+      upstream = await fetch(aiUrl, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${aiToken}`,
+          // Ngrok may otherwise return its browser interstitial page to server-side clients.
+          'ngrok-skip-browser-warning': 'true',
+        },
+        body: JSON.stringify({ message, history, business_context: businessContext }),
+        signal: AbortSignal.timeout(40_000),
+      });
+    } catch (error) {
+      if (error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
+        throw new HttpError(504, 'Asisten AI membutuhkan waktu terlalu lama untuk menjawab. Silakan coba lagi.');
+      }
+      console.warn('Chatbot AI tidak dapat dihubungi:', error?.message || 'network error');
+      throw new HttpError(503, 'Layanan AI sedang tidak dapat dihubungi. Pastikan server AI aktif.');
+    }
+
+    if (!upstream.ok) {
+      if (upstream.status === 401 || upstream.status === 403) {
+        throw new HttpError(502, 'Autentikasi layanan AI gagal. Periksa AI_CHAT_API_TOKEN pada kedua server.');
+      }
+      if (upstream.status === 429) {
+        throw new HttpError(503, 'Layanan AI sedang mencapai batas permintaan. Silakan coba lagi nanti.');
+      }
+      console.warn(`Layanan AI merespons HTTP ${upstream.status}`);
+      throw new HttpError(502, 'Layanan AI mengembalikan respons yang tidak berhasil.');
+    }
+
+    let payload;
+    try {
+      payload = await upstream.json();
+    } catch {
+      throw new HttpError(502, 'Respons layanan AI bukan JSON yang valid.');
+    }
+
+    if (!payload || typeof payload.reply !== 'string' || !payload.reply.trim()) {
+      throw new HttpError(502, 'Respons layanan AI tidak memiliki jawaban yang valid.');
+    }
+
+    const allowedStatuses = new Set(['ok', 'invalid_input', 'out_of_scope', 'fallback']);
+    const allowedIntents = new Set([
+      'service_info_price',
+      'shoe_recommendation',
+      'booking_location_hours',
+      'order_status_warranty',
+    ]);
+
+    return {
+      status: allowedStatuses.has(payload.status) ? payload.status : 'ok',
+      intent: allowedIntents.has(payload.intent) ? payload.intent : null,
+      is_out_of_scope: payload.is_out_of_scope === true,
+      reply: payload.reply.trim(),
+      suggested_actions: Array.isArray(payload.suggested_actions)
+        ? payload.suggested_actions
+            .filter((item) => typeof item === 'string' && item.trim())
+            .slice(0, 3)
+            .map((item) => item.trim().slice(0, 100))
+        : [],
+    };
+  });
+
   r.post('/api/public/track', (ctx) => {
     limit(ctx, 'track', 60, 10 * 60 * 1000);
     return publicView(findOwnedOrder(ctx.body.code, ctx.body.phone));

@@ -368,6 +368,56 @@ test('booking web -> jemput kurir -> order diterima', async () => {
   assert.equal(up.data.total, 60000 + 10000);
 });
 
+test('booking web menyimpan dua sepatu dengan layanan berbeda dalam satu order', async () => {
+  const services = (await api('GET', '/api/public/services')).data;
+  const premium = services.find((service) => service.code === 'PREM');
+  const deep = services.find((service) => service.code === 'DEEP');
+
+  assert.ok(premium, 'Premium Treatment harus tersedia');
+  assert.ok(deep, 'Deep Clean harus tersedia');
+
+  const phone = '081377778889';
+  const booking = await api('POST', '/api/public/booking', {
+    name: 'Pelanggan Multi Shoe',
+    phone,
+    address: 'Jl. Pengujian Multi Shoe',
+    return_method: 'STORE',
+    pairs: 2,
+    service_id: premium.id,
+    items: [
+      {
+        brandType: 'Nike Air Force 1',
+        colorMaterial: 'Putih / Kulit',
+        service_id: String(premium.id),
+      },
+      {
+        brandType: 'Adidas Ultraboost',
+        colorMaterial: 'Hitam / Mesh',
+        service_id: String(deep.id),
+      },
+    ],
+  });
+
+  assert.equal(booking.status, 200, JSON.stringify(booking.data));
+  assert.ok(booking.data.code, 'Booking harus menghasilkan kode order');
+
+  const tracked = await api('POST', '/api/public/track', {
+    code: booking.data.code,
+    phone,
+  });
+
+  assert.equal(tracked.status, 200, JSON.stringify(tracked.data));
+  assert.equal(tracked.data.items.length, 2, 'Kedua sepatu harus tersimpan sebagai item order');
+  assert.deepEqual(
+    tracked.data.items.map((item) => [item.service_name, item.shoe, item.qty, item.price]),
+    [
+      [premium.name, 'Nike Air Force 1 - Putih / Kulit', 1, premium.price],
+      [deep.name, 'Adidas Ultraboost - Hitam / Mesh', 1, deep.price],
+    ],
+  );
+  assert.equal(tracked.data.subtotal, premium.price + deep.price);
+});
+
 test('dispute: pelanggan komplain, staf balas & refund', async () => {
   const c = await api('POST', '/api/public/disputes', { code: orderCode, phone: '6281299990001', category: 'QUALITY', description: 'Masih ada noda di bagian samping sepatu.' });
   assert.equal(c.status, 200, JSON.stringify(c.data));
