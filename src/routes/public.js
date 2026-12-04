@@ -73,7 +73,7 @@ module.exports = (r) => {
   r.get('/api/public/services', () =>
     all('SELECT id, code, name, description, price, duration_days FROM services WHERE active = 1 ORDER BY sort, name'));
 
-  r.post('/api/public/booking', (ctx) => {
+r.post('/api/public/booking', (ctx) => {
     limit(ctx, 'booking', 8, 60 * 60 * 1000);
     const b = ctx.body;
     const name = str(b.name, 'Nama', { max: 80 });
@@ -83,20 +83,51 @@ module.exports = (r) => {
     const svc = b.service_id ? get('SELECT id, name FROM services WHERE id = ? AND active = 1', Number(b.service_id)) : null;
     const schedule = b.schedule ? String(b.schedule).replace('T', ' ').slice(0, 16) : null;
     const returnMethod = b.return_method === 'STORE' ? 'STORE' : 'DELIVERY';
-    const notes = [`${pairs} pasang`, svc ? `layanan: ${svc.name}` : null, b.notes ? String(b.notes).slice(0, 300) : null].filter(Boolean).join(' · ');
+
+    // Petakan array items dari form booking ke format yang diharapkan orders.createOrder
+    const validItems = Array.isArray(b.items)
+      ? b.items
+          .slice(0, 20)
+          .filter((it) => it && Number(it.service_id))
+          .map((it) => ({
+            service_id: Number(it.service_id),
+            shoe: [it.brandType, it.colorMaterial].filter(Boolean).join(' - ').slice(0, 120) || 'Sepatu',
+            qty: 1,
+            condition_note: it.colorMaterial ? String(it.colorMaterial).slice(0, 300) : null,
+          }))
+      : [];
+
+    const notes = [
+      `${pairs} pasang`,
+      svc ? `layanan: ${svc.name}` : null,
+      b.notes ? String(b.notes).slice(0, 300) : null,
+    ].filter(Boolean).join(' · ');
+
     const fee = returnMethod === 'DELIVERY' ? Number(getSetting('delivery_fee', 0)) : 0;
+
     const id = tx(() => {
       const oid = orders.createOrder({
-        customer: { name, phone, address }, booked: true, source: 'WEB', returnMethod,
-        address: returnMethod === 'DELIVERY' ? address : null, deliveryFee: fee, notes,
+        customer: { name, phone, address },
+        items: validItems, // <-- Item sepatu langsung tersimpan ke order_items
+        booked: true,
+        source: 'WEB',
+        returnMethod,
+        address: returnMethod === 'DELIVERY' ? address : null,
+        deliveryFee: fee,
+        notes,
       });
-      orders.createDelivery(oid, 'PICKUP', { address, phone: normPhone(phone), scheduledAt: schedule ? schedule + ':00' : null, note: 'Booking dari website' });
+      orders.createDelivery(oid, 'PICKUP', {
+        address,
+        phone: normPhone(phone),
+        scheduledAt: schedule ? schedule + ':00' : null,
+        note: 'Booking dari website',
+      });
       return oid;
     });
+
     const o = get('SELECT code FROM orders WHERE id = ?', id);
     return { code: o.code, message: 'Booking diterima! Kurir kami akan menghubungi Anda sebelum menjemput.' };
   });
-
   r.post('/api/public/track', (ctx) => {
     limit(ctx, 'track', 60, 10 * 60 * 1000);
     return publicView(findOwnedOrder(ctx.body.code, ctx.body.phone));

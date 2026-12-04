@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, formatRupiah } from '../services/api'
@@ -12,12 +11,19 @@ export default function HomePage() {
     name: '',
     phone: '',
     address: '',
-    service_id: '',
-    pairs: 1,
     schedule: '',
     return_method: 'DELIVERY',
     notes: '',
   })
+
+  const [shoeItems, setShoeItems] = useState([
+    {
+      id: Date.now(),
+      brandType: '',
+      colorMaterial: '',
+      service_id: '',
+    },
+  ])
 
   const [booking, setBooking] = useState(null)
   const [error, setError] = useState('')
@@ -45,17 +51,68 @@ export default function HomePage() {
     }))
   }
 
+  function addShoeItem() {
+    if (shoeItems.length >= 20) return
+    setShoeItems((prev) => [
+      ...prev,
+      {
+        id: Date.now() + Math.random(),
+        brandType: '',
+        colorMaterial: '',
+        service_id: '',
+      },
+    ])
+  }
+
+  function removeShoeItem(id) {
+    if (shoeItems.length <= 1) return
+    setShoeItems((prev) => prev.filter((item) => item.id !== id))
+  }
+
+  function updateShoeItem(id, field, value) {
+    setShoeItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, [field]: value } : item))
+    )
+  }
+
   async function submitBooking(event) {
     event.preventDefault()
     setError('')
     setSubmitting(true)
 
     try {
+      const itemsSummary = shoeItems
+        .map((item, idx) => {
+          const matchedService = services.find(
+            (s) => String(s.id) === String(item.service_id)
+          )
+          const serviceLabel = matchedService
+            ? `${matchedService.name} (${formatRupiah(matchedService.price)})`
+            : 'Belum tahu, minta saran'
+          const detail = [item.brandType || 'Sepatu', item.colorMaterial]
+            .filter(Boolean)
+            .join(' - ')
+          return `${idx + 1}. ${detail} [${serviceLabel}]`
+        })
+        .join(' | ')
+
+      const combinedNotes = [
+        form.notes.trim(),
+        `Item (${shoeItems.length} psg): ${itemsSummary}`,
+      ]
+        .filter(Boolean)
+        .join(' — ')
+
+      const firstServiceId = shoeItems[0]?.service_id || ''
+
       const result = await api('/api/public/booking', {
         method: 'POST',
         body: {
           ...form,
-          pairs: Number(form.pairs),
+          service_id: firstServiceId,
+          pairs: shoeItems.length,
+          items: shoeItems,
+          notes: combinedNotes.slice(0, 300),
         },
       })
 
@@ -73,7 +130,7 @@ export default function HomePage() {
         <div className="wrap nav-in">
           <Link to="/" className="logo">
             <img src="/favicon.svg" alt="" />
-            <span>{info.business_name || 'Sepatu Kinclong'}</span>
+            <span>{info.business_name || 'Heeltoe'}</span>
           </Link>
 
           <nav className="nav-links">
@@ -127,7 +184,7 @@ export default function HomePage() {
 
             <div className="hero-art">
               <div className="card" style={{ padding: 35 }}>
-                <h2>Sepatu Kinclong</h2>
+                <h2>Heeltoe</h2>
                 <p>Jemput. Cuci. Antar.</p>
                 <h1>✨ 👟 ✨</h1>
                 <p className="muted">
@@ -246,32 +303,112 @@ export default function HomePage() {
                     />
                   </div>
 
+                  {/* Daftar Item Sepatu */}
                   <div className="field">
-                    <label>Layanan</label>
-                    <select
-                      name="service_id"
-                      value={form.service_id}
-                      onChange={updateForm}
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: 8,
+                      }}
                     >
-                      <option value="">Belum tahu, minta saran</option>
-                      {services.map((service) => (
-                        <option key={service.id} value={service.id}>
-                          {service.name} - {formatRupiah(service.price)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                      <label style={{ margin: 0 }}>
+                        Daftar item sepatu ({shoeItems.length} pasang)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={addShoeItem}
+                        className="btn btn-ghost btn-sm"
+                        style={{ padding: '4px 10px', fontSize: 13 }}
+                      >
+                        + Tambah sepatu
+                      </button>
+                    </div>
 
-                  <div className="field">
-                    <label>Jumlah pasang</label>
-                    <input
-                      type="number"
-                      name="pairs"
-                      min="1"
-                      max="20"
-                      value={form.pairs}
-                      onChange={updateForm}
-                    />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {shoeItems.map((item, index) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            border: '1px solid #e2e8f0',
+                            borderRadius: 12,
+                            padding: 12,
+                            background: '#faf9f6',
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              marginBottom: 8,
+                            }}
+                          >
+                            <strong style={{ fontSize: 13, color: '#0f766e' }}>
+                              Sepatu #{index + 1}
+                            </strong>
+                            {shoeItems.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => removeShoeItem(item.id)}
+                                style={{
+                                  background: 'none',
+                                  border: 'none',
+                                  color: '#c0392b',
+                                  fontSize: 12,
+                                  cursor: 'pointer',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                Hapus
+                              </button>
+                            )}
+                          </div>
+
+                          <div
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: '1fr 1fr',
+                              gap: 8,
+                              marginBottom: 8,
+                            }}
+                          >
+                            <input
+                              type="text"
+                              required
+                              placeholder="Merek / Jenis (mis. Converse)"
+                              value={item.brandType}
+                              onChange={(e) =>
+                                updateShoeItem(item.id, 'brandType', e.target.value)
+                              }
+                            />
+                            <input
+                              type="text"
+                              placeholder="Warna & Bahan (mis. Putih / Suede)"
+                              value={item.colorMaterial}
+                              onChange={(e) =>
+                                updateShoeItem(item.id, 'colorMaterial', e.target.value)
+                              }
+                            />
+                          </div>
+
+                          <select
+                            value={item.service_id}
+                            onChange={(e) =>
+                              updateShoeItem(item.id, 'service_id', e.target.value)
+                            }
+                          >
+                            <option value="">Belum tahu, minta saran</option>
+                            {services.map((service) => (
+                              <option key={service.id} value={service.id}>
+                                {service.name} - {formatRupiah(service.price)}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="field">
@@ -297,12 +434,13 @@ export default function HomePage() {
                   </div>
 
                   <div className="field">
-                    <label>Catatan</label>
+                    <label>Catatan tambahan</label>
                     <input
                       name="notes"
                       value={form.notes}
                       onChange={updateForm}
-                      maxLength={300}
+                      maxLength={150}
+                      placeholder="Mis. Noda tinta di bagian depan"
                     />
                   </div>
 
@@ -328,7 +466,7 @@ export default function HomePage() {
       <footer id="site-foot">
         <div className="wrap">
           <div className="copy">
-            © {new Date().getFullYear()} {info.business_name || 'Sepatu Kinclong'}
+            © {new Date().getFullYear()} {info.business_name || 'Heeltoe'}
           </div>
         </div>
       </footer>

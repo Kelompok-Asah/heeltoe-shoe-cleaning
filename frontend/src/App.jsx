@@ -1,10 +1,11 @@
-
 import { Routes, Route } from 'react-router-dom'
 
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
 import TrackPage from './pages/TrackPage'
+
+import ChatWidget from './components/orders/ChatWidget'
 
 import DashboardLayout from './layouts/DashboardLayout'
 import DashboardHome from './pages/dashboard/DashboardHome'
@@ -27,59 +28,64 @@ import DisputeDetailPage from './pages/dashboard/DisputeDetailPage'
 
 export default function App() {
   return (
-    <Routes>
-      {/* Halaman publik */}
-      <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/profil" element={<ProfilePage />} />
-      <Route path="/lacak" element={<TrackPage />} />
+    <>
+      <Routes>
+        {/* Halaman publik */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/profil" element={<ProfilePage />} />
+        <Route path="/lacak" element={<TrackPage />} />
 
-      {/* Dashboard staf */}
-      <Route path="/app" element={<DashboardLayout />}>
-        <Route path="dashboard" element={<DashboardHome />} />
+        {/* Dashboard staf */}
+        <Route path="/app" element={<DashboardLayout />}>
+          <Route path="dashboard" element={<DashboardHome />} />
 
-        {/* Kasir */}
-        <Route path="kasir" element={<CashierPage />} />
+          {/* Kasir */}
+          <Route path="kasir" element={<CashierPage />} />
 
-        {/* Daftar dan detail order */}
-        <Route path="orders" element={<OrdersPage />} />
-        <Route path="orders/:status" element={<OrdersPage />} />
-        <Route path="order/:id" element={<OrderDetailPage />} />
+          {/* Daftar dan detail order */}
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="orders/:status" element={<OrdersPage />} />
+          <Route path="order/:id" element={<OrderDetailPage />} />
 
-        {/* Produksi */}
-        <Route path="produksi" element={<ProductionPage />} />
+          {/* Produksi */}
+          <Route path="produksi" element={<ProductionPage />} />
 
-        {/* Tugas pengerjaan per barang */}
-        <Route path="tugas" element={<TasksPage />} />
+          {/* Tugas pengerjaan per barang */}
+          <Route path="tugas" element={<TasksPage />} />
 
-        {/* Delivery & dispatch */}
-        <Route path="dispatch" element={<DispatchPage />} />
+          {/* Delivery & dispatch */}
+          <Route path="dispatch" element={<DispatchPage />} />
 
-        {/* Tugas kurir */}
-        <Route path="kurir" element={<CourierPage />} />
+          {/* Tugas kurir */}
+          <Route path="kurir" element={<CourierPage />} />
 
-        {/* Inventori */}
-        <Route path="inventori" element={<InventoryPage />} />
+          {/* Inventori */}
+          <Route path="inventori" element={<InventoryPage />} />
 
-        {/* Layanan & resep */}
-        <Route path="layanan" element={<ServicesPage />} />
+          {/* Layanan & resep */}
+          <Route path="layanan" element={<ServicesPage />} />
 
-        {/* Dispute */}
-        <Route path="dispute" element={<DisputePage />} />
-        <Route path="dispute/:id" element={<DisputeDetailPage />} />
+          {/* Dispute */}
+          <Route path="dispute" element={<DisputePage />} />
+          <Route path="dispute/:id" element={<DisputeDetailPage />} />
 
-        {/* Laporan */}
-        <Route path="laporan" element={<ReportPage />} />
+          {/* Laporan */}
+          <Route path="laporan" element={<ReportPage />} />
 
-        {/* Pesan website */}
-        <Route path="pesan" element={<MessagesPage />} />
+          {/* Pesan website */}
+          <Route path="pesan" element={<MessagesPage />} />
 
-        {/* Manajemen pengguna */}
-        <Route path="pengguna" element={<UsersPage />} />
+          {/* Manajemen pengguna */}
+          <Route path="pengguna" element={<UsersPage />} />
 
-        {/* Pengaturan usaha */}
-        <Route path="pengaturan" element={<SettingsPage />} />
-      </Route>
-    </Routes>
+          {/* Pengaturan usaha */}
+          <Route path="pengaturan" element={<SettingsPage />} />
+        </Route>
+      </Routes>
+
+      {/* Widget Chatbot tampil mengambang di pojok kanan bawah */}
+      <ChatWidget />
+    </>
   )
 }
