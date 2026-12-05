@@ -834,6 +834,55 @@
   margin-bottom: 10px;
 }
 
+.task-unit-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Lokasi penyimpanan dan pencarian barang ---------- */
+
+.rack-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.rack-input {
+  width: 120px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+
+.rack-input:disabled {
+  opacity: .6;
+}
+
+.unit-search-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.unit-search-form input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg, transparent);
+  color: inherit;
+  font: inherit;
+}
+
 .task-unit-code {
   background: var(--chip, rgba(127, 127, 127, .14));
   border-radius: 6px;

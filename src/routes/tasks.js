@@ -10,7 +10,9 @@
 //                                  menjadi milik staf yang memulainya.
 //   - Memeriksa QC               : admin dan back office, termasuk atas
 //                                  pekerjaannya sendiri.
-//   - Kurir tidak punya akses ke tugas produksi.
+//   - Mencatat lokasi rak          : front office dan back office.
+//   - Mencari barang               : front office dan back office.
+//   - Kurir tidak punya akses ke tugas produksi maupun lokasi barang.
 const { get } = require('../db');
 const { bad, forbidden, int, oneOf, str } = require('../lib/util');
 const { requireRole } = require('../lib/auth');
@@ -108,6 +110,23 @@ module.exports = (r) => {
 
     tasks.setTaskStatus(taskId, to, { user: ctx.user });
     return orderTaskView(task.order_id);
+  });
+
+  // ---------- Lokasi penyimpanan barang ----------
+  // Dipakai saat pelanggan datang mengambil sepatu: staf memindai QR pada label
+  // atau mengetik kode barang. Kode order, nama pelanggan, nama sepatu, dan
+  // nomor rak menjadi jalan cadangan bila labelnya hilang.
+  r.get('/api/units/search', STAFF, (ctx) =>
+    tasks.searchUnits(ctx.query.q, { limit: 30 }));
+
+  r.post('/api/units/:id/rack', STAFF, (ctx) => {
+    const unitId = int(ctx.params.id, 'ID');
+    const unit = tasks.unitOrThrow(unitId);
+    // Nomor rak boleh dikosongkan, misalnya saat sepatu diserahkan ke pelanggan.
+    const rack = str(ctx.body.rack_location, 'Nomor rak', { required: false, max: 30 });
+
+    tasks.setRack(unitId, rack, { user: ctx.user });
+    return orderTaskView(unit.order_id);
   });
 
   // ---------- Quality control ----------
