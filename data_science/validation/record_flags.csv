@@ -1,0 +1,767 @@
+﻿record_identifier,recommended_service,description,rule_status,matched_scenarios,also_matches_service,reason_check,neighbor_agreement,neighbor_majority_label,top_neighbor_cosine,review_priority
+dataset_row_2,Deep Clean,"Insole lepek dan bau, tali sepatu kumal, upper penuh noda debu.",Sesuai katalog,"DC-1, DC-2, DC-3",,Konsisten,0.8,Deep Clean,0.367,Rendah
+dataset_row_3,Deep Clean,Helm full face saya bau keringat parah setelah touring tiga hari.,Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.471,Sedang
+dataset_row_4,Reglue,Resleting samping sepatu boots macet dan giginya lepas.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.621,Rendah
+dataset_row_5,Deep Clean,"Habis kehujanan seharian, sepatu basah sampai dalam dan sekarang bau apek.",Sesuai katalog,DC-1,,Konsisten,0.8,Deep Clean,0.354,Rendah
+dataset_row_6,Repaint,Sepatu boots kulit warna tan memudar karena sering kena matahari.,Sesuai katalog,RP-1,,Konsisten,0.6,Repaint,0.617,Rendah
+dataset_row_7,Reglue,"Sneakers saya solnya botak, sering kepeleset.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.477,Rendah
+dataset_row_8,Fast Clean,Sepatu kulit kantor suami kurang mengkilap.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.494,Rendah
+dataset_row_9,Fast Clean,"Sepatu kerja saya cuma berdebu di luar, tidak bau dan bagian dalam bersih.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.425,Rendah
+dataset_row_10,Fast Clean,"Lusa ada interview, pengen tampilan luar sepatu rapi. Bagian dalam udah aku cuci sendiri minggu lalu.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.274,Rendah
+dataset_row_11,Repaint,Warna navy tas kulit luntur di bagian yang sering dipegang.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.533,Sedang
+dataset_row_12,Repaint,Sepatu sneakers kulit hitam catnya terkelupas di beberapa titik.,Sesuai katalog,RP-2,,Konsisten,1.0,Repaint,0.487,Rendah
+dataset_row_13,Reglue,Ornamen logo logam di tas lepas.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.8,Reglue,0.59,Sedang
+dataset_row_14,Reglue,"Sol sepatu kerjaku lepas di bagian depan, solnya masih tebal.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.552,Rendah
+dataset_row_15,Reglue,Sol gum Adidas Spezial aus sampai rata.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.596,Rendah
+dataset_row_16,Reglue,Sol Spezial menipis dan licin kalau jalan di keramik.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.626,Rendah
+dataset_row_17,Premium Treatment,"Sepatu boots suede ada noda garam, tolong pakai cairan khusus dan dikerjakan detail.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.508,Rendah
+dataset_row_18,Deep Clean,Tas selempang kulit kotor kena hujan berlumpur.,Di luar cakupan katalog,"DC-3, DC-X2",,Konsisten,0.4,Repaint,0.387,Sedang
+dataset_row_19,Reglue,Sepatu sekolah anak solnya aus dan licin.,Sesuai katalog,RG-X1,,Konsisten,0.4,Reglue,0.484,Rendah
+dataset_row_20,Fast Clean,"Bagian luar sepatu sekolah anak kena kapur tulis, bagian dalam bersih.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.34,Rendah
+dataset_row_21,Premium Treatment,Upper sneakers mau diganti bahan corduroy hijau.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.461,Sedang
+dataset_row_22,Fast Clean,"Mohon dirawat, sepatu kulit pesta saya kurang berkilau.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.385,Rendah
+dataset_row_23,Deep Clean,Helm bekas yang saya beli ingin dibersihkan menyeluruh sebelum digunakan.,Di luar cakupan katalog,"DC-3, DC-X1",,Konsisten,1.0,Deep Clean,0.418,Sedang
+dataset_row_24,Deep Clean,"Helm full face basah keringat setiap hari, sekarang baunya nyengat.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,0.8,Deep Clean,0.397,Sedang
+dataset_row_25,Repaint,Tas kulit biru muda warnanya pucat dan belang.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.493,Sedang
+dataset_row_26,Fast Clean,"Sepatu kantor berdebu di luar karena lama di rak terbuka, dalamnya bersih.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.394,Rendah
+dataset_row_27,Repaint,Tas handbag merah luntur kena hujan sehingga warnanya tidak merata.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.623,Sedang
+dataset_row_28,Repaint,Sepatu loafers hitam warnanya hilang di bagian lipatan depan.,Sesuai katalog,"RP-1, RP-2",,Konsisten,1.0,Repaint,0.48,Rendah
+dataset_row_29,Unyellowing,"Sneakers putih umur tiga tahun, midsole-nya kuning pekat.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.383,Rendah
+dataset_row_30,Deep Clean,Tas selempang kecil kotor kena tumpahan es teh.,Di luar cakupan katalog,DC-X2,,Konsisten,1.0,Deep Clean,0.49,Sedang
+dataset_row_31,Repaint,"Mohon warna sepatu kulit saya dikembalikan seperti baru, sekarang sudah pudar dan belang.",Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.62,Rendah
+dataset_row_32,Reglue,Pengunci buckle tas carrier pecah.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.8,Reglue,0.351,Sedang
+dataset_row_33,Reglue,"Tali sepatu sudah kusam dan berserabut, mau ganti tali baru.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.449,Rendah
+dataset_row_34,Reglue,Buckle sepatu wanita bengkok dan tidak bisa dikunci.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.586,Rendah
+dataset_row_35,Deep Clean,Helm sudah dua tahun nggak dibersihin sama sekali.,Di luar cakupan katalog,DC-X1,,Konsisten,0.4,Fast Clean,0.363,Sedang
+dataset_row_36,Premium Treatment,Sneakers suede-ku mau dicuci pakai paket terbaik dengan cairan khusus.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.39,Rendah
+dataset_row_37,Unyellowing,"Ada warna kuning di midsole kiri dan kanan, padahal upper masih putih.",Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.489,Rendah
+dataset_row_38,Reglue,Velcro sepatu anak sudah tidak lengket.,Sesuai katalog,RG-X2,,Konsisten,0.6,Reglue,0.55,Rendah
+dataset_row_39,Reglue,Eyelet logam sepatu boots lepas satu.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.398,Rendah
+dataset_row_40,Fast Clean,Sepatu boots kulit kering dan perlu nutrisi biar nggak retak.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.6,Fast Clean,0.448,Rendah
+dataset_row_41,Fast Clean,"Sepatu kulit cokelat muda kusam, warnanya tidak pudar.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.2,Repaint,0.543,Sedang
+dataset_row_42,Repaint,"Sepatu kulit merah luntur kena hujan, warnanya jadi tidak rata.",Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.722,Rendah
+dataset_row_43,Reglue,Ujung depan sepatu tenis mangap karena solnya lepas.,Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.501,Rendah
+dataset_row_44,Reglue,Kepala resleting tas pinggang hilang.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,1.0,Reglue,0.607,Sedang
+dataset_row_45,Unyellowing,Bagian midsole sepatu jadi kuning setelah sering dipakai jalan di bawah terik matahari.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.445,Rendah
+dataset_row_46,Deep Clean,Ada coretan pulpen di lapisan dalam tas selempang.,Di luar cakupan katalog,DC-X2,,Konsisten,0.8,Deep Clean,0.331,Sedang
+dataset_row_47,Fast Clean,"Cukup permukaan luar sepatunya saja, Kak. Baru dipakai dua kali.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.264,Rendah
+dataset_row_48,Premium Treatment,Upper sepatu mau dibongkar lalu diganti bahan kanvas warna krem.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.564,Sedang
+dataset_row_49,Repaint,Warna sepatu kulit navy sudah pudar dan pucat.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.549,Rendah
+dataset_row_50,Deep Clean,"Mohon helm full face saya dibersihkan, cheek pad dan busa atasnya berminyak.",Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.519,Sedang
+dataset_row_51,Deep Clean,Tas anyaman pandan kotor dan berdebu.,Di luar cakupan katalog,DC-X2,,Konsisten,0.8,Deep Clean,0.52,Sedang
+dataset_row_52,Reglue,Sol Spezial pecah memanjang di bagian tengah.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.36,Rendah
+dataset_row_53,Repaint,Tas tangan merah warnanya luntur dan tidak rata.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.722,Sedang
+dataset_row_54,Unyellowing,"Kak, bisa cerahkan lagi midsole yang menguning?",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.496,Rendah
+dataset_row_55,Repaint,Sepatu pantofel cokelat warnanya pudar dan belang.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.632,Rendah
+dataset_row_56,Repaint,"Sepatu loafer burgundy warnanya nggak rata lagi, ada bagian yang pucat.",Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.363,Rendah
+dataset_row_57,Reglue,Tapak sol sepatu futsal saya sudah aus dan licin.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.533,Rendah
+dataset_row_58,Reglue,"Sol sepatu dansa lepas setengah, bunyi plak-plak tiap melangkah.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.253,Rendah
+dataset_row_59,Premium Treatment,Cuci sepatu standar kemarin hasilnya kurang memuaskan. Kali ini saya minta paket yang lebih tinggi dengan cairan khusus.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.443,Rendah
+dataset_row_60,Premium Treatment,Upper sneakers mau dikombinasikan dengan bahan denim dan kulit.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.48,Sedang
+dataset_row_61,Fast Clean,"Sepatu putihku kotor di sisi luar karena kesenggol ban motor, dalamnya aman.",Sesuai katalog,FC-1,,Konsisten,0.4,Fast Clean,0.451,Rendah
+dataset_row_62,Fast Clean,"Kulit sepatu terasa kaku dan kering, mau dirawat dan dikilapkan.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.495,Rendah
+dataset_row_63,Deep Clean,"Tas handbag putih ibu saya kotor karena debu, warnanya masih bagus kok.",Di luar cakupan katalog,DC-X2,,Konsisten,0.2,Fast Clean,0.38,Sedang
+dataset_row_64,Reglue,"Pantofel ini solnya tipis sekali, kerikil kerasa di telapak kaki.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.377,Rendah
+dataset_row_65,Unyellowing,Midsole sepatu sekolah anak berubah warna jadi kuning.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.542,Rendah
+dataset_row_66,Fast Clean,"Sepatu chelsea boots kulit mau dipakai acara kantor, minta dikilapkan.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.487,Rendah
+dataset_row_67,Deep Clean,Helm half face saya bau minyak rambut.,Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.686,Sedang
+dataset_row_68,Repaint,Mohon tas kulit saya diwarnai ulang agar terlihat seperti baru.,Di luar cakupan katalog,"RP-2, RP-X1",,Konsisten,0.8,Repaint,0.536,Sedang
+dataset_row_69,Deep Clean,"Tas ukuran M warna putih kotor merata, mau dibersihkan.",Di luar cakupan katalog,DC-X2,,Konsisten,1.0,Deep Clean,0.417,Sedang
+dataset_row_70,Fast Clean,Bisa bersihkan sisi luar sepatu kanvas saya? Ada bekas tanah di bagian samping saja.,Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.393,Rendah
+dataset_row_71,Deep Clean,"Helm half face anak sering dipakai ke sekolah, dalamnya kotor.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.51,Sedang
+dataset_row_72,Fast Clean,"Sepatu kulit hitam saya kusam setelah kena hujan, warnanya masih pekat.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.4,Repaint,0.548,Rendah
+dataset_row_73,Fast Clean,"Luar sepatunya agak dekil karena dipakai di jalan berdebu, insole masih putih.",Sesuai katalog,FC-1,,Konsisten,0.4,Fast Clean,0.344,Rendah
+dataset_row_74,Reglue,"Sudah empat tahun pakai Spezial, solnya udah nggak layak pakai.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.3,Rendah
+dataset_row_75,Deep Clean,"Tumpahan es kopi meresap ke dalam sepatu, sekarang lengket dan bau.",Sesuai katalog,DC-1,,Konsisten,1.0,Deep Clean,0.416,Rendah
+dataset_row_76,Unyellowing,Midsole busa sepatu basket saya kekuningan di bagian samping.,Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.439,Rendah
+dataset_row_77,Reglue,"Sol Adidas Handball Spezial saya pecah, mau ganti sol baru.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.526,Rendah
+dataset_row_78,Deep Clean,Helm kotor kena cipratan lumpur dari truk.,Di luar cakupan katalog,"DC-3, DC-X1",,Konsisten,0.4,Fast Clean,0.329,Sedang
+dataset_row_79,Deep Clean,"Mohon bantuannya, tas tangan kulit saya berjamur setelah lama disimpan di lemari.",Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,0.6,Deep Clean,0.505,Sedang
+dataset_row_80,Fast Clean,"Mau cepat aja kak, bersihin luar sepatu biar nggak dekil pas difoto.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.243,Rendah
+dataset_row_81,Repaint,Cat di kulit sepatu golf putih retak-retak dan mengelupas.,Sesuai katalog,RP-2,,Konsisten,0.8,Repaint,0.784,Rendah
+dataset_row_82,Fast Clean,"Ada bekas injakan di bagian depan luar sepatu, selebihnya masih bersih.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.538,Rendah
+dataset_row_83,Reglue,Mohon ganti sol sepatu saya yang sudah aus.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.728,Rendah
+dataset_row_84,Repaint,Tas clutch kulit putih warnanya tidak cerah lagi dan belang.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.8,Repaint,0.423,Sedang
+dataset_row_85,Repaint,Tas kulit hitam warnanya pudar di bagian tali bahu.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.493,Sedang
+dataset_row_86,Repaint,"Tas kulit peninggalan nenek warnanya pudar, ingin dikembalikan seperti semula.",Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.516,Sedang
+dataset_row_87,Deep Clean,Helm half face berdebu di luar dan lepek di dalam.,Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.578,Sedang
+dataset_row_88,Reglue,"Ring D di tas jinjing lepas, talinya tidak bisa dipasang.",Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.6,Reglue,0.496,Sedang
+dataset_row_89,Repaint,Warna tas kulit hijau botol luntur di bagian depan.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.472,Sedang
+dataset_row_90,Deep Clean,Tas punggung olahraga penuh pasir sehabis ke pantai.,Di luar cakupan katalog,"DC-3, DC-X2",,Konsisten,0.6,Deep Clean,0.486,Sedang
+dataset_row_91,Reglue,Handball Spezial solnya sobek di bagian depan.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.624,Rendah
+dataset_row_92,Fast Clean,Sepatu kulit kerja ada goresan tipis dan kusam.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.6,Fast Clean,0.556,Rendah
+dataset_row_93,Reglue,Ujung sol Spezial terkikis sampai ada lubang kecil.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.45,Rendah
+dataset_row_94,Reglue,Tali rantai tas clutch putus.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.4,Reglue,0.421,Sedang
+dataset_row_95,Reglue,"Pengait tali tas kamera patah, talinya tidak bisa dipasang.",Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.6,Reglue,0.496,Sedang
+dataset_row_96,Deep Clean,Tas kamera bau apek setelah lama disimpan di lemari.,Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,0.6,Deep Clean,0.505,Sedang
+dataset_row_97,Fast Clean,Mohon dibersihkan bagian luar sepatu kerja saya saja. Insole dan bagian dalam tidak perlu.,Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.473,Rendah
+dataset_row_98,Repaint,Warna sepatu sneakers kulit hitam memudar jadi abu kusam.,Ambigu antar layanan,RP-1,Fast Clean,Konsisten,1.0,Repaint,0.477,Sedang
+dataset_row_99,Premium Treatment,Tambahkan panel suede di upper sepatu bagian samping.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.365,Sedang
+dataset_row_100,Reglue,"Adidas Spezial bekas pakai lama, solnya keras dan pecah.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.48,Rendah
+dataset_row_101,Repaint,Sepatu kanvas oranye pudar jadi pucat.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.488,Rendah
+dataset_row_102,Reglue,Sambungan sol sepatu kerja saya renggang dan mulai lepas.,Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.38,Rendah
+dataset_row_103,Fast Clean,Sepatu kulit patent kehilangan kilapnya karena debu dan sidik jari.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.302,Rendah
+dataset_row_104,Reglue,Mohon ganti sol Spezial saya yang sudah retak.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.629,Rendah
+dataset_row_105,Premium Treatment,"Kalau ada layanan cuci yang paling detail, saya pilih itu untuk sepatu koleksi saya.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.346,Rendah
+dataset_row_106,Reglue,Mohon ganti tali kawat BOA sepatu safety saya yang sudah getas.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.603,Rendah
+dataset_row_107,Deep Clean,"Insole sepatu berkerak dan bau, kerahnya juga berminyak.",Sesuai katalog,DC-1,,Konsisten,1.0,Deep Clean,0.337,Rendah
+dataset_row_108,Deep Clean,"Sepatu jarang dicuci sejak dibeli, luar dalam kotor dan baunya menyengat.",Sesuai katalog,"DC-1, DC-3",,Konsisten,1.0,Deep Clean,0.335,Rendah
+dataset_row_109,Repaint,Tas kulit lama ibu warnanya sudah pudar dan belang.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.628,Sedang
+dataset_row_110,Reglue,"Adidas Spezial navy, sol bawahnya bolong di depan.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.422,Rendah
+dataset_row_111,Premium Treatment,"Sepatu limited edition, minta dicuci paling detail pakai cairan khusus yang aman untuk bahannya.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.368,Rendah
+dataset_row_112,Deep Clean,"Pinjam helm teman, mau dibersihin dulu biar higienis.",Di luar cakupan katalog,DC-X1,,Konsisten,0.8,Deep Clean,0.486,Sedang
+dataset_row_113,Deep Clean,"Tas wanita warna krem kotor kena debu dan noda tangan, warnanya masih bagus.",Di luar cakupan katalog,DC-X2,,Konsisten,0.2,Repaint,0.38,Sedang
+dataset_row_114,Premium Treatment,"Sepatu peninggalan almarhum ayah, mau dicuci dengan paket paling lengkap dan teliti.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.333,Rendah
+dataset_row_115,Reglue,Tali sepatu sneakers putus dua-duanya.,Sesuai katalog,RG-X2,,Konsisten,0.8,Reglue,0.623,Rendah
+dataset_row_116,Premium Treatment,Ganti kerah upper sepatu dengan bahan kulit berbusa yang lebih empuk.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.371,Sedang
+dataset_row_117,Repaint,Tas kulit cokelat saya warnanya pudar jadi pucat.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.551,Sedang
+dataset_row_118,Repaint,Tas kulit krem warnanya tidak merata lagi.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.484,Sedang
+dataset_row_119,Unyellowing,"Kuningnya cuma di midsole, bagian lain sepatu aman.",Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.359,Rendah
+dataset_row_120,Reglue,"Sepatu safety tambang, tali kawat pengencangnya sudah putus di dua tempat.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.459,Rendah
+dataset_row_121,Reglue,"Ganti kabel BOA sepatu safety yang putus, sepatunya masih layak.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.567,Rendah
+dataset_row_122,Fast Clean,"Tolong bersihkan bagian luar yang terlihat saja, saya tidak butuh pencucian sampai dalam.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.468,Rendah
+dataset_row_123,Reglue,Strap velcro sepatu sandal anak robek.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.411,Rendah
+dataset_row_124,Reglue,"Spezial biru solnya licin banget, udah nggak ada tapaknya.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.393,Rendah
+dataset_row_125,Repaint,Tas laptop kulit warnanya pudar di bagian depan.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.8,Repaint,0.575,Sedang
+dataset_row_126,Premium Treatment,"Aku nggak mau cuci biasa, maunya paket paling detail dan pakai cairan khusus.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.525,Rendah
+dataset_row_127,Deep Clean,Busa helm half face lepek dan bau apek.,Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.578,Sedang
+dataset_row_128,Premium Treatment,"Sepatu putih edisi khusus, pengennya dicuci sedetail mungkin pakai cairan khusus.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.483,Rendah
+dataset_row_129,Premium Treatment,Tolong sepatu loafers beludru saya dicuci dengan perlakuan ekstra dan cairan khusus.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.406,Rendah
+dataset_row_130,Reglue,Sol Adidas Spezial abu-abu bolong kecil di tengah.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.404,Rendah
+dataset_row_131,Reglue,"Sepatu safety dengan dial, tali kawatnya putus di dalam rumah dial.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.491,Rendah
+dataset_row_132,Fast Clean,"Pengen bagian luar sepatu aja yang dibersihin, soalnya cuma kotor di permukaan.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.334,Rendah
+dataset_row_133,Fast Clean,Saya perlu pembersihan cepat untuk permukaan luar sepatu sebelum presentasi besok.,Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.315,Rendah
+dataset_row_134,Reglue,Tali kawat sepatu safety proyek putus waktu dikencangkan pagi tadi.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.565,Rendah
+dataset_row_135,Deep Clean,"Saya ingin sepatu ini dibersihkan menyeluruh, termasuk tali, insole, dan solnya.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.8,Deep Clean,0.483,Rendah
+dataset_row_136,Repaint,Tas selempang kulit merah luntur setelah kehujanan.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.6,Repaint,0.415,Sedang
+dataset_row_137,Repaint,Sepatu sandal kulit cokelat warnanya pudar di bagian depan.,Sesuai katalog,RP-1,,Konsisten,0.8,Repaint,0.575,Rendah
+dataset_row_138,Unyellowing,Ada noda kuning di sepanjang midsole sepatu tenis saya.,Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.439,Rendah
+dataset_row_139,Reglue,"Upper sepatu masih bagus, tapi solnya sudah aus habis. Sayang kalau dibuang.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.518,Rendah
+dataset_row_140,Reglue,Kabel BOA di sepatu safety kerja berserabut dan hampir putus.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.623,Rendah
+dataset_row_141,Deep Clean,Helm half face berdebu tebal karena lama disimpan di garasi.,Di luar cakupan katalog,DC-X1,,Konsisten,0.8,Deep Clean,0.441,Sedang
+dataset_row_142,Deep Clean,Busa pipi helm full face kusam dan bau.,Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.561,Sedang
+dataset_row_143,Reglue,"Sepatu mangap di depan, padahal solnya masih baru.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.424,Rendah
+dataset_row_144,Deep Clean,"Pulang dari festival, sepatu kena lumpur dan tumpahan minuman sampai bagian dalam basah.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.8,Deep Clean,0.315,Rendah
+dataset_row_145,Repaint,Warna tas selempang hitam memudar jadi abu-abu.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.499,Sedang
+dataset_row_146,Reglue,Vans-ku solnya tipis sampai bolong di tumit.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.49,Rendah
+dataset_row_147,Premium Treatment,Panel samping upper sepatu mau diganti bahan reflektif.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.505,Sedang
+dataset_row_148,Deep Clean,"Busa dalam helm bau keringat, habis dipakai seharian narik ojek online.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,0.8,Deep Clean,0.394,Sedang
+dataset_row_149,Reglue,Sepatu pantofel solnya lepas sebelah setelah lama disimpan.,Sesuai katalog,RG-1,,Konsisten,0.2,Deep Clean,0.467,Sedang
+dataset_row_150,Reglue,"Sepatu safety tali kawatnya putus, dial masih berfungsi.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.463,Rendah
+dataset_row_151,Premium Treatment,"Saya ingin sepatu ini dicuci dengan cairan pembersih khusus, bukan sabun biasa.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.683,Rendah
+dataset_row_152,Deep Clean,Cheek pad helm full face berminyak dan bikin muka jerawatan.,Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.519,Sedang
+dataset_row_153,Repaint,Tas clutch hitam warnanya pudar di bagian penutup.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.8,Repaint,0.465,Sedang
+dataset_row_154,Reglue,"Tapak sol sepatu kerja lapangan sudah rata, habis total.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.334,Rendah
+dataset_row_155,Fast Clean,Sepatu kulit loafer cokelat terlihat lelah dan kurang kilap.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.627,Rendah
+dataset_row_156,Reglue,Pantofel saya solnya habis di bagian depan.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.449,Rendah
+dataset_row_157,Deep Clean,Tas ransel sekolah anak bau keringat dan kotor tanah di bagian bawah.,Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,0.6,Deep Clean,0.463,Sedang
+dataset_row_158,Deep Clean,Tas kecil ukuran S warna krem kotor kena tumpahan bedak.,Di luar cakupan katalog,DC-X2,,Konsisten,1.0,Deep Clean,0.49,Sedang
+dataset_row_159,Premium Treatment,Ada pilihan cuci sepatu kelas atas pakai cairan khusus? Sepatu nubuck saya kotor.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.364,Rendah
+dataset_row_160,Deep Clean,"Helm full face, bagian dalam lembap dan bau apek setelah kehujanan.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,0.8,Deep Clean,0.477,Sedang
+dataset_row_161,Reglue,"Ujung sol kets terlepas, padahal karetnya masih tebal.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.332,Rendah
+dataset_row_162,Deep Clean,"Sepatu tenis penuh debu lapangan tanah liat, debunya masuk sampai insole.",Sesuai katalog,"DC-1, DC-3",,Konsisten,1.0,Deep Clean,0.39,Rendah
+dataset_row_163,Reglue,Resleting samping tas ransel giginya rusak.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,1.0,Reglue,0.621,Sedang
+dataset_row_164,Premium Treatment,Sepatu kanvas putihku tolong dicuci pakai cairan khusus biar hasilnya lebih bersih dari cuci standar.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.653,Rendah
+dataset_row_165,Premium Treatment,Mau tambahkan patch bordir logo komunitas yang dijahit di upper sepatu.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.301,Sedang
+dataset_row_166,Unyellowing,"Midsole sepatu putih berubah jadi kuning tua, kelihatan jadul.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.488,Rendah
+dataset_row_167,Deep Clean,Tas gunung ukuran besar penuh lumpur setelah camping.,Di luar cakupan katalog,"DC-3, DC-X2",,Konsisten,0.8,Deep Clean,0.295,Sedang
+dataset_row_168,Repaint,"Tas kulit hijau tua pucat di bagian depan, bagian belakang masih gelap.",Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.6,Repaint,0.368,Sedang
+dataset_row_169,Unyellowing,"Bagian midsole sepatu menguning, tapi upper dan talinya masih bersih.",Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.602,Rendah
+dataset_row_170,Deep Clean,Saya ingin pembersihan menyeluruh untuk sepatu lari yang sudah lama tidak dicuci.,Sesuai katalog,DC-3,,Konsisten,0.8,Deep Clean,0.379,Rendah
+dataset_row_171,Premium Treatment,Sneakers kulit putih ini mau saya cuci dengan paket tertinggi supaya detailnya bersih maksimal.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.388,Rendah
+dataset_row_172,Fast Clean,"Sepatu kulit security dipakai tiap hari, kilapnya cepat hilang.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.4,Fast Clean,0.29,Rendah
+dataset_row_173,Fast Clean,"Kena serbuk tanah waktu berkebun, cuma di permukaan luar sepatu.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.416,Rendah
+dataset_row_174,Fast Clean,"Tolong lap dan sikat bagian luar sepatu saja, saya buru-buru mau berangkat ke luar kota.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.316,Rendah
+dataset_row_175,Repaint,"Boots kulit hitamku warnanya sudah memudar, sekarang agak kecokelatan.",Sesuai katalog,RP-1,,Konsisten,0.8,Repaint,0.454,Rendah
+dataset_row_176,Repaint,Cat tas kulit sintetis putih retak-retak dan mengelupas.,Di luar cakupan katalog,"RP-2, RP-X1",,Konsisten,1.0,Repaint,0.784,Sedang
+dataset_row_177,Repaint,Cat putih sepatu kulit retak-retak di bagian lipatan.,Sesuai katalog,RP-2,,Konsisten,0.8,Repaint,0.622,Rendah
+dataset_row_178,Reglue,"Adidas Spezial hijauku solnya pecah, tiap minggu dipakai futsal.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.547,Rendah
+dataset_row_179,Deep Clean,Tas kulit hitam ada bercak jamur putih di permukaannya.,Di luar cakupan katalog,"DC-1, DC-X2",Fast Clean,Konsisten,0.2,Fast Clean,0.412,Sedang
+dataset_row_180,Reglue,"Mohon penggantian sol untuk Adidas Spezial saya, solnya sudah aus di seluruh bagian.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.604,Rendah
+dataset_row_181,Deep Clean,Tas jinjing kanvas kena tumpahan kopi di bagian depan.,Di luar cakupan katalog,DC-X2,,Konsisten,0.8,Deep Clean,0.366,Sedang
+dataset_row_182,Premium Treatment,"Sepatu dengan aksen bulu ini butuh cairan khusus dan pengerjaan detail, jangan cuci biasa.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.508,Rendah
+dataset_row_183,Unyellowing,"Sepatu tenis putih, midsole bagian belakang paling kuning.",Sesuai katalog,UN-1,,Konsisten,0.6,Unyellowing,0.422,Rendah
+dataset_row_184,Premium Treatment,Mohon pengerjaan ekstra teliti dengan cairan khusus untuk sepatu suede krem saya.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.568,Rendah
+dataset_row_185,Premium Treatment,Tolong modifikasi upper sepatu dengan panel kulit bergambar logo usaha saya.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.501,Sedang
+dataset_row_186,Deep Clean,"Selesai camping, sepatu penuh tanah dan dalamnya lembap.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.6,Deep Clean,0.284,Rendah
+dataset_row_187,Reglue,"Spezial aku solnya tipis di depan, kerasa dinginnya lantai.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.393,Rendah
+dataset_row_188,Reglue,Gesper pada sepatu mary jane anak patah.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.545,Rendah
+dataset_row_189,Reglue,"Lem sandal sudah tidak kuat, solnya lepas.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.553,Rendah
+dataset_row_190,Reglue,Hook tali di sepatu hiking patah satu.,Sesuai katalog,RG-X2,,Konsisten,0.8,Reglue,0.361,Rendah
+dataset_row_191,Fast Clean,Saya ingin sepatu kulit saya mengkilap seperti cermin untuk upacara.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.487,Rendah
+dataset_row_192,Deep Clean,Sepatu kerja lapangan berdebu tebal sampai ke dalam dan talinya kaku karena kotor.,Sesuai katalog,"DC-1, DC-2",,Konsisten,0.4,Reglue,0.364,Rendah
+dataset_row_193,Fast Clean,"Sepatu kantor berdebu di bagian luar setelah perjalanan dinas, dalamnya tidak ada masalah.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.367,Rendah
+dataset_row_194,Unyellowing,Midsole sepatu kerja putih saya kuning karena sering kena panas.,Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.437,Rendah
+dataset_row_195,Reglue,Sol Adidas Spezial merah saya sudah tipis banget.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.608,Rendah
+dataset_row_196,Repaint,Ujung sepatu heels merah saya lecet sampai warnanya hilang.,Sesuai katalog,"RP-1, RP-2",,Konsisten,0.8,Repaint,0.542,Rendah
+dataset_row_197,Repaint,"Bagian bawah tas lecet keputihan, warnanya hilang karena sering ditaruh di lantai.",Di luar cakupan katalog,"RP-1, RP-2, RP-X1",,Konsisten,0.6,Repaint,0.518,Sedang
+dataset_row_198,Fast Clean,"Sepatu habis dipakai jalan-jalan ke mal, cuma kena debu tipis di luar.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.305,Rendah
+dataset_row_199,Reglue,"Sol Spezial cokelat sudah licin, tidak ada grip lagi.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.473,Rendah
+dataset_row_200,Deep Clean,"Sepatu slip-on kanvas kotor banget, bagian dalamnya juga hitam.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.6,Deep Clean,0.366,Rendah
+dataset_row_201,Unyellowing,"Upper sepatu sudah bersih, tinggal midsole yang menguning.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.461,Rendah
+dataset_row_202,Fast Clean,Sepatu kulit dinas harus mengkilap untuk upacara besok.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.487,Rendah
+dataset_row_203,Fast Clean,"Dalam sepatu nggak ada masalah, aku cuma mau luarnya kelihatan bersih lagi.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.375,Rendah
+dataset_row_204,Premium Treatment,Untuk sneakers mahal ini saya minta pengerjaan detail dan cairan pembersih kelas atas.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.468,Rendah
+dataset_row_205,Deep Clean,"Baru beli sepatu second, pengen dibersihin total luar dalam biar higienis.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.4,Fast Clean,0.486,Rendah
+dataset_row_206,Repaint,"Sepatu suede biru belang-belang karena luntur kena hujan, pengen warnanya rata lagi.",Sesuai katalog,RP-1,,Konsisten,0.8,Repaint,0.446,Rendah
+dataset_row_207,Reglue,Boots saya solnya aus dan bolong di tumit.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.632,Rendah
+dataset_row_208,Fast Clean,"Kanvas putih di bagian luar sepatu agak abu karena debu, bagian dalam baru dicuci bulan lalu.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.344,Rendah
+dataset_row_209,Deep Clean,Sepatu basket kotor di semua sisi dan dalamnya bau setelah dipakai latihan rutin.,Sesuai katalog,"DC-1, DC-3",,Konsisten,0.6,Deep Clean,0.395,Rendah
+dataset_row_210,Reglue,Bisa ganti outsole Spezial? Grip-nya sudah hilang.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.494,Rendah
+dataset_row_211,Reglue,"Tali sepatu boots kulit putus, mau ganti yang baru.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.571,Rendah
+dataset_row_212,Reglue,Aglet tali sepatu lari hilang.,Sesuai katalog,RG-X2,,Konsisten,0.8,Reglue,0.505,Rendah
+dataset_row_213,Fast Clean,Pengen sepatu kulit cokelat terlihat elegan dan berkilau.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.434,Rendah
+dataset_row_214,Reglue,Sneakers saya solnya aus miring di sisi luar.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.511,Rendah
+dataset_row_215,Reglue,"Tali sepatu kanvas sudah kumal, mau diganti tali baru.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.501,Rendah
+dataset_row_216,Repaint,Cat di tali tas selempang kulit sintetis mengelupas.,Di luar cakupan katalog,"RP-2, RP-X1",,Konsisten,1.0,Repaint,0.636,Sedang
+dataset_row_217,Deep Clean,Tas kulit kerja saya kotor di bagian pegangan dan sudut-sudutnya berdebu.,Di luar cakupan katalog,DC-X2,,Konsisten,0.6,Deep Clean,0.506,Sedang
+dataset_row_218,Reglue,"Tali putar di sepatu safety putus, jadi sepatu tidak bisa dikencangkan.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.623,Rendah
+dataset_row_219,Fast Clean,"Cuma ada noda debu di bagian luar heel counter, sisanya bersih.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.373,Rendah
+dataset_row_220,Deep Clean,Tas tote kanvas ada noda tinta pulpen di bagian luar.,Di luar cakupan katalog,DC-X2,Fast Clean,Konsisten,0.8,Deep Clean,0.331,Sedang
+dataset_row_221,Reglue,"Sol sepatu pantofel copot waktu saya berjalan, solnya masih utuh.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.368,Rendah
+dataset_row_222,Repaint,"Sepatu sneakers kulit putih, cat putihnya mengelupas di beberapa bagian.",Sesuai katalog,RP-2,,Konsisten,1.0,Repaint,0.533,Rendah
+dataset_row_223,Reglue,"Sepatu pantofel mangap di ujung, solnya masih bagus.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.431,Rendah
+dataset_row_224,Reglue,Sol gum Spezial sudah keras seperti plastik dan retak.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.498,Rendah
+dataset_row_225,Repaint,"Warna sepatu kulit cokelatku pudar, beberapa bagian sudah pucat.",Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.52,Rendah
+dataset_row_226,Deep Clean,"Mau touring minggu depan, helm masih bau keringat dari touring sebelumnya.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.448,Sedang
+dataset_row_227,Reglue,Outsole sepatu jalan ayah saya sudah gundul.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.697,Rendah
+dataset_row_228,Deep Clean,Tas tote kain dekil karena sering dibawa ke pasar.,Di luar cakupan katalog,DC-X2,,Konsisten,0.4,Deep Clean,0.401,Sedang
+dataset_row_229,Unyellowing,Mau cerahkan midsole sepatu yang menguning akibat sering kena matahari.,Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.495,Rendah
+dataset_row_230,Unyellowing,Midsole sneakers putih ada noda kuning yang nggak hilang pakai sabun.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.427,Rendah
+dataset_row_231,Reglue,"Sepatu kerja saya solnya sudah botak, mau diganti baru.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.453,Rendah
+dataset_row_232,Deep Clean,Lapisan dalam helm full face lembap dan kotor.,Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.477,Sedang
+dataset_row_233,Reglue,"Adidas Spezial saya pakai tiap hari, solnya botak sekarang.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.441,Rendah
+dataset_row_234,Repaint,Ujung sepatu pantofel hitam lecet sampai warnanya putih.,Sesuai katalog,RP-2,,Konsisten,1.0,Repaint,0.656,Rendah
+dataset_row_235,Unyellowing,Mohon bantu cerahkan midsole sepatu saya yang sudah kekuningan.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.481,Rendah
+dataset_row_236,Unyellowing,"Setelah saya cuci sendiri pakai deterjen, malah muncul noda kuning di midsole.",Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.304,Rendah
+dataset_row_237,Deep Clean,Tas belanja kain kena saus sambal.,Di luar cakupan katalog,DC-X2,,Konsisten,0.4,Repaint,0.318,Sedang
+dataset_row_238,Deep Clean,Helm half face kena lumpur di cangkang luar.,Di luar cakupan katalog,"DC-3, DC-X1",,Konsisten,1.0,Deep Clean,0.448,Sedang
+dataset_row_239,Premium Treatment,Upper sneakers mau diganti bahan kanvas motif kotak-kotak.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.424,Sedang
+dataset_row_240,Reglue,Ornamen logam di sepatu wanita hilang satu.,Sesuai katalog,RG-X2,,Konsisten,0.8,Reglue,0.59,Rendah
+dataset_row_241,Deep Clean,Tas kanvas anak penuh coretan krayon dan noda makanan.,Di luar cakupan katalog,DC-X2,,Konsisten,0.8,Deep Clean,0.613,Sedang
+dataset_row_242,Deep Clean,"Sepatu running dipakai lari trail, lumpur nempel di upper sampai insole.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.8,Deep Clean,0.339,Rendah
+dataset_row_243,Reglue,Tali sepatu basket mau diganti warna merah.,Sesuai katalog,RG-X2,,Konsisten,0.6,Reglue,0.575,Rendah
+dataset_row_244,Fast Clean,"Pantofel kulit kusam, minta disemir biar rapi.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.571,Rendah
+dataset_row_245,Deep Clean,"Sepatu kerja dipakai tiap hari setahun, luar dalam kotor dan insolenya menghitam.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.6,Deep Clean,0.305,Rendah
+dataset_row_246,Reglue,Kawat pengencang BOA di sepatu safety tersangkut kawat duri dan putus.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.541,Rendah
+dataset_row_247,Reglue,"Pinggir sol sepatu lari terlepas, tapaknya masih bagus.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.473,Rendah
+dataset_row_248,Deep Clean,"Mau dicuci total, Kak, dari tali, lidah, insole, sampai sol bawah.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.6,Deep Clean,0.43,Rendah
+dataset_row_249,Deep Clean,Tas kecil ukuran S kena noda minyak goreng.,Di luar cakupan katalog,DC-X2,,Konsisten,1.0,Deep Clean,0.402,Sedang
+dataset_row_250,Fast Clean,"Sneakers hitamku keliatan abu di luar karena debu, nggak perlu cuci dalam.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.325,Rendah
+dataset_row_251,Reglue,"Lem sol boots saya getas, solnya terangkat lepas di depan.",Sesuai katalog,"RG-1, RG-X1",,Konsisten,1.0,Reglue,0.468,Rendah
+dataset_row_252,Reglue,Sol sandal kulit lepas di bagian bawah.,Sesuai katalog,RG-1,,Konsisten,0.4,Repaint,0.466,Rendah
+dataset_row_253,Reglue,Sepatu tenis solnya aus miring di bagian depan.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.447,Rendah
+dataset_row_254,Unyellowing,Midsole sepatu basket saya menguning karena sering dipakai main di luar.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.476,Rendah
+dataset_row_255,Unyellowing,"Baru setahun dipakai, midsole sneakers putihku mulai menguning.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.48,Rendah
+dataset_row_256,Reglue,"Di bagian tumit, midsole dan outsole sneakers saya terlepas.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.592,Rendah
+dataset_row_257,Reglue,"Sepatu safety BOA, talinya kusut dan putus.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.572,Rendah
+dataset_row_258,Reglue,Sol loafers aus sampai kelihatan lapisan dalamnya.,Sesuai katalog,RG-X1,,Konsisten,0.2,Unyellowing,0.285,Sedang
+dataset_row_259,Unyellowing,Midsole sneakers putihku sekarang kuning kecokelatan.,Sesuai katalog,UN-1,,Konsisten,0.6,Unyellowing,0.45,Rendah
+dataset_row_260,Repaint,Warna tas ransel kulit memudar di bagian yang kena gesekan punggung.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.394,Sedang
+dataset_row_261,Deep Clean,"Sneakers putih dipakai ke sawah, lumpur masuk sampai ke dalam dan talinya cokelat.",Sesuai katalog,"DC-1, DC-2, DC-3",,Konsisten,0.8,Deep Clean,0.418,Rendah
+dataset_row_262,Deep Clean,Helm full face kotor kena debu jalan dan serangga di bagian depan.,Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.392,Sedang
+dataset_row_263,Deep Clean,"Sepatu sempat terendam banjir, takut ada kuman sampai ke bagian dalam.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.4,Fast Clean,0.289,Rendah
+dataset_row_264,Repaint,Mohon kembalikan warna sepatu kulit saya yang sudah pudar supaya terlihat seperti baru.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.62,Rendah
+dataset_row_265,Reglue,"Sol sepatu loafers robek, air jadi masuk.",Sesuai katalog,RG-X1,,Konsisten,0.6,Reglue,0.278,Rendah
+dataset_row_266,Reglue,Ada retakan panjang di tengah sol sepatu kerja saya.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.46,Rendah
+dataset_row_267,Unyellowing,Sepatu putih anak saya midsole-nya kuning karena tiap hari main di luar.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.476,Rendah
+dataset_row_268,Reglue,Kawat BOA sepatu safety putus waktu dipakai di gudang.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.507,Rendah
+dataset_row_269,Fast Clean,"Kak, upper luarnya doang yang kotor kena cipratan genangan, insolenya bersih.",Sesuai katalog,FC-1,,Konsisten,0.4,Deep Clean,0.394,Rendah
+dataset_row_270,Reglue,Tali kawat di sepatu safety proyek saya putus sebelah.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.553,Rendah
+dataset_row_271,Premium Treatment,Aku mau bayar lebih asal sepatu dicuci pakai bahan pembersih terbaik dan hasilnya maksimal.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.558,Rendah
+dataset_row_272,Reglue,"Ganti sol buat Adidas Spezial cream, solnya botak.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.441,Rendah
+dataset_row_273,Fast Clean,"Sepatu boots kulit hitam kusam setelah lama disimpan, warnanya masih aman.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.2,Deep Clean,0.548,Sedang
+dataset_row_274,Premium Treatment,"Upper sepatu lari mau diganti bahan knit, sol dan midsole tetap dipakai.",Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.6,Premium Treatment,0.372,Sedang
+dataset_row_275,Reglue,"Sepatu safety lapangan saya, talinya yang model putar putus.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.485,Rendah
+dataset_row_276,Reglue,Outsole sepatu trail sudah gundul.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.697,Rendah
+dataset_row_277,Reglue,"Spezial bekas beli di thrift, solnya sudah aus.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.387,Rendah
+dataset_row_278,Fast Clean,"Habis main di taman, outsole dan sisi luar sepatu kena rumput kering.",Sesuai katalog,FC-1,,Konsisten,0.2,Reglue,0.314,Sedang
+dataset_row_279,Deep Clean,"Sneakers bekas kakak kotor menyeluruh dan bau, mau dipakai adik.",Sesuai katalog,"DC-1, DC-3",,Konsisten,1.0,Deep Clean,0.397,Rendah
+dataset_row_280,Reglue,Saya ingin sol kulit sepatu saya diganti dengan sol karet agar tidak licin.,Sesuai katalog,RG-X1,,Konsisten,0.6,Reglue,0.368,Rendah
+dataset_row_281,Deep Clean,Tas olahraga ukuran besar bau keringat dan alasnya kotor.,Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,1.0,Deep Clean,0.539,Sedang
+dataset_row_282,Premium Treatment,Mau upper sepatu lama dibongkar dan dibuat lagi dengan bahan kanvas tebal.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.564,Sedang
+dataset_row_283,Repaint,Tas wanita warna navy pudar karena sering kena matahari.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.6,Repaint,0.617,Sedang
+dataset_row_284,Fast Clean,"Untuk lomba paskibra, sepatu kulitnya harus mengkilap.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.381,Rendah
+dataset_row_285,Deep Clean,Tas besar untuk mudik kotor dan bau setelah perjalanan jauh.,Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,0.6,Deep Clean,0.334,Sedang
+dataset_row_286,Premium Treatment,Saya mau upper sepatu dilapisi ulang dengan bahan corduroy.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.461,Sedang
+dataset_row_287,Reglue,Tumit sol sepatu kerja aus sampai miring.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.423,Rendah
+dataset_row_288,Deep Clean,"Sepatu kets kanvas kotor parah luar dalam, talinya juga dekil.",Sesuai katalog,"DC-1, DC-2, DC-3",,Konsisten,0.8,Deep Clean,0.418,Rendah
+dataset_row_289,Deep Clean,"Dalam dan luar sepatu kotor kena pasir pantai, insolenya juga berpasir.",Sesuai katalog,DC-1,,Konsisten,0.8,Deep Clean,0.384,Rendah
+dataset_row_290,Unyellowing,Noda kuning di midsole bikin sepatu kelihatan tua.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.556,Rendah
+dataset_row_291,Deep Clean,Tas ransel laptop kena tumpahan saus di kantong depan.,Di luar cakupan katalog,DC-X2,,Konsisten,0.8,Deep Clean,0.418,Sedang
+dataset_row_292,Deep Clean,"Helm full face bekas pakai teman, mau dibersihkan dulu sebelum dipakai.",Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.417,Sedang
+dataset_row_293,Reglue,Sol sepatu Vans saya sudah habis di bagian tumit.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.507,Rendah
+dataset_row_294,Deep Clean,Tas kerja nilon kotor di bagian bawah karena sering ditaruh di lantai kereta.,Di luar cakupan katalog,DC-X2,,Konsisten,0.2,Repaint,0.518,Sedang
+dataset_row_295,Unyellowing,Midsole sepatu putihku jadi kuning setelah dipakai hiking di luar ruangan.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.521,Rendah
+dataset_row_296,Repaint,Tas kerja kulit sintetis catnya mengelupas di bagian handle.,Di luar cakupan katalog,"RP-2, RP-X1",,Konsisten,1.0,Repaint,0.612,Sedang
+dataset_row_297,Premium Treatment,Sepatu koleksi ini akan saya jual lagi. Mohon dicuci dengan paket terbaik dan pengerjaan paling detail.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.482,Rendah
+dataset_row_298,Repaint,Cat tas kulit sintetis mengelupas di bagian penutup.,Di luar cakupan katalog,"RP-2, RP-X1",,Konsisten,1.0,Repaint,0.636,Sedang
+dataset_row_299,Repaint,Sepatu heels hitam lecet dan catnya hilang di bagian tumit.,Sesuai katalog,RP-2,,Konsisten,0.8,Repaint,0.478,Rendah
+dataset_row_300,Reglue,Midsole sepatu basket lepas dari upper di sisi dalam.,Sesuai katalog,RG-1,,Konsisten,0.4,Reglue,0.43,Rendah
+dataset_row_301,Reglue,Flat shoes saya solnya sudah habis di tumit.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.507,Rendah
+dataset_row_302,Unyellowing,"Warna midsole sepatu nggak putih lagi, berubah kuning pelan-pelan.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.44,Rendah
+dataset_row_303,Reglue,Spezial-ku solnya bolong di bagian jempol.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.411,Rendah
+dataset_row_304,Deep Clean,Lining dalam sepatu kotor kena keringat dan upper luarnya penuh noda.,Sesuai katalog,"DC-1, DC-3",,Konsisten,1.0,Deep Clean,0.488,Rendah
+dataset_row_305,Deep Clean,"Visor helm full face banyak bekas serangga, busa dalamnya juga bau.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.465,Sedang
+dataset_row_306,Premium Treatment,Upper sepatu mau dimodifikasi pakai kain sarung batik.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.441,Sedang
+dataset_row_307,Premium Treatment,Upper sepatu lari mau ditambah panel mesh warna neon.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.447,Sedang
+dataset_row_308,Deep Clean,Mohon bantuan membersihkan tas tangan ibu saya yang berdebu dan bernoda.,Di luar cakupan katalog,DC-X2,,Konsisten,0.6,Deep Clean,0.34,Sedang
+dataset_row_309,Reglue,Tali BOA sepatu safety kiri dan kanan sama-sama sudah berserabut.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.705,Rendah
+dataset_row_310,Reglue,"Sepatu safety lapangan, tali putarnya sudah serabutan.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.412,Rendah
+dataset_row_311,Repaint,Tas clutch kulit merah muda memudar setelah lama dipajang dekat jendela.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.8,Repaint,0.291,Sedang
+dataset_row_312,Unyellowing,Kenapa ya midsole putih saya jadi kuning? Saya ingin warnanya cerah lagi.,Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.397,Rendah
+dataset_row_313,Reglue,Adidas Handball Spezial biru tua solnya tipis dan sobek.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.624,Rendah
+dataset_row_314,Reglue,"Kabel BOA sepatu safety aus, sudah tidak bisa mengencang rapat.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.384,Rendah
+dataset_row_315,Reglue,Mohon sambungan sol sepatu yang lepas direkatkan kembali.,Sesuai katalog,RG-1,,Konsisten,0.6,Reglue,0.492,Rendah
+dataset_row_316,Deep Clean,Helm saya bau asap rokok karena sering ditaruh di warung.,Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,0.6,Deep Clean,0.331,Sedang
+dataset_row_317,Repaint,"Tas wanita warna nude pudar, pengin warnanya segar lagi.",Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.8,Repaint,0.359,Sedang
+dataset_row_318,Deep Clean,"Helm ojek online saya dipakai penumpang gantian, dalamnya kotor.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.394,Sedang
+dataset_row_319,Premium Treatment,Upper sepatu kanvas polos mau diganti bahannya pakai denim.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.359,Sedang
+dataset_row_320,Premium Treatment,Tolong ganti lidah upper sepatu dengan bahan suede cokelat.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.369,Sedang
+dataset_row_321,Repaint,Cat di logo samping sepatu mengelupas dan warnanya sudah pudar.,Sesuai katalog,"RP-1, RP-2",,Konsisten,1.0,Repaint,0.466,Rendah
+dataset_row_322,Deep Clean,"Sepatu futsal anakku bau banget dan insolenya basah keringat, luarnya juga kotor tanah.",Ambigu antar layanan,DC-1,Kids Shoes Clean,Konsisten,1.0,Deep Clean,0.466,Sedang
+dataset_row_323,Fast Clean,Kilau sepatu kulit kerja saya hilang dan ada goresan halus.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.6,Fast Clean,0.556,Rendah
+dataset_row_324,Fast Clean,"Sabtu mau kondangan, tolong sepatu kulitnya dibikin kinclong.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.347,Rendah
+dataset_row_325,Repaint,Tas ransel kulit cokelat warnanya belang setelah kena hujan.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.8,Repaint,0.509,Sedang
+dataset_row_326,Premium Treatment,"Upper sepatu sobek parah, ingin dibuat ulang dengan model baru.",Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.622,Sedang
+dataset_row_327,Repaint,Kanvas hitam sepatuku sudah memudar keabuan.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.484,Rendah
+dataset_row_328,Reglue,Lem antara midsole dan outsole lepas di bagian tengah.,Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.593,Rendah
+dataset_row_329,Fast Clean,"Habis nonton bola, sepatu kena debu lapangan di bagian luar doang.",Sesuai katalog,FC-1,,Konsisten,0.2,Reglue,0.283,Sedang
+dataset_row_330,Reglue,"Outsole sepatu sneakers lepas di pinggir kiri, perlu dilem lagi.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.362,Rendah
+dataset_row_331,Premium Treatment,"Dari semua paket cuci sepatu, aku mau yang paling komplet dan pakai cairan khusus.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.525,Rendah
+dataset_row_332,Premium Treatment,Mohon upper sepatu saya dimodifikasi menjadi model high top.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.428,Sedang
+dataset_row_333,Premium Treatment,"Saya pilih paket cuci paling lengkap ya, dengan cairan khusus dan detail di sela-sela jahitan.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.468,Rendah
+dataset_row_334,Reglue,"Spezial aku solnya udah botak, Kak.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.453,Rendah
+dataset_row_335,Fast Clean,"Sepatu loafers kulit kering, butuh dinutrisi biar kulitnya nggak pecah.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.6,Fast Clean,0.448,Rendah
+dataset_row_336,Repaint,Cat sepatu basket kulit putih mengelupas di heel counter.,Sesuai katalog,RP-2,,Konsisten,1.0,Repaint,0.383,Rendah
+dataset_row_337,Reglue,Mau ganti sol sepatu boots dengan sol yang lebih tebal.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.424,Rendah
+dataset_row_338,Reglue,Sol Spezial bagian tumit sudah habis tergerus.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.433,Rendah
+dataset_row_339,Reglue,Tali kawat sepatu safety putus di bagian lidah sepatu.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.495,Rendah
+dataset_row_340,Repaint,Sepatu kulit marun catnya mengelupas di bagian samping.,Sesuai katalog,RP-2,,Konsisten,1.0,Repaint,0.496,Rendah
+dataset_row_341,Premium Treatment,"Untuk sepatu berhias bordir ini, saya ingin opsi cuci tertinggi dengan pengerjaan ekstra detail.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.456,Rendah
+dataset_row_342,Repaint,Suede merah di sepatuku memudar gara-gara sering kena panas.,Sesuai katalog,RP-1,,Konsisten,0.4,Repaint,0.353,Rendah
+dataset_row_343,Premium Treatment,Mau ganti seluruh upper sepatu dengan kulit warna cokelat sesuai desain saya.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.617,Sedang
+dataset_row_344,Premium Treatment,"Kak, ada paket cuci sepatu paling atas? Aku mau yang itu buat sneakers putihku.",Sesuai katalog,PT-3,,Konsisten,0.8,Premium Treatment,0.43,Rendah
+dataset_row_345,Reglue,Resleting tas laptop macet total.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.8,Reglue,0.468,Sedang
+dataset_row_346,Unyellowing,"Setelah disimpan dua tahun, midsole sepatuku kekuningan.",Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.406,Rendah
+dataset_row_347,Reglue,Separuh outsole sepatu lari sudah lepas dari midsole.,Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.485,Rendah
+dataset_row_348,Reglue,"Sol sepatu hancur karena hidrolisis, remuk kalau ditekan.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.337,Rendah
+dataset_row_349,Repaint,"Tas ransel kulit warnanya sudah tidak rata, sisi depannya lebih terang.",Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.323,Sedang
+dataset_row_350,Deep Clean,Helm saya bau apek karena disimpan di bagasi motor.,Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,0.8,Deep Clean,0.372,Sedang
+dataset_row_351,Deep Clean,Tas ransel hitam berdebu dan ada bercak putih bekas keringat di tali bahu.,Di luar cakupan katalog,DC-X2,,Konsisten,0.8,Deep Clean,0.396,Sedang
+dataset_row_352,Reglue,"Gara-gara talinya putus, sepatu safety BOA saya nggak bisa dikencangkan.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.623,Rendah
+dataset_row_353,Unyellowing,"Kak, midsole sepatuku kuning nggak rata, ada belang-belang kuningnya.",Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.348,Rendah
+dataset_row_354,Reglue,Sepatu dinas sering kepeleset di lantai kantor karena solnya aus.,Sesuai katalog,RG-X1,,Konsisten,0.6,Reglue,0.437,Rendah
+dataset_row_355,Repaint,Warna sepatu suede cokelat memudar di bagian depan.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.575,Rendah
+dataset_row_356,Repaint,Sepatu hitam sekolah anak saya sudah pudar menjadi abu-abu.,Sesuai katalog,RP-1,,Konsisten,0.8,Repaint,0.499,Rendah
+dataset_row_357,Reglue,Converse-ku solnya sudah tipis dan bolong.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.541,Rendah
+dataset_row_358,Deep Clean,"Helm full face hitam kotor di luar, busa dalamnya juga bau apek.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.517,Sedang
+dataset_row_359,Deep Clean,"Sepatu sneakers kotor menyeluruh, dari tali, lidah, sampai insolenya.",Sesuai katalog,"DC-1, DC-3",,Konsisten,1.0,Deep Clean,0.483,Rendah
+dataset_row_360,Reglue,"Lem sepatu kerja sudah tidak kuat, solnya renggang di samping.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.553,Rendah
+dataset_row_361,Deep Clean,"Bagian dalam sepatu bau dan ada noda keringat, luarnya juga kotor.",Sesuai katalog,DC-1,,Konsisten,1.0,Deep Clean,0.488,Rendah
+dataset_row_362,Fast Clean,"Habis kena hujan, kulit sepatu pantofel jadi kusam dan kering.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.6,Fast Clean,0.449,Rendah
+dataset_row_363,Premium Treatment,Mohon modifikasi upper sepatu dengan tambahan panel bordir nama saya.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.501,Sedang
+dataset_row_364,Deep Clean,"Kak, bau sepatu ini nyengat banget sampai satu kamar, luarnya juga kotor.",Sesuai katalog,DC-1,,Konsisten,1.0,Deep Clean,0.378,Rendah
+dataset_row_365,Deep Clean,"Dua pasang sepatu sekolah kotor luar dalam, talinya juga kecokelatan.",Sesuai katalog,"DC-1, DC-2, DC-3",,Konsisten,0.4,Deep Clean,0.418,Rendah
+dataset_row_366,Fast Clean,"Ada bekas cipratan kuah di ujung luar sepatu, selebihnya bersih semua.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.538,Rendah
+dataset_row_367,Reglue,"Mohon direkatkan kembali, bagian tumit sepatu terbuka tapi solnya masih layak.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.492,Rendah
+dataset_row_368,Premium Treatment,"Bukan cuci biasa ya, Kak. Sepatu suede ini aku mau pakai cairan khusus dan pengerjaan paling teliti.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.475,Rendah
+dataset_row_369,Unyellowing,"Sepatu lama di rak, midsole-nya berubah kuning.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.573,Rendah
+dataset_row_370,Deep Clean,"Helm dipakai harian buat kerja, busanya sudah bau tidak sedap.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.301,Sedang
+dataset_row_371,Fast Clean,"Sneakers berdebu di bagian luar karena lama dipajang di rak, belum pernah dipakai.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.329,Rendah
+dataset_row_372,Premium Treatment,"Upper sepatu kulit robek di beberapa bagian, mau dibuat ulang dengan model baru.",Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.622,Sedang
+dataset_row_373,Reglue,Tali BOA sepatu safety sudah getas karena sering kena oli.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.473,Rendah
+dataset_row_374,Deep Clean,Tas selempang suede ada noda air yang membekas.,Di luar cakupan katalog,DC-X2,,Konsisten,0.2,Reglue,0.303,Sedang
+dataset_row_375,Reglue,Kabel BOA di sepatu safety saya kendur dan berserabut.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.604,Rendah
+dataset_row_376,Reglue,"Lem midsole sepatu running lepas, solnya goyang waktu jalan.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.521,Rendah
+dataset_row_377,Reglue,"Upper sepatu masih bagus, tapi solnya retak dan bolong.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.518,Rendah
+dataset_row_378,Premium Treatment,"Tolong bersihkan sepatu ini dengan cairan khusus dan detail sampai ke jahitan, hasilnya harus maksimal.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.411,Rendah
+dataset_row_379,Fast Clean,Sepatu kulit chelsea boots kering dan kusam.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.487,Rendah
+dataset_row_380,Reglue,"Pola tapak sepatu futsal sudah hilang, solnya aus.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.533,Rendah
+dataset_row_381,Premium Treatment,"Upper mesh bolong di jempol, sekalian mau dimodifikasi pakai panel kulit.",Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.441,Sedang
+dataset_row_382,Fast Clean,"Tolong bersihkan upper bagian luar saja, lining dan tali sepatu tidak usah.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.468,Rendah
+dataset_row_383,Fast Clean,Sepatu kulit PDH dinas mau dibikin mengkilap buat apel pagi.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.459,Rendah
+dataset_row_384,Fast Clean,"Kurang mengkilap nih sepatu kulit hitam saya, mau dibuat kinclong.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.549,Rendah
+dataset_row_385,Repaint,Handle tas kulit warnanya hilang karena sering dipegang.,Di luar cakupan katalog,"RP-1, RP-2, RP-X1",,Konsisten,0.8,Repaint,0.533,Sedang
+dataset_row_386,Reglue,Tali putar sepatu safety keluar dari jalurnya lalu putus.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.486,Rendah
+dataset_row_387,Reglue,Sepatu anak lepas solnya waktu main di sekolah.,Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.505,Rendah
+dataset_row_388,Reglue,Wedges saya solnya terkikis sampai tipis.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.403,Rendah
+dataset_row_389,Reglue,"Sepatu lari lama, solnya getas dan remuk waktu dipakai.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.354,Rendah
+dataset_row_390,Premium Treatment,"Sepatu ini mau difoto untuk katalog jual, jadi tolong pakai paket cuci terbaik.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.298,Rendah
+dataset_row_391,Premium Treatment,Panel logo di upper sepatu mau diganti dengan kulit asli warna emas.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.472,Sedang
+dataset_row_392,Deep Clean,"Busa helm banyak ketombe dan rambut rontok, risih makainya.",Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.28,Sedang
+dataset_row_393,Reglue,"Sepatu safety lapangan pakai pengencang putar, kabelnya aus kena gesekan.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.458,Rendah
+dataset_row_394,Reglue,Outsole terlepas dari midsole di bagian tengah sepatu.,Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.593,Rendah
+dataset_row_395,Reglue,Lace lock di tali sepatu lari hilang.,Sesuai katalog,RG-X2,,Konsisten,0.6,Reglue,0.505,Rendah
+dataset_row_396,Repaint,Sepatu wedges kulit warnanya pudar di bagian tumit.,Sesuai katalog,RP-1,,Konsisten,0.6,Repaint,0.429,Rendah
+dataset_row_397,Deep Clean,"Mau cuci tas ukuran sedang, bagian luar dan dalamnya kotor.",Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,1.0,Deep Clean,0.313,Sedang
+dataset_row_398,Deep Clean,Bagian dalam tas penuh remahan biskuit dan noda permen.,Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,1.0,Deep Clean,0.364,Sedang
+dataset_row_399,Repaint,Sepatu pantofel cokelat banyak lecet sampai warnanya hilang di ujung dan tumit.,Sesuai katalog,"RP-1, RP-2",,Konsisten,1.0,Repaint,0.656,Rendah
+dataset_row_400,Fast Clean,Mohon sepatu kulit saya dikilapkan untuk acara pernikahan.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.393,Rendah
+dataset_row_401,Repaint,Heel counter sepatu sneakers warnanya pudar dan catnya tergores.,Sesuai katalog,"RP-1, RP-2",,Konsisten,0.8,Repaint,0.333,Rendah
+dataset_row_402,Premium Treatment,Tolong ubah upper sneakers low top saya jadi mid top dengan tambahan panel di kerah.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.315,Sedang
+dataset_row_403,Deep Clean,"Tas pinggang nilon bau apek, bisa dicuci?",Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,0.4,Reglue,0.276,Sedang
+dataset_row_404,Fast Clean,"Sisi luar midsole hitam-hitam kena gesekan, sisanya bersih.",Sesuai katalog,FC-1,,Konsisten,0.2,Repaint,0.322,Sedang
+dataset_row_405,Repaint,"Sepatu suede abu-abu, warnanya pudar di bagian yang sering kena gesekan.",Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.533,Rendah
+dataset_row_406,Reglue,Kabel sistem putar sepatu safety saya lepas dan putus.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.628,Rendah
+dataset_row_407,Reglue,"Outsole sepatu hiking sudah rata, tidak ada grip lagi.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.473,Rendah
+dataset_row_408,Reglue,"Handball Spezial saya sudah dipakai bertahun-tahun, solnya aus parah.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.42,Rendah
+dataset_row_409,Premium Treatment,Mau upper sepatu dibuat dari bahan jaket kulit lama saya.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.434,Sedang
+dataset_row_410,Deep Clean,Tas kulit cokelat berjamur di bagian dalam karena lembap.,Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,0.4,Deep Clean,0.382,Sedang
+dataset_row_411,Reglue,Perekat velcro di penutup tas pinggang sudah tidak menempel.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.8,Reglue,0.518,Sedang
+dataset_row_412,Reglue,Heels saya solnya aus sampai bolong di ujung.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.519,Rendah
+dataset_row_413,Unyellowing,"Sepatu lari putih, midsole-nya menguning sampai kelihatan dekil walau sudah dicuci.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.355,Rendah
+dataset_row_414,Deep Clean,"Helm half face dipakai gantian satu keluarga, dalamnya sudah lepek.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.551,Sedang
+dataset_row_415,Premium Treatment,Mau bikin upper sepatu baru dengan kombinasi kain tenun dan kulit.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.511,Sedang
+dataset_row_416,Reglue,"Sepatu safety dengan dial putar, kabelnya lepas dari jalurnya dan kusut.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.486,Rendah
+dataset_row_417,Reglue,"Bagian bawah wedges saya sudah bolong, solnya habis.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.401,Rendah
+dataset_row_418,Deep Clean,"Habis futsal di lapangan becek, sepatu penuh lumpur dari sol sampai kerah dan insole.",Sesuai katalog,"DC-1, DC-3",,Konsisten,1.0,Deep Clean,0.39,Rendah
+dataset_row_419,Reglue,Tali BOA sepatu safety berkarat dan putus.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.678,Rendah
+dataset_row_420,Premium Treatment,Upper sepatu lama mau dibuat ulang dengan kain songket.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.413,Sedang
+dataset_row_421,Premium Treatment,"Sepatu ini mahal banget, tolong pakai cairan khusus dan dikerjakan sedetail mungkin.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.506,Rendah
+dataset_row_422,Fast Clean,"Sepatu oxford kulit cokelat kelihatan kering dan kurang kilap, warnanya masih rata.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.6,Fast Clean,0.544,Rendah
+dataset_row_423,Fast Clean,"Sepatu dipakai sekali ke kondangan, luarnya kena debu parkiran. Dalam masih wangi.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.372,Rendah
+dataset_row_424,Reglue,"Sepatu safety BOA, kabel talinya berserabut dan sering macet.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.558,Rendah
+dataset_row_425,Deep Clean,Tas kamera kena lumpur waktu hunting foto di sawah.,Di luar cakupan katalog,"DC-3, DC-X2",,Konsisten,0.8,Deep Clean,0.268,Sedang
+dataset_row_426,Reglue,"Waktu dipakai ke pesta, sol heels saya lepas sebagian.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.394,Rendah
+dataset_row_427,Repaint,Tas kulit cokelat lecet-lecet sampai warnanya keputihan.,Di luar cakupan katalog,"RP-2, RP-X1",,Konsisten,1.0,Repaint,0.42,Sedang
+dataset_row_428,Deep Clean,Tas anyaman berdebu di sela-sela anyamannya.,Di luar cakupan katalog,DC-X2,,Konsisten,0.6,Deep Clean,0.52,Sedang
+dataset_row_429,Fast Clean,Saya hanya perlu tampilan luar sepatu dibersihkan untuk acara besok pagi.,Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.315,Rendah
+dataset_row_430,Reglue,"Sepatu safety kantor, kawat BOA-nya kendur dan putus.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.416,Rendah
+dataset_row_431,Premium Treatment,Bisa cuci sepatu dengan pengerjaan super detail sampai sela jahitan pakai cairan khusus?,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.492,Rendah
+dataset_row_432,Premium Treatment,"Sepatu hadiah ulang tahun dari pacar, mau dicuci pakai paket terbaik yang paling teliti.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.349,Rendah
+dataset_row_433,Premium Treatment,Bagian heel tab upper sepatu mau diganti kulit warna merah.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.575,Sedang
+dataset_row_434,Unyellowing,"Sepatu putih ini nggak kotor, cuma midsole-nya kekuningan kalau dilihat dari samping.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.439,Rendah
+dataset_row_435,Reglue,Pola tapak sol Spezial di bagian depan sudah rata.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.468,Rendah
+dataset_row_436,Fast Clean,"Sepatu running kena debu lintasan di bagian luar, nggak ada bau atau noda di dalam.",Sesuai katalog,FC-1,,Konsisten,0.4,Fast Clean,0.296,Rendah
+dataset_row_437,Reglue,Midsole sepatu running mulai lepas dari upper di bagian depan.,Sesuai katalog,RG-1,,Konsisten,0.6,Reglue,0.644,Rendah
+dataset_row_438,Reglue,Adidas Spezial saya solnya getas dan sompal di ujung.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.379,Rendah
+dataset_row_439,Reglue,"Sepatu safety pakai sistem putar, kawat talinya putus waktu dikencangkan.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.572,Rendah
+dataset_row_440,Unyellowing,Busa midsole sepatu running mulai kuning di bagian tumit.,Sesuai katalog,UN-1,,Konsisten,0.4,Reglue,0.644,Rendah
+dataset_row_441,Deep Clean,Liner helm half face jadi kehitaman kena minyak rambut.,Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.686,Sedang
+dataset_row_442,Fast Clean,"Sepatu pantofel kulit hitam saya kusam, ingin disemir sampai mengkilap.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.571,Rendah
+dataset_row_443,Repaint,Cat sepatu sneakers kulit mengelupas di bagian toe box.,Sesuai katalog,RP-2,,Konsisten,1.0,Repaint,0.533,Rendah
+dataset_row_444,Reglue,Tali bahu tas selempang putus di bagian pengait.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.6,Reglue,0.4,Sedang
+dataset_row_445,Reglue,"Spezial hijau kesayangan, solnya tipis sampai kerasa kerikil.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.393,Rendah
+dataset_row_446,Reglue,Sol depan sepatu hiking lepas setelah menyeberang sungai.,Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.335,Rendah
+dataset_row_447,Repaint,Tas ransel kulit hitam pudar jadi kecokelatan.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.8,Repaint,0.454,Sedang
+dataset_row_448,Unyellowing,"Setiap habis dicuci, midsole sepatuku tetap kuning.",Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.289,Rendah
+dataset_row_449,Repaint,Tas tangan kulit marun warnanya pudar setelah lama disimpan.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.2,Deep Clean,0.509,Sedang
+dataset_row_450,Fast Clean,"Mohon dibersihkan sisi luar sol dan upper saja, bagian dalam sepatu rutin saya cuci sendiri.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.473,Rendah
+dataset_row_451,Repaint,Tas kulit hitam saya warnanya pudar jadi keabu-abuan.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.484,Sedang
+dataset_row_452,Deep Clean,"Insole sepatu hitam, lidahnya kotor, upper juga penuh noda.",Sesuai katalog,"DC-1, DC-3",,Konsisten,1.0,Deep Clean,0.37,Rendah
+dataset_row_453,Deep Clean,"Tolong cuci bersih sepatu ini luar dan dalam, mau dipakai lagi setelah lama disimpan di gudang.",Sesuai katalog,DC-1,,Konsisten,0.6,Deep Clean,0.448,Rendah
+dataset_row_454,Reglue,Eyelet sepatu kanvas copot dua buah.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.46,Rendah
+dataset_row_455,Reglue,Hiasan pita di sepatu flat lepas.,Sesuai katalog,RG-X2,,Konsisten,0.8,Reglue,0.234,Rendah
+dataset_row_456,Premium Treatment,"Sepatu boots nubuck ini perlu dicuci teliti dengan cairan khusus, bukan sabun biasa.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.683,Rendah
+dataset_row_457,Reglue,Ujung depan sol sepatu mangap kayak mulut buaya.,Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.455,Rendah
+dataset_row_458,Deep Clean,"Mohon sepatu dicuci luar dan dalam, sudah enam bulan dipakai harian tanpa dicuci.",Sesuai katalog,DC-1,,Konsisten,0.8,Deep Clean,0.311,Rendah
+dataset_row_459,Deep Clean,"Sepatu anak TK penuh coretan spidol dan sisa makanan, dalamnya juga kotor.",Ambigu antar layanan,DC-1,Kids Shoes Clean,Konsisten,0.8,Deep Clean,0.454,Sedang
+dataset_row_460,Premium Treatment,Upper sepatu futsal mau diganti bahan kulit sintetis baru dengan desain tim.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.415,Sedang
+dataset_row_461,Fast Clean,"Sepatu kulit derby cokelat kusam, warnanya masih bagus.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.4,Fast Clean,0.543,Rendah
+dataset_row_462,Premium Treatment,"Kak, cuci sepatu yang paling bagus hasilnya yang mana? Aku mau ambil paket itu.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.43,Rendah
+dataset_row_463,Deep Clean,"Helm motor ayah saya kotor dalam dan luar, mau dibersihkan.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,0.8,Deep Clean,0.569,Sedang
+dataset_row_464,Unyellowing,Midsole putih sepatuku berubah kekuningan padahal jarang dipakai.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.479,Rendah
+dataset_row_465,Deep Clean,Mohon pembersihan helm half face untuk dipakai anak saya.,Di luar cakupan katalog,DC-X1,,Konsisten,0.8,Deep Clean,0.409,Sedang
+dataset_row_466,Reglue,"Tali sepatu putus satu, mau diganti yang baru.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.571,Rendah
+dataset_row_467,Repaint,"Warna tas kulit saya sudah pudar, mohon dibuat seperti semula.",Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.8,Repaint,0.495,Sedang
+dataset_row_468,Deep Clean,"Helm sering dipakai hujan-hujanan, busanya bau apek.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.407,Sedang
+dataset_row_469,Repaint,Tas selempang kulit cokelat tua lecet dan warnanya hilang di sudut.,Di luar cakupan katalog,"RP-1, RP-2, RP-X1",,Konsisten,1.0,Repaint,0.553,Sedang
+dataset_row_470,Deep Clean,"Helm saya jarang dicuci, busanya sampai berubah warna.",Di luar cakupan katalog,DC-X1,,Konsisten,0.4,Unyellowing,0.316,Sedang
+dataset_row_471,Premium Treatment,"Paket cuci reguler kurang buat sepatu ini, tolong pakai yang lebih detail dengan cairan khusus.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.42,Rendah
+dataset_row_472,Repaint,"Tas kulit putih warnanya tidak merata lagi, ingin dikembalikan seperti baru.",Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.8,Repaint,0.516,Sedang
+dataset_row_473,Repaint,Warna sepatu kulit merah maroon luntur dan pucat di bagian depan.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.472,Rendah
+dataset_row_474,Deep Clean,"Habis hiking, tanah merah masuk ke sela-sela mesh sampai ke dalam sepatu.",Sesuai katalog,DC-1,,Konsisten,0.6,Deep Clean,0.281,Rendah
+dataset_row_475,Premium Treatment,Mohon cuci sepatu satin pengantin saya dengan cairan khusus dan pengerjaan detail.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.533,Rendah
+dataset_row_476,Reglue,Sol Spezial sudah tipis sampai hampir tembus.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.426,Rendah
+dataset_row_477,Reglue,"Sepatu yang lama disimpan, solnya lepas sendiri karena lemnya rusak.",Sesuai katalog,RG-1,,Konsisten,0.4,Reglue,0.358,Rendah
+dataset_row_478,Deep Clean,Helm full face hitam berdebu dan busanya bau.,Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.561,Sedang
+dataset_row_479,Repaint,Sudut-sudut tas kulit lecet dan warnanya hilang.,Di luar cakupan katalog,"RP-1, RP-2, RP-X1",,Konsisten,0.8,Repaint,0.553,Sedang
+dataset_row_480,Deep Clean,Busa helm ada noda keringat dan bau rokok.,Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.388,Sedang
+dataset_row_481,Fast Clean,Oxford kulit saya butuh semir dan perlindungan dari air.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.444,Rendah
+dataset_row_482,Reglue,"Habis naik gunung, sol sepatu hiking saya pecah.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.277,Rendah
+dataset_row_483,Fast Clean,Saya ingin sepatu kulit saya disemir dan dilindungi.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.401,Rendah
+dataset_row_484,Unyellowing,Midsole sneakers putih belang kuning gara-gara salah jemur.,Sesuai katalog,UN-1,,Konsisten,0.6,Unyellowing,0.368,Rendah
+dataset_row_485,Fast Clean,"Bagian dalam sepatu masih wangi, cuma permukaan luarnya berdebu kena debu jalan.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.487,Rendah
+dataset_row_486,Deep Clean,"Kakiku sering berkeringat, jadi dalam sepatunya bau dan insolenya bernoda.",Sesuai katalog,DC-1,,Konsisten,1.0,Deep Clean,0.325,Rendah
+dataset_row_487,Repaint,Sepatu boots suede abu-abu warnanya tidak rata lagi.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.472,Rendah
+dataset_row_488,Reglue,"Setelah kena banjir, tumit sol sepatu kerja saya lepas.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.348,Rendah
+dataset_row_489,Reglue,Sepatu sekolah anak bolong di sol depan karena sering diseret.,Sesuai katalog,RG-X1,,Konsisten,0.4,Kids Shoes Clean,0.348,Rendah
+dataset_row_490,Reglue,Sepatu boots saya solnya lepas waktu dipakai hujan.,Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.411,Rendah
+dataset_row_491,Reglue,"Sol sepatu lari lepas sebagian di tumit, tapi solnya masih tebal.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.552,Rendah
+dataset_row_492,Reglue,Tali tas bahu kulit putus di sambungan logamnya.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.8,Reglue,0.336,Sedang
+dataset_row_493,Deep Clean,Tas clutch kecil kena noda lipstik di bagian depan.,Di luar cakupan katalog,DC-X2,,Konsisten,0.4,Repaint,0.337,Sedang
+dataset_row_494,Unyellowing,"Bagian midsole sepatu putihku menguning, padahal upper-nya masih putih bersih.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.602,Rendah
+dataset_row_495,Repaint,Sepatu sekolah hitam anak pudar dan lecet di ujung.,Sesuai katalog,RP-1,,Konsisten,0.8,Repaint,0.463,Rendah
+dataset_row_496,Deep Clean,Tas pinggang kotor kena lumpur waktu naik motor hujan-hujanan.,Di luar cakupan katalog,"DC-3, DC-X2",,Konsisten,0.8,Deep Clean,0.407,Sedang
+dataset_row_497,Reglue,Sepatu kantor bunyi waktu jalan karena solnya mulai lepas.,Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.365,Rendah
+dataset_row_498,Fast Clean,"Kak bisa nggak cuma bagian luar sepatu? Dalamnya bersih, luarnya kena debu jalan.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.487,Rendah
+dataset_row_499,Fast Clean,PDL kulit tentara mau dibikin mengkilap.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.459,Rendah
+dataset_row_500,Premium Treatment,Mau tambah panel kulit di upper sepatu supaya lebih kokoh.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.369,Sedang
+dataset_row_501,Premium Treatment,"Sepatu ini mau dipajang di pameran komunitas, jadi saya butuh hasil cuci paling detail dan rapi.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.244,Rendah
+dataset_row_502,Premium Treatment,"Sepatu kanvas ini sentimental banget, mau dicuci pakai paket terbaik yang ada.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.354,Rendah
+dataset_row_503,Reglue,"Sepatu flat lepas solnya di depan, masih layak dipakai kalau dilem.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.376,Rendah
+dataset_row_504,Fast Clean,"Sneakers kanvas kena cipratan air comberan di luar, untungnya nggak tembus ke dalam.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.329,Rendah
+dataset_row_505,Reglue,"Sol sepatu heels terlepas di bagian depan, solnya masih bagus.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.496,Rendah
+dataset_row_506,Premium Treatment,"Saya tidak mau ambil risiko, tolong sepatu beludru ini dicuci pakai cairan khusus dengan sangat hati-hati.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.406,Rendah
+dataset_row_507,Reglue,Pull tab di tumit sepatu robek.,Sesuai katalog,"RG-X1, RG-X2",,Konsisten,1.0,Reglue,0.328,Rendah
+dataset_row_508,Deep Clean,"Busa kepala helm kempes dan bau, mau dicuci biar segar.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,0.6,Deep Clean,0.317,Sedang
+dataset_row_509,Reglue,"Sepatu basket solnya aus, grip-nya hilang.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.494,Rendah
+dataset_row_510,Reglue,Kabel tipis BOA sepatu safety tertekuk dan patah.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.593,Rendah
+dataset_row_511,Deep Clean,"Dipakai kerja di proyek, debu semen nempel di luar dan masuk ke dalam sepatu.",Sesuai katalog,DC-1,,Konsisten,0.6,Deep Clean,0.384,Rendah
+dataset_row_512,Deep Clean,Tas sekolah kanvas kena tinta spidol bocor di bagian dalam.,Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,0.8,Deep Clean,0.328,Sedang
+dataset_row_513,Reglue,Ada lubang aus di tengah sol sepatu kulit saya.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.46,Rendah
+dataset_row_514,Reglue,Tali BOA sepatu safety teknisi saya putus setelah dua tahun dipakai.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.464,Rendah
+dataset_row_515,Unyellowing,"Midsole sepatu putih menguning parah, hampir seperti warna krem tua.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.332,Rendah
+dataset_row_516,Fast Clean,"Kilap sepatu kulit hitamku hilang, permukaannya juga berdebu.",Sesuai katalog,"FC-1, FC-3",,Konsisten,0.8,Fast Clean,0.412,Rendah
+dataset_row_517,Premium Treatment,Pengin tambah overlay kulit di upper bagian toe box dan heel tab sesuai sketsa yang aku kirim.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.332,Sedang
+dataset_row_518,Reglue,"Anakku pulang sekolah, sol sepatunya lepas sampai tengah.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.355,Rendah
+dataset_row_519,Reglue,Kawat pengencang di sepatu safety saya putus waktu kerja di pabrik.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.502,Rendah
+dataset_row_520,Fast Clean,"Karena jarang dirawat, sepatu kulit kantor saya jadi kusam.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.4,Fast Clean,0.418,Rendah
+dataset_row_521,Deep Clean,"Helm ojol saya kotor luar dalam, tolong dibersihkan.",Di luar cakupan katalog,"DC-1, DC-3, DC-X1",,Konsisten,0.8,Deep Clean,0.569,Sedang
+dataset_row_522,Unyellowing,Midsole sepatu jalan ibu saya kuning kusam.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.561,Rendah
+dataset_row_523,Repaint,"Handle tas kulit warnanya belang, ada bagian yang gelap dan ada yang pucat.",Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.423,Sedang
+dataset_row_524,Unyellowing,Midsole sepatu senam saya kuning dan kelihatan kusam.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.561,Rendah
+dataset_row_525,Repaint,Warna hitam di upper sepatu kulit mengelupas di bagian lipatan.,Sesuai katalog,RP-2,,Konsisten,1.0,Repaint,0.48,Rendah
+dataset_row_526,Repaint,Warna tas kulit cokelat muda luntur kena keringat tangan.,Di luar cakupan katalog,"RP-1, RP-X1",Fast Clean,Konsisten,0.6,Repaint,0.411,Sedang
+dataset_row_527,Deep Clean,Insole sepatu berjamur dan upper kotor karena disimpan dalam keadaan basah.,Sesuai katalog,DC-1,,Konsisten,0.8,Deep Clean,0.49,Rendah
+dataset_row_528,Reglue,Mohon sol sepatu saya dilem ulang karena mulai lepas di tumit.,Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.366,Rendah
+dataset_row_529,Reglue,Spezial hitam solnya bolong di tumit.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.632,Rendah
+dataset_row_530,Deep Clean,Tolong cuci helm biar bersih dan wangi lagi.,Di luar cakupan katalog,DC-X1,,Konsisten,0.6,Deep Clean,0.36,Sedang
+dataset_row_531,Reglue,Air tembus ke dalam karena sol sepatu kulit saya sudah tipis.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.426,Rendah
+dataset_row_532,Unyellowing,"Mohon dibantu, midsole sepatu putih saya menguning sejak dipakai di luar ruangan setiap hari.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.417,Rendah
+dataset_row_533,Unyellowing,Midsole sepatu lariku menguning parah setelah sering dipakai lari pagi.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.494,Rendah
+dataset_row_534,Premium Treatment,"Sepatu kesayangan mau dibikin bersih maksimal, aku ambil paket cuci paling mahal aja.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.366,Rendah
+dataset_row_535,Reglue,Pengait tali sepatu hiking lepas.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.361,Rendah
+dataset_row_536,Deep Clean,"Mohon dibersihkan tas laptop saya, bagian dalam penuh debu dan noda tinta.",Di luar cakupan katalog,"DC-1, DC-3, DC-X2",,Konsisten,0.4,Deep Clean,0.438,Sedang
+dataset_row_537,Reglue,Sol karet sepatu lari sudah keras dan retak.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.465,Rendah
+dataset_row_538,Fast Clean,"Permukaan luar sneakers putihku kena debu motor, bagian dalam aman.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.454,Rendah
+dataset_row_539,Fast Clean,"Sepatu kulit kantor perlu dirawat, dinutrisi, dan dikilapkan.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.55,Rendah
+dataset_row_540,Unyellowing,Midsole sepatu lari kesayanganku menguning setelah dipakai maraton.,Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.494,Rendah
+dataset_row_541,Reglue,Sol Spezial miring termakan di sisi luar.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.511,Rendah
+dataset_row_542,Fast Clean,"Sepatu masih baru, cuma bagian luar midsole yang kena debu dan sedikit noda.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.363,Rendah
+dataset_row_543,Fast Clean,"Bekas tanah cuma di permukaan luar sepatu hiking, dalamnya kering dan nggak bau.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.416,Rendah
+dataset_row_544,Unyellowing,Mohon dicerahkan kembali midsole sepatu putih saya yang menguning.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.496,Rendah
+dataset_row_545,Deep Clean,"Tas kulitku kotor di pegangan, hitam karena keringat tangan.",Di luar cakupan katalog,DC-X2,,Konsisten,0.4,Repaint,0.395,Sedang
+dataset_row_546,Reglue,Sol gum Spezial getas dan retak di beberapa tempat.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.396,Rendah
+dataset_row_547,Reglue,Sol boots Dr. Martens aus di tumit.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.536,Rendah
+dataset_row_548,Deep Clean,"Mohon sepatu ini dicuci sampai ke dalam, ada bau tidak sedap dari insole.",Sesuai katalog,DC-1,,Konsisten,0.8,Deep Clean,0.308,Rendah
+dataset_row_549,Deep Clean,"Tas gym kena keringat dan bau, alasnya juga kotor.",Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,1.0,Deep Clean,0.539,Sedang
+dataset_row_550,Reglue,"Spezial navy, sol depannya menipis parah.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.422,Rendah
+dataset_row_551,Repaint,"Sepatu kulit cokelat kena cairan pembersih, warnanya hilang sebagian.",Sesuai katalog,"RP-1, RP-2",,Konsisten,1.0,Repaint,0.406,Rendah
+dataset_row_552,Reglue,Sol Spezial tumitnya terkikis miring.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.45,Rendah
+dataset_row_553,Deep Clean,Tas kerja kulit saya bagian dalamnya penuh debu dan remah makanan.,Di luar cakupan katalog,"DC-1, DC-3, DC-X2",,Konsisten,1.0,Deep Clean,0.364,Sedang
+dataset_row_554,Reglue,Tali kawat sepatu safety sistem putar sudah aus.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.628,Rendah
+dataset_row_555,Unyellowing,"Midsole boost jadi krem kekuningan, padahal dulu putih bersih.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.479,Rendah
+dataset_row_556,Unyellowing,Midsole sepatu putihku menguning karena dipakai tiap hari ke kampus naik motor.,Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.523,Rendah
+dataset_row_557,Premium Treatment,Upper sepatu kanvas mau diganti kulit nubuck sesuai sketsa.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.347,Sedang
+dataset_row_558,Reglue,Mau sol Spezial lama diganti sol baru biar nyaman lagi.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.315,Rendah
+dataset_row_559,Reglue,"Outsole sepatu basket gundul, sering kepeleset.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.477,Rendah
+dataset_row_560,Repaint,Sepatu kerja kulit cokelat tua pudar jadi cokelat muda.,Sesuai katalog,RP-1,,Konsisten,0.8,Repaint,0.593,Rendah
+dataset_row_561,Reglue,Sol Adidas Spezial saya licin dan aus setelah tiga tahun.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.433,Rendah
+dataset_row_562,Repaint,"Sepatu kets kanvas biru dongker luntur dicuci mesin, warnanya jadi belang.",Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.578,Rendah
+dataset_row_563,Repaint,Sepatu flat kulit krem warnanya belang setelah kena air.,Sesuai katalog,RP-1,,Konsisten,0.8,Repaint,0.509,Rendah
+dataset_row_564,Fast Clean,"Anak mau wisuda, sepatu kulitnya kurang kilap.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.461,Rendah
+dataset_row_565,Reglue,Buckle tali sepatu sandal copot.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.63,Rendah
+dataset_row_566,Reglue,"Sepatu safety dengan sistem BOA, kabelnya keluar dari pengait dan tertekuk patah.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.593,Rendah
+dataset_row_567,Fast Clean,"Saya cuma mau tampilan luar sepatu kinclong lagi buat foto produk, dalamnya nggak usah.",Sesuai katalog,"FC-1, FC-3",,Konsisten,1.0,Fast Clean,0.285,Rendah
+dataset_row_568,Repaint,Tas selempang hitam terkelupas warnanya karena gesekan dengan ikat pinggang.,Di luar cakupan katalog,"RP-2, RP-X1",,Konsisten,0.8,Repaint,0.33,Sedang
+dataset_row_569,Repaint,Tas kerja kulit cokelat memudar karena sering tertinggal di mobil.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.6,Repaint,0.393,Sedang
+dataset_row_570,Deep Clean,"Sneakers anakku bau apek banget, dalamnya lembap dan luarnya juga dekil.",Ambigu antar layanan,DC-1,Kids Shoes Clean,Konsisten,1.0,Deep Clean,0.398,Sedang
+dataset_row_571,Deep Clean,"Sepatu kena muntahan kucing di bagian dalam, luarnya juga ada noda.",Sesuai katalog,DC-1,,Konsisten,0.8,Deep Clean,0.434,Rendah
+dataset_row_572,Repaint,Warna tas kulit hitam sudah tidak pekat lagi.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.6,Repaint,0.467,Sedang
+dataset_row_573,Premium Treatment,Pengin upgrade dari cuci biasa ke paket cuci sepatu yang paling lengkap dan detail.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.529,Rendah
+dataset_row_574,Reglue,Sol Adidas Spezial sobek di tumit.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.641,Rendah
+dataset_row_575,Premium Treatment,Upper sepatu futsal tim mau dimodifikasi dengan panel nomor punggung yang dijahit.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.396,Sedang
+dataset_row_576,Deep Clean,Tas ransel kanvas anak saya penuh noda makanan dan lumpur.,Di luar cakupan katalog,"DC-3, DC-X2",,Konsisten,0.8,Deep Clean,0.522,Sedang
+dataset_row_577,Reglue,Gesper tas tangan saya patah.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,1.0,Reglue,0.545,Sedang
+dataset_row_578,Unyellowing,Bagian midsole sneakers putih kuning kusam setelah dipakai harian setahun.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.48,Rendah
+dataset_row_579,Repaint,Tas kulit oranye memudar dan catnya mulai mengelupas.,Di luar cakupan katalog,"RP-1, RP-2, RP-X1",,Konsisten,1.0,Repaint,0.433,Sedang
+dataset_row_580,Reglue,"Upper Spezial masih bagus, tapi sol gum-nya hancur.",Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.453,Rendah
+dataset_row_581,Reglue,"Tali rantai tas selempang saya putus, mau diganti yang baru.",Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,1.0,Reglue,0.548,Sedang
+dataset_row_582,Repaint,Sepatu sandal kulit hitam saya pudar jadi kemerahan.,Sesuai katalog,RP-1,,Konsisten,0.8,Repaint,0.59,Rendah
+dataset_row_583,Premium Treatment,"Upper kanvas sobek besar, saya ingin dibuat ulang dengan bahan dan desain baru.",Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.591,Sedang
+dataset_row_584,Unyellowing,"Sepatu sering dipakai jalan di luar ruangan, midsole putihnya sekarang kuning.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.521,Rendah
+dataset_row_585,Reglue,"Lem sepatu sudah getas, sol depan lepas sedikit.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.468,Rendah
+dataset_row_586,Deep Clean,"Sepatu mesh kotor di semua bagian, bagian dalamnya juga banyak pasir.",Sesuai katalog,"DC-1, DC-3",,Konsisten,1.0,Deep Clean,0.384,Rendah
+dataset_row_587,Reglue,Spezial ungu kesayanganku solnya sudah habis.,Sesuai katalog,RG-X1,,Konsisten,0.6,Reglue,0.382,Rendah
+dataset_row_588,Reglue,Buckle tali sandal gunung retak.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.559,Rendah
+dataset_row_589,Premium Treatment,"Saya mau sepatu ini dicuci dengan standar tertinggi, termasuk pakai cairan khusus.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.432,Rendah
+dataset_row_590,Fast Clean,"Setelah kena debu, pantofel kulit hitam saya kurang mengkilap.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.553,Rendah
+dataset_row_591,Premium Treatment,Upper sepatu kerja mau diganti bahan kulit asli.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.472,Sedang
+dataset_row_592,Premium Treatment,Panel upper sepatu mau diganti kombinasi kulit dan kanvas.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.511,Sedang
+dataset_row_593,Premium Treatment,Mohon sepatu dicuci dengan pengerjaan detail ekstra dan cairan yang aman untuk bahan halus.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.568,Rendah
+dataset_row_594,Reglue,Buckle sepatu sandal patah.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.63,Rendah
+dataset_row_595,Reglue,Tali BOA sepatu safety saya sudah lemah dan hampir putus.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.661,Rendah
+dataset_row_596,Repaint,Warna sepatu kanvas biruku pudar jadi biru muda.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.374,Rendah
+dataset_row_597,Fast Clean,"Midsole bagian luar kotor kena aspal, bagian dalam sepatu aman.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.369,Rendah
+dataset_row_598,Unyellowing,"Sepatu pernikahan putih, midsole-nya berubah kuning karena lama disimpan.",Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.573,Rendah
+dataset_row_599,Premium Treatment,Ingin mengganti upper sneakers dengan kulit motif ular sintetis sesuai rancangan saya.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.562,Sedang
+dataset_row_600,Deep Clean,Helm half face anak kotor dan bau keringat.,Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.583,Sedang
+dataset_row_601,Reglue,Sol gum Spezial mengeras dan retak-retak.,Sesuai katalog,RG-X1,,Konsisten,0.4,Repaint,0.498,Rendah
+dataset_row_602,Fast Clean,"Mau bersihkan sisi luar sepatu kanvas biar rapi, insolenya baru saya ganti.",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.36,Rendah
+dataset_row_603,Premium Treatment,Tolong sepatu nubuck saya dikerjakan detail dengan cairan pembersih khusus.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.508,Rendah
+dataset_row_604,Deep Clean,"Mohon dibersihkan helm half face saya, luarnya berdebu dan busa dalam kotor.",Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.517,Sedang
+dataset_row_605,Deep Clean,Tas tote putih dekil karena tiap hari dipakai ke kampus.,Di luar cakupan katalog,DC-X2,,Konsisten,0.4,Unyellowing,0.523,Sedang
+dataset_row_606,Deep Clean,"Ada tumpahan susu yang masuk ke dalam sepatu anak, sekarang bau asam.",Ambigu antar layanan,DC-1,Kids Shoes Clean,Konsisten,1.0,Deep Clean,0.452,Sedang
+dataset_row_607,Reglue,"Kabel tipis pengikat sepatu safety putus, sepatunya masih bagus.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.567,Rendah
+dataset_row_608,Reglue,"Waktu kerja di dekat mesin, kabel BOA sepatu safety saya tersangkut lalu putus.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.621,Rendah
+dataset_row_609,Fast Clean,Sepatu kulit monk strap pengin kelihatan lebih elegan dan mengkilap.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.416,Rendah
+dataset_row_610,Fast Clean,"Kak, sepatuku cuma kena cipratan becek di sisi luar. Dalamnya masih bersih, jadi bagian luarnya aja ya.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.459,Rendah
+dataset_row_611,Deep Clean,"Sepatu kena genangan air got sampai dalam, luarnya juga penuh lumpur.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.8,Deep Clean,0.327,Rendah
+dataset_row_612,Fast Clean,"Bagian luar sepatu kena cipratan air hujan, dalamnya kering dan bersih.",Sesuai katalog,FC-1,,Konsisten,1.0,Fast Clean,0.456,Rendah
+dataset_row_613,Premium Treatment,Saya ingin upper sepatu diganti total dengan bahan mesh hitam.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.442,Sedang
+dataset_row_614,Premium Treatment,Saya siap bayar lebih untuk cuci sepatu dengan cairan khusus dan pengerjaan paling rapi.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.478,Rendah
+dataset_row_615,Reglue,Lem sol sepatu sneakers lepas di bagian samping.,Sesuai katalog,RG-1,,Konsisten,0.4,Reglue,0.378,Rendah
+dataset_row_616,Unyellowing,"Midsole sepatu running putih menguning, upper-nya baru aku cuci.",Sesuai katalog,UN-1,,Konsisten,0.8,Unyellowing,0.59,Rendah
+dataset_row_617,Deep Clean,"Mau semua bagian sepatu dicuci, soalnya dalam dan luarnya sama-sama kotor.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.4,Deep Clean,0.366,Rendah
+dataset_row_618,Repaint,Cat tepi tas kulit mengelupas di sepanjang jahitan.,Di luar cakupan katalog,"RP-2, RP-X1",,Konsisten,1.0,Repaint,0.39,Sedang
+dataset_row_619,Reglue,Sol sandal kulit aus dan bolong.,Sesuai katalog,RG-X1,,Konsisten,0.6,Reglue,0.466,Rendah
+dataset_row_620,Deep Clean,"Helm kena hujan lalu disimpan dalam keadaan basah, sekarang bau.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.49,Sedang
+dataset_row_621,Deep Clean,"Sepatu basket kotor di upper, midsole, dan dalamnya. Tolong dicuci bersih semua bagian.",Sesuai katalog,"DC-1, DC-3",,Konsisten,0.6,Deep Clean,0.395,Rendah
+dataset_row_622,Premium Treatment,"Pengin bikin sepatu couple, upper-nya diganti kain bermotif yang sama.",Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.24,Sedang
+dataset_row_623,Reglue,"Sneakers kanvas solnya sudah tipis, kerikil terasa.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.372,Rendah
+dataset_row_624,Unyellowing,Aku mau midsole sepatu yang kuning ini balik cerah kayak baru.,Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.341,Rendah
+dataset_row_625,Fast Clean,"Sepatu kulit seragam sekolah anak kusam, belum pernah disemir.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.517,Rendah
+dataset_row_626,Deep Clean,"Helm dipakai gantian sama suami, dalamnya udah lepek.",Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.551,Sedang
+dataset_row_627,Reglue,Buckle tas ransel patah sebelah.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,1.0,Reglue,0.488,Sedang
+dataset_row_628,Reglue,"Lem sepatu wedges lepas, solnya goyang.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.521,Rendah
+dataset_row_629,Premium Treatment,Upper sepatu kanvas mau ditambah aksen panel kulit di toe box.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.441,Sedang
+dataset_row_630,Premium Treatment,Saya ingin upper sepatu lama diganti total menggunakan kain tenun ikat.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.6,Premium Treatment,0.442,Sedang
+dataset_row_631,Repaint,Mohon kembalikan warna sepatu suede hitam saya yang sudah memudar.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.519,Rendah
+dataset_row_632,Deep Clean,Cangkang helm full face kotor dan busanya bau keringat.,Di luar cakupan katalog,"DC-1, DC-X1",,Konsisten,1.0,Deep Clean,0.583,Sedang
+dataset_row_633,Fast Clean,"Sepatu baru beli kemarin keinjak di kereta, cuma bagian luar depan yang kotor.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.25,Rendah
+dataset_row_634,Reglue,Kabel BOA sepatu safety berserabut di dekat dial.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.623,Rendah
+dataset_row_635,Reglue,"Boots-ku solnya lepas setengah, masih tebal kok.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.349,Rendah
+dataset_row_636,Reglue,Tali sepatu dan eyelet mau diganti warna hitam supaya senada.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.348,Rendah
+dataset_row_637,Reglue,Velcro sepatu sekolah anak sudah tidak bisa nempel.,Sesuai katalog,RG-X2,,Konsisten,0.8,Reglue,0.55,Rendah
+dataset_row_638,Fast Clean,Sepatu pantofel kulit ingin dibuat mengkilap seperti baru.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.498,Rendah
+dataset_row_639,Fast Clean,Monk strap kulit saya butuh kilap ulang.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.416,Rendah
+dataset_row_640,Deep Clean,Tali dagu helm kumal dan bau keringat.,Di luar cakupan katalog,"DC-1, DC-2, DC-X1",,Konsisten,1.0,Deep Clean,0.457,Sedang
+dataset_row_641,Deep Clean,"Tas laptop kena tumpahan teh manis, sekarang lengket.",Di luar cakupan katalog,DC-X2,,Konsisten,0.8,Deep Clean,0.416,Sedang
+dataset_row_642,Repaint,Tas tote kulit warnanya luntur di bagian bawah.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,0.8,Repaint,0.457,Sedang
+dataset_row_643,Reglue,"Dua eyelet sepatu copot, tali jadi nggak bisa dikencangkan.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.531,Rendah
+dataset_row_644,Reglue,Boots kulit saya solnya sudah tipis dan bolong.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.577,Rendah
+dataset_row_645,Fast Clean,"Mohon sepatu kulit saya dibersihkan, dinutrisi, dan dikilapkan agar tampak terawat.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.55,Rendah
+dataset_row_646,Reglue,"Mau restorasi Spezial lama, solnya getas dan sudah tidak layak.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.405,Rendah
+dataset_row_647,Unyellowing,"Sering dijemur di bawah matahari, sekarang midsole sepatuku kekuningan.",Sesuai katalog,UN-1,,Konsisten,1.0,Unyellowing,0.445,Rendah
+dataset_row_648,Fast Clean,"Bagian luar slip-on kena lumpur kering sedikit di pinggir, dalamnya kering dan bersih.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.428,Rendah
+dataset_row_649,Fast Clean,"Pinggiran sol luar kotor kena tanah kering, bagian lain sepatu masih oke.",Sesuai katalog,FC-1,,Konsisten,0.4,Fast Clean,0.311,Rendah
+dataset_row_650,Deep Clean,Busa dalam helm kotor kena bedak dan keringat.,Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.514,Sedang
+dataset_row_651,Repaint,Sepatu kanvas merahku pudar jadi pink setelah berkali-kali dicuci.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.324,Rendah
+dataset_row_652,Deep Clean,Tas carrier 60 liter penuh tanah sehabis pendakian.,Di luar cakupan katalog,"DC-3, DC-X2",,Konsisten,0.8,Deep Clean,0.314,Sedang
+dataset_row_653,Reglue,"Sepatu kerja saya mangap, air masuk karena solnya lepas.",Sesuai katalog,RG-1,,Konsisten,0.8,Reglue,0.501,Rendah
+dataset_row_654,Reglue,Sol sepatu Dr. Martens retak lebar di tengah.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.536,Rendah
+dataset_row_655,Reglue,Converse saya habis solnya di bagian ujung.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.465,Rendah
+dataset_row_656,Reglue,Gesper magnet tas kulit sudah tidak menempel lagi.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.6,Reglue,0.369,Sedang
+dataset_row_657,Reglue,Tali BOA di sepatu safety tersangkut dan putus di dalam dial.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.658,Rendah
+dataset_row_658,Repaint,"Sepatu kulit saya belang karena kena cairan pemutih, warnanya hilang di beberapa titik.",Sesuai katalog,"RP-1, RP-2",,Konsisten,1.0,Repaint,0.438,Rendah
+dataset_row_659,Reglue,Sol flat shoes istri saya terkelupas lepas di pinggir.,Sesuai katalog,RG-1,,Konsisten,0.2,Repaint,0.403,Sedang
+dataset_row_660,Reglue,Mohon ganti tali BOA sepatu safety kerja saya.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.603,Rendah
+dataset_row_661,Premium Treatment,Upper sepatu lari mau ditambah panel reflektif biar aman dipakai malam.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.505,Sedang
+dataset_row_662,Reglue,Dial di sepatu safety bunyi klik terus tapi kabel talinya nggak ketarik.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.266,Rendah
+dataset_row_663,Fast Clean,"Besok ketemu klien, loafers kulit saya kurang kinclong.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.423,Rendah
+dataset_row_664,Fast Clean,"Sepatu brogue kulit butuh kilap ulang dan perlindungan, warnanya tidak pudar.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.6,Fast Clean,0.444,Rendah
+dataset_row_665,Reglue,Mohon penggantian sol Adidas Spezial yang sudah tidak layak.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.604,Rendah
+dataset_row_666,Premium Treatment,"Sepatu ini untuk acara penting, saya ingin hasil cuci terbaik dengan pengerjaan detail.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.482,Rendah
+dataset_row_667,Deep Clean,Tas belanja kanvas bau amis kena tetesan air ikan.,Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,0.4,Repaint,0.318,Sedang
+dataset_row_668,Fast Clean,Mau semir sepatu kulit biar keliatan rapi buat interview.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.281,Rendah
+dataset_row_669,Premium Treatment,Sepatu satin putih ini perlu cairan khusus dan pengerjaan teliti supaya bahannya tidak rusak.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.466,Rendah
+dataset_row_670,Fast Clean,"Mohon disemir, sepatu kulit seragam kerja saya kusam.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.517,Rendah
+dataset_row_671,Reglue,Bagian tumit sepatu dansa saya lepas dari solnya.,Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.363,Rendah
+dataset_row_672,Reglue,Sol Spezial hancur karena lama disimpan.,Sesuai katalog,RG-X1,,Konsisten,0.4,Reglue,0.361,Rendah
+dataset_row_673,Premium Treatment,Mau ganti toe box upper sepatu pakai kulit warna hitam.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.358,Sedang
+dataset_row_674,Reglue,Ring logam tali tas lepas.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,1.0,Reglue,0.566,Sedang
+dataset_row_675,Deep Clean,"Sepatu lari putihku kotor parah kena lumpur, sampai insole sama talinya ikut cokelat.",Sesuai katalog,"DC-1, DC-2, DC-3",,Konsisten,0.8,Deep Clean,0.418,Rendah
+dataset_row_676,Premium Treatment,Sepatu rajut saya butuh cairan pembersih khusus dan pengerjaan yang detail.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.533,Rendah
+dataset_row_677,Deep Clean,Tas ransel ukuran L bau keringat dan tali bahunya dekil.,Di luar cakupan katalog,"DC-1, DC-2, DC-X2",,Konsisten,1.0,Deep Clean,0.396,Sedang
+dataset_row_678,Reglue,Kabel pengencang putar di sepatu safety tambang putus kena batu tajam.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.459,Rendah
+dataset_row_679,Premium Treatment,Mau ganti bahan upper sepatu jadi suede warna hijau sesuai desain saya.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.617,Sedang
+dataset_row_680,Reglue,Mohon ganti tali sepatu pantofel yang sudah aus.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.728,Rendah
+dataset_row_681,Premium Treatment,Bagian lidah dan kerah upper sepatu mau diganti bahan kulit tebal sesuai referensi foto.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.343,Sedang
+dataset_row_682,Fast Clean,Pantofel kulit hitam kehilangan kilap setelah dipakai seminggu.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.6,Fast Clean,0.435,Rendah
+dataset_row_683,Reglue,"Sepatu safety pabrik, tali BOA-nya putus dua-duanya.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.623,Rendah
+dataset_row_684,Premium Treatment,Upper sepatu anak mau ditambah panel kain motif bintang.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.441,Sedang
+dataset_row_685,Deep Clean,Setahun lebih helm half face ini nggak pernah dicuci.,Di luar cakupan katalog,DC-X1,,Konsisten,1.0,Deep Clean,0.299,Sedang
+dataset_row_686,Reglue,Tali sepatu futsal putus waktu main.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.555,Rendah
+dataset_row_687,Reglue,"Sol mulai lepas dari upper sampai ada celah, air masuk kalau hujan.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.354,Rendah
+dataset_row_688,Premium Treatment,"Upper sepatu sobek di samping, sekalian mau diganti panel kulit baru.",Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.417,Sedang
+dataset_row_689,Reglue,Sol Spezial pecah setelah dipakai futsal.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.547,Rendah
+dataset_row_690,Reglue,"Buckle tas pinggang pecah, jadi tidak bisa dikunci.",Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,0.8,Reglue,0.586,Sedang
+dataset_row_691,Reglue,Outsole sepatu basket lepas di bagian depan saat dipakai main.,Sesuai katalog,RG-1,,Konsisten,0.6,Reglue,0.402,Rendah
+dataset_row_692,Premium Treatment,Sepatu mesh putihku mau dicuci pakai cairan pembersih khusus biar hasilnya lebih maksimal dari cuci biasa.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.653,Rendah
+dataset_row_693,Reglue,Kepala resleting tas ransel saya patah.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,1.0,Reglue,0.607,Sedang
+dataset_row_694,Reglue,Kabel BOA sepatu safety saya putus tersangkut besi.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.658,Rendah
+dataset_row_695,Reglue,Kawat BOA sepatu safety putus waktu jongkok di proyek.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.524,Rendah
+dataset_row_696,Reglue,"Sepatu futsal mulai mangap, solnya lepas di depan waktu dipakai main.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.555,Rendah
+dataset_row_697,Deep Clean,"Mohon dicuci menyeluruh, lidah dan kerah sepatu berminyak, luarnya juga kotor.",Sesuai katalog,DC-3,,Konsisten,1.0,Deep Clean,0.415,Rendah
+dataset_row_698,Reglue,"Sepatu hiking solnya mulai lepas, perlu direkatkan lagi.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.422,Rendah
+dataset_row_699,Fast Clean,Sepatu kulit cokelat kering dan kurang kilap.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,0.8,Fast Clean,0.627,Rendah
+dataset_row_700,Repaint,Lapisan cat di sudut tas sintetis saya terkelupas.,Di luar cakupan katalog,"RP-2, RP-X1",,Konsisten,0.8,Repaint,0.494,Sedang
+dataset_row_701,Repaint,Tas kerja hitam lecet sampai warnanya hilang di bagian bawah.,Di luar cakupan katalog,"RP-1, RP-2, RP-X1",,Konsisten,1.0,Repaint,0.493,Sedang
+dataset_row_702,Fast Clean,"Midsole luar sneakers kena noda tanah, dalamnya baru dicuci kemarin.",Sesuai katalog,FC-1,,Konsisten,0.4,Unyellowing,0.287,Rendah
+dataset_row_703,Repaint,"Ingin warna sepatu kanvas hitamku kembali pekat seperti baru, sekarang sudah pudar.",Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.565,Rendah
+dataset_row_704,Reglue,Mohon penggantian kawat BOA pada sepatu safety karena sudah berserabut.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.49,Rendah
+dataset_row_705,Reglue,Paku nembus sol sepatu kerja lapangan saya sampai bolong.,Sesuai katalog,RG-X1,,Konsisten,0.8,Reglue,0.364,Rendah
+dataset_row_706,Premium Treatment,Mau upgrade cuci sepatuku ke paket yang pakai cairan khusus dan detailing.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.529,Rendah
+dataset_row_707,Fast Clean,"Sepatu kulit hitam penuh baret tipis, pengen kinclong buat sidang skripsi.",Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.331,Rendah
+dataset_row_708,Premium Treatment,Ganti bahan upper sneakers jadi kulit sintetis motif buaya.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.562,Sedang
+dataset_row_709,Deep Clean,Helm half face bau dan tali dagunya kotor.,Di luar cakupan katalog,"DC-1, DC-2, DC-X1",,Konsisten,1.0,Deep Clean,0.514,Sedang
+dataset_row_710,Reglue,Tali BOA sepatu safety saya putus.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.678,Rendah
+dataset_row_711,Reglue,Tali BOA sepatu safety putus sebelah kanan.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.58,Rendah
+dataset_row_712,Deep Clean,Sepatu voli kotor luar dalam setelah dipakai turnamen seminggu.,Sesuai katalog,"DC-1, DC-3",,Konsisten,0.6,Deep Clean,0.435,Rendah
+dataset_row_713,Repaint,"Sepatu kets kanvas merah luntur setelah dicuci, warnanya belang.",Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.578,Rendah
+dataset_row_714,Deep Clean,"Sepatu sekolah anak kotor luar dalam, ada bekas lumpur dan bau keringat.",Ambigu antar layanan,"DC-1, DC-3",Kids Shoes Clean,Konsisten,0.8,Deep Clean,0.471,Sedang
+dataset_row_715,Reglue,Sol sepatu lari pecah-pecah dan keras.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.354,Rendah
+dataset_row_716,Reglue,Tarikan resleting di sisi boots saya patah.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.522,Rendah
+dataset_row_717,Repaint,Warna hitam tas tote kulit sudah memudar kemerahan.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.59,Sedang
+dataset_row_718,Repaint,Warna tas kulit cokelat tua sudah pudar dan belang.,Di luar cakupan katalog,"RP-1, RP-X1",,Konsisten,1.0,Repaint,0.632,Sedang
+dataset_row_719,Repaint,Cat pinggiran tas retak dan mengelupas.,Di luar cakupan katalog,"RP-2, RP-X1",,Konsisten,1.0,Repaint,0.56,Sedang
+dataset_row_720,Deep Clean,Helm full face penuh lumpur kering habis touring di jalan tanah.,Di luar cakupan katalog,"DC-3, DC-X1",,Konsisten,1.0,Deep Clean,0.471,Sedang
+dataset_row_721,Reglue,"Sol sepatu anak copot sebelah, solnya nggak aus kok.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.297,Rendah
+dataset_row_722,Deep Clean,Tas sekolah sudah bau dan ada bekas tumpahan susu di dalamnya.,Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,1.0,Deep Clean,0.452,Sedang
+dataset_row_723,Repaint,Sepatu kulit hitam pudar di bagian ujung karena sering kena gesekan.,Sesuai katalog,RP-1,,Konsisten,1.0,Repaint,0.533,Rendah
+dataset_row_724,Reglue,Nike saya solnya sudah keras dan pecah.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.48,Rendah
+dataset_row_725,Premium Treatment,Upper sepatu ingin diganti bahan tenun dari kampung halaman.,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,1.0,Premium Treatment,0.402,Sedang
+dataset_row_726,Premium Treatment,Bisakah panel samping upper sneakers diganti dengan kain batik?,Di luar cakupan katalog,PT-X1,,Reason tidak menjelaskan kondisi deskripsi,0.8,Premium Treatment,0.363,Sedang
+dataset_row_727,Fast Clean,"Ada noda tanah sedikit di sisi luar sepatu, bisa dibersihin bagian luarnya aja?",Sesuai katalog,FC-1,,Konsisten,0.8,Fast Clean,0.393,Rendah
+dataset_row_728,Fast Clean,Sepatu derby kulit saya sudah lama tidak disemir.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.347,Rendah
+dataset_row_729,Premium Treatment,Sneakers kesayanganku tolong dicuci pakai cairan khusus dan dikerjain detail banget ya.,Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.464,Rendah
+dataset_row_730,Deep Clean,Busa helm berminyak bikin kulit kepala gatal.,Di luar cakupan katalog,DC-X1,,Konsisten,0.8,Deep Clean,0.383,Sedang
+dataset_row_731,Premium Treatment,"Minta cuci sepatu level paling atas buat sneakers langka saya, jangan disamain sama cuci reguler.",Sesuai katalog,PT-3,,Konsisten,0.8,Premium Treatment,0.313,Rendah
+dataset_row_732,Deep Clean,"Sepatu dipakai kerja di bengkel, oli dan debu masuk ke bagian dalam juga.",Sesuai katalog,DC-1,,Konsisten,0.6,Deep Clean,0.384,Rendah
+dataset_row_733,Reglue,Sol Spezial aus di sisi luar karena sering dipakai jalan jauh.,Sesuai katalog,RG-X1,,Konsisten,0.4,Reglue,0.356,Rendah
+dataset_row_734,Fast Clean,"Debu tipis nempel di bagian luar sepatu, dalamnya nggak bau sama sekali.",Sesuai katalog,FC-1,,Konsisten,0.6,Fast Clean,0.363,Rendah
+dataset_row_735,Deep Clean,Tas kecil kotor karena sering dipakai ke kondangan dan kena noda makanan.,Di luar cakupan katalog,DC-X2,,Konsisten,0.6,Deep Clean,0.336,Sedang
+dataset_row_736,Fast Clean,Sepatu kulit buat wisuda kurang kinclong.,Sesuai katalog,FC-3,,Reason tidak menjelaskan kondisi deskripsi,1.0,Fast Clean,0.549,Rendah
+dataset_row_737,Reglue,Sol gum Adidas Spezial saya sudah aus dan tipis di tumit.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.641,Rendah
+dataset_row_738,Reglue,"Aglet di ujung tali sepatu pecah, talinya terurai.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.402,Rendah
+dataset_row_739,Reglue,"Sepatu safety BOA saya talinya putus, tolong diganti yang baru.",Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.534,Rendah
+dataset_row_740,Reglue,Kabel BOA sepatu safety kanan dan kiri sama-sama aus.,Sesuai katalog,RG-X2,,Konsisten,0.8,Reglue,0.705,Rendah
+dataset_row_741,Reglue,"Sepatu futsal solnya lepas di samping kiri, belum aus.",Sesuai katalog,RG-1,,Konsisten,1.0,Reglue,0.397,Rendah
+dataset_row_742,Reglue,Tali BOA sepatu safety sudah longgar dan serabutnya keluar.,Sesuai katalog,RG-X2,,Konsisten,1.0,Reglue,0.369,Rendah
+dataset_row_743,Reglue,Tapak sol Spezial sudah rata dan licin di keramik.,Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.626,Rendah
+dataset_row_744,Reglue,"Beli Adidas Spezial bekas, solnya hampir habis.",Sesuai katalog,RG-X1,,Konsisten,1.0,Reglue,0.428,Rendah
+dataset_row_745,Deep Clean,Tas tangan kulit sintetis kotor dan bau apek setelah disimpan di gudang.,Di luar cakupan katalog,"DC-1, DC-X2",,Konsisten,0.8,Deep Clean,0.448,Sedang
+dataset_row_746,Premium Treatment,"Mau dijadikan kado, tolong sepatunya dicuci dengan perawatan ekstra dan detail sampai kelihatan seperti baru.",Sesuai katalog,PT-3,,Konsisten,0.6,Premium Treatment,0.302,Rendah
+dataset_row_747,Reglue,Pengin sol sepatu lama diganti pakai sol Vibram.,Sesuai katalog,RG-X1,,Konsisten,0.4,Premium Treatment,0.31,Rendah
+dataset_row_748,Reglue,Resleting tas selempang rusak dan tidak bisa ditutup.,Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,1.0,Reglue,0.388,Sedang
+dataset_row_749,Reglue,"Resleting utama tas kerja rusak, giginya banyak yang lepas.",Di luar cakupan katalog,"RG-X2, RG-X3",,Konsisten,1.0,Reglue,0.574,Sedang
+dataset_row_750,Repaint,Warna sepatu kanvas hijau army pudar setelah sering dijemur.,Sesuai katalog,RP-1,,Konsisten,0.8,Repaint,0.268,Rendah
+dataset_row_751,Premium Treatment,"Saya mau cuci sepatu yang pakai cairan khusus, bukan deterjen biasa.",Sesuai katalog,PT-3,,Konsisten,1.0,Premium Treatment,0.546,Rendah
+dataset_row_752,Water Repellent,Sepatu baru dicuci dan mau dikasih lapisan anti air biar nggak gampang basah kena hujan.,Sesuai katalog,WR-1,,Konsisten,1.0,Water Repellent,0.472,Rendah
+dataset_row_753,Water Repellent,"Sering jalan kaki pas musim hujan, pengen sepatu ada proteksi anti noda dan air.",Sesuai katalog,WR-2,,"Reason menyebut 'setelah dicuci', deskripsi tidak",0.4,Fast Clean,0.215,Rendah
+dataset_row_754,Water Repellent,"Habis cuci sepatu putih, mau dilapisi water repellent supaya nggak gampang kotor kena cipratan.",Sesuai katalog,WR-1,,Konsisten,0.2,Water Repellent,0.264,Sedang
+dataset_row_755,Water Repellent,"Sepatu sneakers baru beli, mau langsung dikasih lapisan anti air sebelum dipakai harian.",Sesuai katalog,WR-2,,Konsisten,0.4,Water Repellent,0.41,Rendah
+dataset_row_756,Water Repellent,"Kemarin kena tumpahan minuman di bagian depan, abis dibersihkan pengen ada efek daun talas.",Sesuai katalog,WR-1,,Konsisten,0.0,Deep Clean,0.315,Sedang
+dataset_row_757,Water Repellent,"Sepatu buat commuting naik motor tiap hari, butuh lapisan anti air biar nggak gampang basah.",Sesuai katalog,WR-2,,Konsisten,0.6,Water Repellent,0.472,Rendah
+dataset_row_758,Water Repellent,Pengen sepatu kainnya punya lapisan anti air dan noda setelah selesai dicuci bersih.,Sesuai katalog,WR-1,,Konsisten,0.6,Water Repellent,0.31,Rendah
+dataset_row_759,Water Repellent,"Sering kena becek di jalan, mau sepatu dikasih coating anti air biar gampang dibersihkan.",Sesuai katalog,WR-1,,Konsisten,0.6,Water Repellent,0.442,Rendah
+dataset_row_802,Kids Shoes Clean,Sepatu anak TK kotor kena tanah abis main di halaman sekolah.,Sesuai katalog,KD-1,,Konsisten,0.0,Deep Clean,0.505,Sedang
+dataset_row_803,Kids Shoes Clean,Sneakers anak usia 6 tahun belepotan noda makanan dan debu.,Sesuai katalog,KD-1,,Konsisten,0.2,Deep Clean,0.299,Sedang
+dataset_row_804,Kids Shoes Clean,Sepatu sekolah anak kena lumpur tipis dan agak bau karena dipakai seharian.,Ambigu antar layanan,KD-1,Deep Clean,Konsisten,0.0,Deep Clean,0.408,Tinggi
+dataset_row_805,Kids Shoes Clean,Sepatu slip-on anak balita kotor kena cipratan susu dan debu main.,Sesuai katalog,KD-1,,Konsisten,0.2,Deep Clean,0.34,Sedang
+dataset_row_806,Kids Shoes Clean,Sepatu lari anak penuh noda pasir setelah olahraga di lapangan.,Ambigu antar layanan,KD-1,Deep Clean,Konsisten,0.0,Deep Clean,0.486,Tinggi
+dataset_row_807,Kids Shoes Clean,Sepatu anak warna pastel kotor di bagian depan karena sering dipakai main.,Sesuai katalog,KD-1,,Konsisten,0.0,Reglue,0.402,Sedang
+dataset_row_808,Kids Shoes Clean,"Sepatu anak abis dipakai acara outdoor, banyak debu dan noda ringan.",Sesuai katalog,KD-1,,Konsisten,0.4,Kids Shoes Clean,0.266,Rendah
+dataset_row_809,Kids Shoes Clean,Sepatu kets anak kena noda coretan krayon ringan dan debu.,Sesuai katalog,KD-1,,Konsisten,0.4,Deep Clean,0.613,Rendah
