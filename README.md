@@ -113,6 +113,14 @@ Sepatu antar pelanggan sering mirip dan mudah tertukar, sehingga tiap barang men
 
 Kode diisi ulang otomatis setiap aplikasi dijalankan bila ada barang yang kodenya masih kosong.
 
+### Lokasi penyimpanan dan pencarian barang
+
+Setelah lolos QC, sepatu disimpan di rak dan nomornya dicatat per barang — bukan per order, karena satu order bisa menitipkan beberapa sepatu yang disimpan terpisah. Nomor rak dapat diisi dari panel **Barang & tugas pengerjaan** di detail order, maupun langsung dari hasil pencarian.
+
+Halaman **Cari barang** (`/app/barang`) menemukan barang lewat kode barang, kode order, nama pelanggan, nama sepatu, atau nomor rak. Kecocokan kode barang yang persis selalu berada di urutan pertama, sehingga hasil pindai QR label langsung menunjuk barang yang benar meski ada nama sepatu lain yang memuat teks kode tersebut.
+
+Hasil pencarian menampilkan progres pengerjaan dan penanda **Siap diserahkan**, yang hanya muncul bila seluruh layanan pada barang itu sudah lolos QC. Setiap perubahan nomor rak tercatat di riwayat order atas nama staf yang mengubahnya.
+
 ### Alur status tugas
 
 ```text
@@ -139,6 +147,8 @@ Ketika seluruh tugas lolos QC, API mengembalikan `progress.suggested_status` seb
 | `POST` | `/api/tasks/:id/assign` | Menugaskan, mengambil, atau melepas tugas |
 | `POST` | `/api/tasks/:id/status` | Memperbarui status pengerjaan tugas |
 | `POST` | `/api/tasks/:id/review` | Menyimpan hasil QC (`PASS` / `FAIL`) beserta catatan |
+| `GET` | `/api/units/search?q=` | Mencari barang via kode barang, kode order, pelanggan, nama sepatu, atau rak |
+| `POST` | `/api/units/:id/rack` | Menyimpan atau mengosongkan nomor rak barang |
 
 `GET /api/orders/:id` juga mengembalikan `tasks`, `units` (beserta QR label), dan `progress`.
 
@@ -153,6 +163,8 @@ Admin selalu diizinkan. Kurir tidak memiliki akses ke tugas produksi dan tidak d
 | Melepas tugas | Ya | Hanya tugas miliknya | Hanya tugas miliknya |
 | Mengubah status tugas | Ya | Hanya tugas miliknya | Hanya tugas miliknya |
 | Memeriksa QC | Ya | Ya | Tidak |
+| Mencatat nomor rak | Ya | Ya | Ya |
+| Mencari barang | Ya | Ya | Ya |
 
 Tugas tanpa penanggung jawab otomatis menjadi milik staf yang memulainya, sehingga tidak ada pekerjaan berjalan tanpa penanggung jawab. QC boleh memeriksa pekerjaannya sendiri; pembatasan tersebut dilonggarkan karena jumlah staf toko terbatas.
 
@@ -216,7 +228,15 @@ npm run build
 npm run lint:frontend
 ```
 
-Jumlah pengujian backend yang lulus saat ini: **43 tests** (10 alur bisnis inti, 16 lapisan data progress tracking dan QC, 17 API tugas dan QC). Jalankan kembali tes setelah setiap perubahan; angka tersebut bukan jaminan hasil tes di masa mendatang.
+Jumlah pengujian yang lulus saat ini: **53 tes backend** (11 alur bisnis inti, 3 chatbot AI, 17 lapisan data progress tracking dan QC, 22 API tugas, QC, dan lokasi barang) serta **40 tes end-to-end** Playwright. Jalankan kembali tes setelah setiap perubahan; angka tersebut bukan jaminan hasil tes di masa mendatang.
+
+Tes end-to-end memerlukan browser Chromium Playwright. Sekali pasang per mesin:
+
+```powershell
+npx --prefix frontend playwright install chromium
+```
+
+Port `3000` dan `5173` harus bebas sebelum menjalankan `npm run test:e2e`, karena Playwright menjalankan backend dan Vite sendiri.
 
 Playwright E2E memerlukan unduhan browser terlebih dahulu:
 

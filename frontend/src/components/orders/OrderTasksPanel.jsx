@@ -167,6 +167,7 @@ export default function OrderTasksPanel({ order, user, info, onChanged }) {
         const result = await request()
 
         setTasks(result.tasks)
+        setUnits(result.units)
         setProgress(result.progress)
         setQcFor(null)
 
@@ -215,6 +216,23 @@ export default function OrderTasksPanel({ order, user, info, onChanged }) {
   }
 
   // Label dicetak lewat area cetak tersembunyi, pola yang sama dengan nota.
+  // Nomor rak disimpan saat input kehilangan fokus atau staf menekan Enter.
+  // Nilai yang tidak berubah tidak dikirim, supaya riwayat order tidak penuh
+  // catatan rak yang sama berulang kali.
+  function saveRack(group, rack) {
+    const value = String(rack || '').trim()
+
+    if (value === String(group.rack || '')) return
+
+    // Kunci sibuk dibuat bukan angka agar tidak bertabrakan dengan id tugas,
+    // yang dipakai untuk menandai baris mana yang sedang diproses.
+    apply(`unit-${group.id}`, () =>
+      api(`/api/units/${group.id}/rack`, {
+        method: 'POST',
+        body: { rack_location: value },
+      }))
+  }
+
   function printLabel(unit) {
     setPrintUnit(unit)
 
@@ -327,16 +345,37 @@ export default function OrderTasksPanel({ order, user, info, onChanged }) {
                 <span className="mono task-unit-code">{group.code}</span>{' '}
                 <strong>{group.label}</strong>
 
-                {group.rack && <span className="small muted"> · rak {group.rack}</span>}
               </div>
 
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => printLabel(group)}
-              >
-                Cetak label
-              </button>
+              <div className="task-unit-tools">
+                <label className="rack-field">
+                  <span className="small muted">Rak</span>
+
+                  <input
+                    type="text"
+                    className="rack-input"
+                    maxLength={30}
+                    placeholder="mis. R-02-15"
+                    aria-label={`Nomor rak ${group.code || group.label}`}
+                    defaultValue={group.rack || ''}
+                    onBlur={(event) => saveRack(group, event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        event.target.blur()
+                      }
+                    }}
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => printLabel(group)}
+                >
+                  Cetak label
+                </button>
+              </div>
             </div>
 
             <div className="table-wrap">

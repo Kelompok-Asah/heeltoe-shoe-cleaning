@@ -341,3 +341,133 @@ test('order yang sudah selesai menolak perubahan tugas', async () => {
   const r = await api('POST', `/api/tasks/${order.tasks[0].id}/status`, { status: 'IN_PROGRESS' }, admin);
   assert.equal(r.status, 400);
 });
+
+// ---------- Lokasi penyimpanan dan pencarian barang ----------
+
+test('staf menyimpan nomor rak dan menemukannya kembali lewat kode barang', async () => {
+  const order = await newOrder('New Balance 574 abu');
+  const unit = order.units[0];
+  assert.ok(unit.code, 'barang punya kode untuk ditempel');
+
+  const simpan = await api('POST', `/api/units/${unit.id}/rack`, { rack_location: 'R-02-15' }, fo);
+  assert.equal(simpan.status, 200, JSON.stringify(simpan.data));
+  assert.equal(simpan.data.units[0].rack_location, 'R-02-15');
+
+  const cari = await api('GET', `/api/units/search?q=${encodeURIComponent(unit.code)}`, null, fo);
+  assert.equal(cari.status, 200);
+  assert.equal(cari.data.length, 1, 'kode barang bersifat unik');
+  assert.equal(cari.data[0].id, unit.id);
+  assert.equal(cari.data[0].rack_location, 'R-02-15');
+  assert.equal(cari.data[0].label, 'New Balance 574 abu');
+  assert.equal(cari.data[0].customer_name, 'Pelanggan Uji');
+  assert.equal(cari.data[0].task_total, 2, 'dua layanan pada barang ini');
+  assert.equal(cari.data[0].task_done, 0);
+  assert.equal(cari.data[0].ready, false, 'belum ada pekerjaan yang lolos QC');
+
+  const spasi = await api('POST', `/api/units/${unit.id}/rack`, { rack_location: '  R-03-01  ' }, bo);
+  assert.equal(spasi.data.units[0].rack_location, 'R-03-01', 'spasi berlebih dirapikan');
+
+  const panjang = await api('POST', `/api/units/${unit.id}/rack`, { rack_location: 'R'.repeat(31) }, fo);
+  assert.equal(panjang.status, 400, 'nomor rak dibatasi 30 karakter');
+});
+
+test('pencarian barang juga menerima kode order, nama pelanggan, nama sepatu, dan nomor rak', async () => {
+  const order = await newOrder('Converse Chuck 70 hitam');
+  const unit = order.units[0];
+  await api('POST', `/api/units/${unit.id}/rack`, { rack_location: 'RAK-UJI-9' }, fo);
+
+  const lewatKodeOrder = await api('GET', `/api/units/search?q=${order.code}`, null, fo);
+  assert.ok(lewatKodeOrder.data.some((u) => u.id === unit.id), 'ditemukan lewat kode order');
+  assert.equal(lewatKodeOrder.data[0].order_code, order.code);
+
+  const lewatNamaSepatu = await api('GET', '/api/units/search?q=chuck%2070', null, fo);
+  assert.ok(lewatNamaSepatu.data.some((u) => u.id === unit.id), 'ditemukan lewat nama sepatu');
+
+  const lewatRak = await api('GET', '/api/units/search?q=RAK-UJI-9', null, bo);
+  assert.ok(lewatRak.data.some((u) => u.id === unit.id), 'ditemukan lewat nomor rak');
+
+  const lewatPelanggan = await api('GET', '/api/units/search?q=pelanggan%20uji', null, fo);
+  assert.ok(lewatPelanggan.data.some((u) => u.id === unit.id), 'ditemukan lewat nama pelanggan');
+
+  const kosong = await api('GET', '/api/units/search?q=', null, fo);
+  assert.deepEqual(kosong.data, [], 'kata kunci kosong tidak membanjiri hasil');
+
+  const takAda = await api('GET', '/api/units/search?q=BRG-tidak-ada-999', null, fo);
+  assert.deepEqual(takAda.data, []);
+});
+
+test('pencarian mengutamakan kecocokan kode barang yang persis', async () => {
+  // Nama sepatu sengaja memuat teks kode barang milik unit lain, supaya
+  // terbukti hasil pindai QR tidak tertimbun kecocokan sebagian.
+  const target = await newOrder('Asics Gel sepatu');
+  const kode = target.units[0].code;
+
+  const penyusup = await api('POST', '/api/orders', {
+    customer: { name: 'Pelanggan Penyusup', phone: '081288880777', address: 'Jl. Uji 7' },
+    items: [{ service_id: svc.DEEP, shoe: `Sepatu titipan ${kode}`, qty: 1 }],
+  }, fo);
+  assert.equal(penyusup.status, 200, JSON.stringify(penyusup.data));
+
+  const cari = await api('GET', `/api/units/search?q=${encodeURIComponent(kode)}`, null, fo);
+  assert.ok(cari.data.length >= 2, 'keduanya cocok sebagian');
+  assert.equal(cari.data[0].code, kode, 'kode yang persis berada di urutan pertama');
+});
+
+test('pencarian menandai barang yang seluruh pekerjaannya sudah lolos QC', async () => {
+  const order = await newOrder('Puma Suede biru');
+  const unit = order.units[0];
+
+  const [cuci, lem] = order.tasks;
+  for (const t of [cuci, lem]) {
+    await api('POST', `/api/tasks/${t.id}/assign`, { user_id: boId }, admin);
+    await api('POST', `/api/tasks/${t.id}/status`, { status: 'IN_PROGRESS' }, bo);
+    await api('POST', `/api/tasks/${t.id}/status`, { status: 'WAITING_QC' }, bo);
+  }
+
+  await api('POST', `/api/tasks/${cuci.id}/review`, { result: 'PASS' }, admin);
+
+  const separuh = await api('GET', `/api/units/search?q=${encodeURIComponent(unit.code)}`, null, fo);
+  assert.equal(separuh.data[0].task_done, 1);
+  assert.equal(separuh.data[0].ready, false, 'satu layanan masih menunggu QC');
+
+  await api('POST', `/api/tasks/${lem.id}/review`, { result: 'PASS' }, admin);
+
+  const penuh = await api('GET', `/api/units/search?q=${encodeURIComponent(unit.code)}`, null, fo);
+  assert.equal(penuh.data[0].task_done, 2);
+  assert.equal(penuh.data[0].ready, true, 'seluruh layanan lolos QC, barang siap diserahkan');
+  assert.ok(penuh.data[0].services.includes('Deep Clean'), 'daftar layanan ikut terbawa');
+});
+
+test('nomor rak dapat dikosongkan dan tiap perubahannya tercatat di riwayat order', async () => {
+  const order = await newOrder('Reebok Classic putih');
+  const unit = order.units[0];
+
+  await api('POST', `/api/units/${unit.id}/rack`, { rack_location: 'R-09-02' }, fo);
+  // Nilai yang sama tidak boleh menambah catatan baru.
+  await api('POST', `/api/units/${unit.id}/rack`, { rack_location: 'R-09-02' }, fo);
+
+  const kosongkan = await api('POST', `/api/units/${unit.id}/rack`, { rack_location: '' }, fo);
+  assert.equal(kosongkan.status, 200, JSON.stringify(kosongkan.data));
+  assert.equal(kosongkan.data.units[0].rack_location, null, 'rak bisa dikosongkan saat sepatu diambil');
+
+  const detail = (await api('GET', `/api/orders/${order.id}`, null, bo)).data;
+  const jejak = detail.logs.filter((l) => /rak/i.test(l.note || ''));
+  assert.equal(jejak.length, 2, 'satu catatan saat disimpan, satu saat dikeluarkan');
+  assert.ok(jejak.some((l) => /disimpan di rak R-09-02/.test(l.note)));
+  assert.ok(jejak.some((l) => /dikeluarkan dari rak R-09-02/.test(l.note)));
+  assert.ok(jejak.every((l) => l.user_name && l.user_name !== 'Sistem'), 'tercatat atas nama staf');
+
+  const hilang = await api('POST', '/api/units/999999/rack', { rack_location: 'R-01' }, fo);
+  assert.equal(hilang.status, 404);
+});
+
+test('kurir tidak boleh mengubah maupun mencari lokasi barang', async () => {
+  const order = await newOrder('Nike Air Force putih');
+  const unit = order.units[0];
+
+  assert.equal((await api('GET', '/api/units/search?q=BRG', null, kurir)).status, 403);
+  assert.equal((await api('POST', `/api/units/${unit.id}/rack`, { rack_location: 'R-01' }, kurir)).status, 403);
+
+  assert.equal((await api('GET', '/api/units/search?q=BRG')).status, 401);
+  assert.equal((await api('POST', `/api/units/${unit.id}/rack`, { rack_location: 'R-01' })).status, 401);
+});

@@ -235,6 +235,78 @@ function listUnits(orderId) {
   return all('SELECT * FROM order_units WHERE order_id = ? ORDER BY ordinal, id', orderId);
 }
 
+// ---------- Lokasi penyimpanan barang ----------
+
+function unitOrThrow(unitId) {
+  const unit = get('SELECT * FROM order_units WHERE id = ?', unitId);
+  if (!unit) throw notFound('Barang tidak ditemukan');
+  return unit;
+}
+
+// Nomor rak dicatat per barang, bukan per order, karena satu order bisa
+// menitipkan beberapa sepatu yang disimpan di tempat berbeda. Nilai kosong
+// berarti barang belum disimpan, atau sudah diambil kembali dari rak.
+function setRack(unitId, rack, { user = null } = {}) {
+  const unit = unitOrThrow(unitId);
+  const value = rack === null || rack === undefined ? '' : String(rack).trim();
+  if (value.length > 30) throw bad('Nomor rak maksimal 30 karakter');
+
+  const next = value === '' ? null : value;
+  const prev = unit.rack_location || null;
+  // Penyimpanan ulang ke rak yang sama tidak perlu mengotori riwayat order.
+  if (next === prev) return unit;
+
+  run('UPDATE order_units SET rack_location = ? WHERE id = ?', next, unitId);
+
+  const name = unit.code || unit.label;
+  logTask(
+    unit.order_id,
+    next
+      ? `Barang ${name} disimpan di rak ${next}`
+      : `Barang ${name} dikeluarkan dari rak ${prev}`,
+    user ? user.name : null);
+
+  return unitOrThrow(unitId);
+}
+
+// Pencarian barang untuk staf yang sedang memegang sepatunya. Kode pada label
+// fisik diutamakan supaya hasil pindai QR langsung menunjuk barang yang benar;
+// kode order, nama pelanggan, nama sepatu, dan nomor rak menjadi jalan cadangan
+// ketika labelnya hilang.
+function searchUnits(query, { limit = 30 } = {}) {
+  const q = String(query || '').trim();
+  if (!q) return [];
+
+  const like = `%${q.toLowerCase()}%`;
+
+  return all(
+    `SELECT u.id, u.order_id, u.code, u.label, u.ordinal, u.rack_location,
+            o.code AS order_code, o.status AS order_status, o.due_date,
+            c.name AS customer_name, c.phone AS customer_phone,
+            (SELECT COUNT(*) FROM order_tasks t WHERE t.unit_id = u.id) AS task_total,
+            (SELECT COUNT(*) FROM order_tasks t WHERE t.unit_id = u.id
+               AND t.status = 'COMPLETED') AS task_done,
+            (SELECT GROUP_CONCAT(t.service_name, ', ') FROM order_tasks t
+              WHERE t.unit_id = u.id) AS services
+       FROM order_units u
+       JOIN orders o ON o.id = u.order_id
+       JOIN customers c ON c.id = o.customer_id
+      WHERE LOWER(u.code) LIKE ?
+         OR LOWER(o.code) LIKE ?
+         OR LOWER(c.name) LIKE ?
+         OR LOWER(u.label) LIKE ?
+         OR LOWER(COALESCE(u.rack_location, '')) LIKE ?
+      ORDER BY CASE WHEN LOWER(u.code) = LOWER(?) THEN 0 ELSE 1 END,
+               u.id DESC
+      LIMIT ?`,
+    like, like, like, like, like, q, limit)
+    .map((u) => ({
+      ...u,
+      // Siap diserahkan hanya bila seluruh layanan pada barang ini lolos QC.
+      ready: u.task_total > 0 && u.task_done === u.task_total,
+    }));
+}
+
 // Ringkasan progres satu order: dipakai dashboard dan nanti menjadi dasar
 // saran kenaikan status order saat semua tugas selesai.
 function orderProgress(orderId) {
@@ -420,6 +492,7 @@ module.exports = {
   TASK_STATUS, TASK_FLOW, TASK_OPEN, STATUS_FROM_ORDER, QC_RESULT,
   planUnits, syncOrderTasks, backfillExisting, backfillUnitCodes, nextUnitCode,
   listOrderTasks, listUnits, listStaffTasks, listQueue, listQcQueue,
+  unitOrThrow, setRack, searchUnits,
   listTaskReviews, orderProgress,
   taskOrThrow, setAssignee, setTaskStatus, reviewTask, closeOpenTasks,
 };

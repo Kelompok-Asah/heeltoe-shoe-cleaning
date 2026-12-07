@@ -9,6 +9,7 @@ const accounts = [
     path: '/app/dashboard',
     visible: [
       'dashboard', 'kasir', 'orders', 'produksi',
+      'tugas', 'barang',
       'dispatch', 'kurir', 'dispute', 'inventori',
       'layanan', 'laporan', 'pesan', 'pengguna',
       'pengaturan',
@@ -22,6 +23,7 @@ const accounts = [
     path: '/app/dashboard',
     visible: [
       'dashboard', 'kasir', 'orders', 'produksi',
+      'tugas', 'barang',
       'dispatch', 'dispute', 'inventori', 'pesan',
     ],
     hidden: ['kurir', 'layanan', 'laporan', 'pengguna', 'pengaturan'],
@@ -32,8 +34,8 @@ const accounts = [
     password: 'bo123',
     path: '/app/dashboard',
     visible: [
-      'dashboard', 'orders', 'produksi', 'dispatch',
-      'dispute', 'inventori', 'layanan', 'laporan', 'pesan',
+      'dashboard', 'orders', 'produksi', 'tugas', 'barang',
+      'dispatch', 'dispute', 'inventori', 'layanan', 'laporan', 'pesan',
     ],
     hidden: ['kasir', 'kurir', 'pengguna', 'pengaturan'],
   },
@@ -45,6 +47,7 @@ const accounts = [
     visible: ['kurir'],
     hidden: [
       'dashboard', 'kasir', 'orders', 'produksi',
+      'tugas', 'barang',
       'dispatch', 'dispute', 'inventori', 'layanan',
       'laporan', 'pesan', 'pengguna', 'pengaturan',
     ],
@@ -1496,5 +1499,179 @@ test.describe('Modul manajemen pengguna', () => {
     await login(page, backOffice)
     await page.goto('/app/pengguna')
     await expect(page).toHaveURL(/\/app\/dashboard$/)
+  })
+})
+
+test.describe('Progress tracking, QC, dan lokasi barang', () => {
+  // Pilihan layanan ditampilkan sebagai "Deep Clean — Rp 55.000", jadi opsinya
+  // dicocokkan lewat teksnya lalu dipilih berdasarkan value.
+  async function pilihLayanan(row, nama) {
+    const select = row.locator('select')
+
+    const value = await select
+      .locator('option')
+      .filter({ hasText: nama })
+      .first()
+      .getAttribute('value')
+
+    await select.selectOption(value)
+  }
+
+  // Halaman /login mengalihkan pengguna yang sesinya masih aktif, jadi akun
+  // lama harus keluar lebih dahulu.
+  async function gantiAkun(page, role) {
+    await page.getByRole('button', { name: 'Keluar' }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    await login(page, accounts.find((item) => item.role === role))
+  }
+
+  async function kirimKeQc(row) {
+    await row.getByRole('button', { name: 'Mulai', exact: true }).click()
+    await expect(row).toContainText('Sedang dikerjakan')
+
+    await row.getByRole('button', { name: 'Selesai, kirim ke QC' }).click()
+    await expect(row).toContainText('Menunggu QC')
+  }
+
+  async function periksaQc(page, row, hasil, catatan) {
+    await row.getByRole('button', { name: 'Periksa QC' }).click()
+
+    const form = page.locator('.qc-form')
+    await expect(form).toBeVisible()
+
+    await form.getByRole('radio', { name: hasil }).check()
+
+    if (catatan) await form.locator('textarea').fill(catatan)
+
+    await form.getByRole('button', { name: 'Simpan hasil QC' }).click()
+    await expect(form).toHaveCount(0)
+  }
+
+  test('Satu sepatu dua layanan: dikerjakan, ditolak QC, diulang, lalu ditemukan lewat kode barang', async ({ page }) => {
+    const sepatu = 'Adidas Samba QC'
+
+    // 1. Front Office membuat order berisi satu sepatu dengan dua layanan.
+    //    Nama sepatu harus sama persis agar dikenali sebagai satu barang.
+    await login(page, accounts.find((item) => item.role === 'Front Office'))
+    await page.goto('/app/kasir')
+
+    const pelanggan = `Pelanggan Rak ${Date.now().toString().slice(-6)}`
+    await page.locator('input[name="phone"]').fill(`0813${Date.now().toString().slice(-8)}`)
+    await page.locator('input[name="name"]').fill(pelanggan)
+
+    const barisPertama = page.locator('.item-row').first()
+    await pilihLayanan(barisPertama, 'Deep Clean')
+    await barisPertama.locator('input').first().fill(sepatu)
+
+    await page.getByRole('button', { name: '+ Tambah pasang' }).click()
+
+    const barisKedua = page.locator('.item-row').nth(1)
+    await pilihLayanan(barisKedua, 'Reglue')
+    await barisKedua.locator('input').first().fill(sepatu)
+
+    await page.getByRole('button', { name: 'Simpan order' }).click()
+    await expect(page).toHaveURL(/\/app\/order\/\d+$/)
+
+    const urlOrder = page.url()
+
+    // 2. Dua layanan pada satu sepatu menjadi satu barang berkode, dua tugas.
+    const barang = page.locator('.task-unit')
+    await expect(barang).toHaveCount(1)
+
+    const kode = (await barang.locator('.task-unit-code').innerText()).trim()
+    expect(kode).toMatch(/^BRG-\d{5}$/)
+
+    const tugasCuci = barang.locator('tbody tr').filter({ hasText: 'Deep Clean' })
+    const tugasLem = barang.locator('tbody tr').filter({ hasText: 'Reglue' })
+    await expect(tugasCuci).toHaveCount(1)
+    await expect(tugasLem).toHaveCount(1)
+
+    // 3. Front Office mengerjakan pencucian lalu menyerahkannya ke QC.
+    await kirimKeQc(tugasCuci)
+
+    // Front Office tidak berwenang memeriksa QC.
+    await expect(tugasCuci.getByRole('button', { name: 'Periksa QC' })).toHaveCount(0)
+
+    // 4. Back Office menolak hasilnya lewat form, bukan jendela popup.
+    await gantiAkun(page, 'Back Office')
+    await page.goto('/app/tugas')
+
+    const antrianQc = page.locator('#view tbody tr').filter({ hasText: kode })
+      .filter({ hasText: 'Deep Clean' })
+    await expect(antrianQc.first()).toBeVisible()
+
+    await page.goto(urlOrder)
+    const cuciBo = page.locator('.task-unit tbody tr').filter({ hasText: 'Deep Clean' })
+    await periksaQc(page, cuciBo, 'Harus diulang', 'Midsole masih kuning, mohon diulang')
+
+    // Pekerjaan kembali ke pengerjanya, bukan dinyatakan selesai.
+    await expect(cuciBo).toContainText('Sedang dikerjakan')
+    await expect(cuciBo).toContainText('minta diulang')
+
+    // 5. Front Office mengulang pekerjaannya.
+    await gantiAkun(page, 'Front Office')
+    await page.goto(urlOrder)
+
+    const cuciUlang = page.locator('.task-unit tbody tr').filter({ hasText: 'Deep Clean' })
+    await cuciUlang.getByRole('button', { name: 'Selesai, kirim ke QC' }).click()
+    await expect(cuciUlang).toContainText('Menunggu QC')
+
+    // Layanan kedua juga dikerjakan supaya barang bisa dinyatakan siap.
+    const lemFo = page.locator('.task-unit tbody tr').filter({ hasText: 'Reglue' })
+    await kirimKeQc(lemFo)
+
+    // 6. Back Office meloloskan kedua pekerjaan.
+    await gantiAkun(page, 'Back Office')
+    await page.goto(urlOrder)
+
+    const cuciLolos = page.locator('.task-unit tbody tr').filter({ hasText: 'Deep Clean' })
+    await periksaQc(page, cuciLolos, 'Lolos', 'Sudah bersih')
+    await expect(cuciLolos).toContainText('Lolos QC')
+    await expect(cuciLolos.getByRole('button', { name: /Riwayat QC \(2\)/ })).toBeVisible()
+
+    const lemLolos = page.locator('.task-unit tbody tr').filter({ hasText: 'Reglue' })
+    await periksaQc(page, lemLolos, 'Lolos', '')
+    await expect(lemLolos).toContainText('Lolos QC')
+
+    // 7. Nomor rak dicatat dari halaman detail order.
+    const inputRak = page.locator('.task-unit .rack-input')
+    await inputRak.fill('R-07-21')
+    await inputRak.press('Enter')
+    await expect(page.locator('.task-unit')).toContainText('Deep Clean')
+
+    // 8. Barang ditemukan kembali lewat kode yang tertempel di sepatunya.
+    await page.goto('/app/barang')
+    await expect(page.getByRole('heading', { name: 'Cari barang' })).toBeVisible()
+
+    await page.locator('input[name="q"]').fill(kode)
+    await page.getByRole('button', { name: 'Cari', exact: true }).click()
+
+    const hasil = page.locator('#view tbody tr').filter({ hasText: kode })
+    await expect(hasil).toHaveCount(1)
+    await expect(hasil).toContainText(pelanggan)
+    await expect(hasil).toContainText(sepatu)
+    await expect(hasil).toContainText('2/2 lolos QC')
+    await expect(hasil).toContainText('Siap diserahkan')
+    await expect(hasil.locator('.rack-input')).toHaveValue('R-07-21')
+
+    // 9. Pencarian lewat nomor rak menemukan barang yang sama.
+    await page.locator('input[name="q"]').fill('R-07-21')
+    await page.getByRole('button', { name: 'Cari', exact: true }).click()
+    await expect(page.locator('#view tbody tr').filter({ hasText: kode })).toHaveCount(1)
+
+    // 10. Kata kunci yang tidak cocok memberi pesan, bukan daftar kosong tanpa penjelasan.
+    await page.locator('input[name="q"]').fill('BRG-99999')
+    await page.getByRole('button', { name: 'Cari', exact: true }).click()
+    await expect(page.getByText(/Barang tidak ditemukan/i)).toBeVisible()
+  })
+
+  test('Kurir tidak dapat membuka tugas pengerjaan maupun pencarian barang', async ({ page }) => {
+    await login(page, accounts.find((item) => item.role === 'Kurir'))
+
+    await page.goto('/app/barang')
+    await expect(page).toHaveURL(/\/app\/kurir$/)
+
+    await page.goto('/app/tugas')
+    await expect(page).toHaveURL(/\/app\/kurir$/)
   })
 })

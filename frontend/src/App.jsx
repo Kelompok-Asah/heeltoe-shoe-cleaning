@@ -15,6 +15,7 @@ import OrdersPage from './pages/dashboard/OrdersPage'
 import OrderDetailPage from './pages/dashboard/OrderDetailPage'
 import ProductionPage from './pages/dashboard/ProductionPage'
 import TasksPage from './pages/dashboard/TasksPage'
+import UnitSearchPage from './pages/dashboard/UnitSearchPage'
 import DispatchPage from './pages/dashboard/DispatchPage'
 import CourierPage from './pages/dashboard/CourierPage'
 import InventoryPage from './pages/dashboard/InventoryPage'
@@ -53,6 +54,9 @@ export default function App() {
 
           {/* Tugas pengerjaan per barang */}
           <Route path="tugas" element={<TasksPage />} />
+
+          {/* Pencarian lokasi barang */}
+          <Route path="barang" element={<UnitSearchPage />} />
 
           {/* Delivery & dispatch */}
           <Route path="dispatch" element={<DispatchPage />} />
