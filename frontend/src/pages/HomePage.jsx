@@ -787,7 +787,7 @@ export default function HomePage() {
                             <input
                               type="text"
                               required
-                              placeholder="Merek / Jenis (mis. Converse All Star)"
+                              placeholder="Merek / Jenis (mis. Converse)"
                               value={item.brandType}
                               onChange={(e) =>
                                 updateShoeItem(item.id, 'brandType', e.target.value)
@@ -795,7 +795,7 @@ export default function HomePage() {
                             />
                             <input
                               type="text"
-                              placeholder="Warna & Bahan (mis. Putih / Kanvas atau Suede)"
+                              placeholder="Warna & Bahan (mis. Putih / Suede)"
                               value={item.colorMaterial}
                               onChange={(e) =>
                                 updateShoeItem(item.id, 'colorMaterial', e.target.value)
