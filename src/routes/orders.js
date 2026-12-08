@@ -192,20 +192,30 @@ module.exports = (r) => {
     ctx.user.id, require('../lib/util').now()).map(decorate));
 
   r.post('/api/orders/:id/deliveries', DISPATCH, (ctx) => {
-    const id = int(ctx.params.id, 'ID');
-    const o = orders.orderOrThrow(id);
-    const type = oneOf(ctx.body.type, 'Jenis', ['PICKUP', 'DROPOFF']);
-    if (orders.FINAL.includes(o.status)) throw bad('Order sudah selesai/dibatalkan');
-    const active = get(`SELECT id FROM deliveries WHERE order_id = ? AND type = ? AND status IN ('PENDING','ASSIGNED','ON_THE_WAY')`, id, type);
-    if (active) throw bad('Masih ada tugas aktif dengan jenis yang sama untuk order ini');
-    const c = get('SELECT phone, address FROM customers WHERE id = ?', o.customer_id);
-    const did = orders.createDelivery(id, type, {
-      address: str(ctx.body.address, 'Alamat', { required: false, max: 300 }) || o.address || c.address,
-      phone: c.phone, scheduledAt: date(ctx.body.scheduled_at, 'Jadwal', { required: false }),
-      note: str(ctx.body.note, 'Catatan', { required: false, max: 300 }),
+      const id = int(ctx.params.id, 'ID');
+      const o = orders.orderOrThrow(id);
+      const type = oneOf(ctx.body.type, 'Jenis', ['PICKUP', 'DROPOFF']);
+      if (orders.FINAL.includes(o.status)) throw bad('Order sudah selesai/dibatalkan');
+      const active = get(`SELECT id FROM deliveries WHERE order_id = ? AND type = ? AND status IN ('PENDING','ASSIGNED','ON_THE_WAY')`, id, type);
+      if (active) throw bad('Masih ada tugas aktif dengan jenis yang sama untuk order ini');
+      const c = get('SELECT phone, address FROM customers WHERE id = ?', o.customer_id);
+      const deliveryAddress = str(ctx.body.address, 'Alamat', { required: false, max: 300 }) || o.address || c.address;
+      if (!deliveryAddress) throw bad('Alamat pengantaran wajib diisi');
+  
+      const did = orders.createDelivery(id, type, {
+        address: deliveryAddress,
+        phone: c.phone,
+        scheduledAt: date(ctx.body.scheduled_at, 'Jadwal', { required: false }),
+        note: str(ctx.body.note, 'Catatan', { required: false, max: 300 }),
+      });
+    
+      if (type === 'DROPOFF' && o.return_method !== 'DELIVERY') {
+        const { run } = require('../db');
+        run("UPDATE orders SET return_method = 'DELIVERY', address = ? WHERE id = ?", deliveryAddress, id);
+      }
+    
+      return get('SELECT * FROM deliveries WHERE id = ?', did);
     });
-    return get('SELECT * FROM deliveries WHERE id = ?', did);
-  });
 
   r.post('/api/deliveries/:id/assign', DISPATCH, (ctx) => {
     const id = int(ctx.params.id, 'ID');

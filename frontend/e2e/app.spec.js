@@ -799,6 +799,92 @@ test.describe('Modul Delivery & Dispatch', () => {
     await expect(task).toContainText('Selesai')
     await expect(task).toContainText('Sudah lunas')
   })
+  test('Front Office membuat tugas antar (DROPOFF) dari detail order hingga kurir menyelesaikan pengantaran', async ({ page }) => {
+    // 1. Front Office membuat order awal dengan metode Ambil di toko (delivery: false).
+    const customer = await createOrder(page, 'Dropoff', {
+      delivery: false,
+    })
+
+    // 2. Pastikan masih berada di halaman detail order dan metode pengembalian awalnya "Ambil di toko".
+    await expect(page).toHaveURL(/\/app\/order\/\d+$/)
+    await expect(page.getByText('Ambil di toko').first()).toBeVisible()
+
+    // 3. Klik tombol "+ Antar ke pelanggan" pada kartu Jemput / antar.
+    const dropoffBtn = page.getByRole('button', {
+      name: '+ Antar ke pelanggan',
+    })
+    await expect(dropoffBtn).toBeVisible()
+    await dropoffBtn.click()
+
+    // 4. Isi alamat tujuan pengantaran, pilih kurir pertama, dan kirim tugas antar.
+    const dropoffAddress = 'Jl. Rinjani No. 88, Cilacap'
+    await page.locator('#dropoff-address').fill(dropoffAddress)
+
+    const courierSelect = page.locator('#dropoff-courier')
+    await courierSelect.selectOption({ index: 1 })
+
+    await page.locator('#dropoff-note').fill('Hubungi WhatsApp sebelum sampai')
+
+    await page.getByRole('button', {
+      name: 'Kirim tugas antar',
+    }).click()
+
+    // 5. Pastikan data pengantaran tersimpan di detail order & metode berubah menjadi "Diantar".
+    await expect(page.getByText('Diantar').first()).toBeVisible()
+    await expect(page.getByText(dropoffAddress).first()).toBeVisible()
+    await expect(page.getByText('ASSIGNED').first()).toBeVisible()
+
+    // 6. Proses produksi order hingga READY, lalu verifikasi tugas muncul di halaman Kurir.
+    await page.goto('/app/produksi')
+
+    const productionRow = page.locator('#view tbody tr').filter({
+      hasText: customer.customerName,
+    })
+
+    await expect(productionRow).toBeVisible()
+    await productionRow.getByRole('button', { name: 'Mulai cuci' }).click()
+    await expect(productionRow).toContainText('Sedang dicuci')
+
+    await productionRow.getByRole('button', { name: 'Kirim ke QC' }).click()
+    await expect(productionRow).toContainText('Quality control')
+
+    page.once('dialog', async (dialog) => {
+      await dialog.accept()
+    })
+
+    await productionRow.getByRole('button', { name: 'Lolos QC' }).click()
+    await expect(productionRow).toHaveCount(0)
+
+    // 7. Login sebagai Kurir dan selesaikan pengantaran.
+    await page.getByRole('button', { name: 'Keluar' }).click()
+    await expect(page).toHaveURL(/\/login$/)
+
+    const courierAccount = accounts.find((item) => item.role === 'Kurir')
+    await login(page, courierAccount)
+    await page.goto('/app/kurir')
+
+    const task = page.locator('.courier-task-card').filter({
+      hasText: customer.customerName,
+    })
+
+    await expect(task).toBeVisible()
+    await expect(task).toContainText(dropoffAddress)
+
+    await task.getByRole('button', { name: 'Mulai perjalanan' }).click()
+    await expect(task).toContainText('Dalam perjalanan')
+
+    page.once('dialog', async (dialog) => {
+      await dialog.accept()
+    })
+
+    // Jika order sudah lunas/belum lunas, klik tombol penyelesaian yang tersedia.
+    const finishBtn = task.getByRole('button', {
+      name: /Selesaikan/,
+    })
+    await finishBtn.click()
+
+    await expect(task).toContainText('Selesai')
+  })
 })
 
 test.describe('Modul inventori', () => {
@@ -945,6 +1031,7 @@ test.describe('Modul inventori', () => {
     ).toHaveCount(0)
   })
 })
+
 
 test.describe('Modul layanan & resep', () => {
   test('Back Office membuat, mengubah, dan menonaktifkan layanan dengan resep bahan', async ({ page }) => {

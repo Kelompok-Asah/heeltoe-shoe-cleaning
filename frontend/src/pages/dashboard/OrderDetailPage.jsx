@@ -480,6 +480,68 @@ export default function OrderDetailPage() {
   const [disputeDescription, setDisputeDescription] = useState('')
   const [disputeSaving, setDisputeSaving] = useState(false)
 
+  // Form pembuatan tugas antar (DROPOFF)
+  const [dropoffFormOpen, setDropoffFormOpen] = useState(false)
+  const [dropoffAddress, setDropoffAddress] = useState('')
+  const [dropoffNote, setDropoffNote] = useState('')
+  const [dropoffCourierId, setDropoffCourierId] = useState('')
+  const [couriers, setCouriers] = useState([])
+  const [dropoffSaving, setDropoffSaving] = useState(false)
+
+  async function openDropoffForm() {
+    setActionError('')
+    setDropoffAddress(order.address || order.customer_address || '')
+    setDropoffNote('')
+    setDropoffCourierId('')
+    setDropoffFormOpen(true)
+
+    try {
+      const list = await api('/api/couriers')
+      setCouriers(list)
+    } catch {
+      setCouriers([])
+    }
+  }
+
+  async function createDropoff(event) {
+    event.preventDefault()
+
+    if (!dropoffAddress.trim()) {
+      setActionError('Alamat pengantaran wajib diisi.')
+      return
+    }
+
+    setDropoffSaving(true)
+    setActionError('')
+
+    try {
+      const created = await api(`/api/orders/${order.id}/deliveries`, {
+        method: 'POST',
+        body: {
+          type: 'DROPOFF',
+          address: dropoffAddress.trim(),
+          note: dropoffNote.trim() || undefined,
+        },
+      })
+
+      if (dropoffCourierId) {
+        await api(`/api/deliveries/${created.id}/assign`, {
+          method: 'POST',
+          body: {
+            courier_id: Number(dropoffCourierId),
+          },
+        })
+      }
+
+      await refreshOrder()
+      setDropoffFormOpen(false)
+    } catch (err) {
+      setActionError(err.message || 'Gagal membuat tugas antar.')
+    } finally {
+      setDropoffSaving(false)
+    }
+  }
+
   const refreshOrder = useCallback(async () => {
     const latest = await api(`/api/orders/${id}`)
         setOrder(latest)
@@ -733,6 +795,15 @@ async function createDispute(event) {
         delivery.status
       )
   )
+  const hasActiveDropoff = deliveries.some(
+  (delivery) =>
+    delivery.type === 'DROPOFF' &&
+    ['PENDING', 'ASSIGNED', 'ON_THE_WAY'].includes(delivery.status)
+  )
+
+  const canCreateDropoff =
+    !['DELIVERED', 'PICKED_UP', 'CANCELLED', 'BOOKED'].includes(order.status) &&
+    !hasActiveDropoff
 
   const activeDispute = disputes.some(
     (dispute) =>
@@ -1176,12 +1247,97 @@ async function createDispute(event) {
             </div>
           </section>
 
-          <section className="card">
+<section className="card">
             <div className="card-head">
               <h3>Jemput / antar</h3>
+
+              {canCreateDropoff && !dropoffFormOpen && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={openDropoffForm}
+                >
+                  + Antar ke pelanggan
+                </button>
+              )}
             </div>
 
             <div className="card-body">
+              {dropoffFormOpen && (
+                <form
+                  className="order-dispute-form"
+                  onSubmit={createDropoff}
+                  style={{ marginBottom: 14 }}
+                >
+                  <h4>Buat tugas antar</h4>
+
+                  <div className="field">
+                    <label htmlFor="dropoff-address">
+                      Alamat pengantaran
+                    </label>
+                    <textarea
+                      id="dropoff-address"
+                      rows={2}
+                      maxLength={300}
+                      required
+                      placeholder="Masukkan alamat lengkap tujuan pengantaran..."
+                      value={dropoffAddress}
+                      onChange={(event) => setDropoffAddress(event.target.value)}
+                    />
+                  </div>
+
+                  <div className="field">
+                    <label htmlFor="dropoff-courier">
+                      Tugaskan kurir (opsional)
+                    </label>
+                    <select
+                      id="dropoff-courier"
+                      value={dropoffCourierId}
+                      onChange={(event) => setDropoffCourierId(event.target.value)}
+                    >
+                      <option value="">-- Masuk antrean Dispatch --</option>
+                      {couriers.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} ({c.active_tasks} tugas aktif)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="field">
+                    <label htmlFor="dropoff-note">
+                      Catatan untuk kurir (opsional)
+                    </label>
+                    <input
+                      id="dropoff-note"
+                      maxLength={300}
+                      placeholder="Contoh: Hubungi WA sebelum sampai"
+                      value={dropoffNote}
+                      onChange={(event) => setDropoffNote(event.target.value)}
+                    />
+                  </div>
+
+                  <div className="order-dispute-actions">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      disabled={dropoffSaving}
+                      onClick={() => setDropoffFormOpen(false)}
+                    >
+                      Batal
+                    </button>
+
+                    <button
+                      type="submit"
+                      className="btn btn-primary btn-sm"
+                      disabled={dropoffSaving || !dropoffAddress.trim()}
+                    >
+                      {dropoffSaving ? 'Memproses...' : 'Kirim tugas antar'}
+                    </button>
+                  </div>
+                </form>
+              )}
+
               {deliveries.length ? (
                 deliveries.map((delivery) => (
                   <div className="list-row" key={delivery.id}>
@@ -1229,9 +1385,11 @@ async function createDispute(event) {
                   </div>
                 ))
               ) : (
-                <p className="muted small">
-                  Belum ada tugas jemput atau antar.
-                </p>
+                !dropoffFormOpen && (
+                  <p className="muted small">
+                    Belum ada tugas jemput atau antar.
+                  </p>
+                )
               )}
 
               {activeDeliveries.length > 0 && (
