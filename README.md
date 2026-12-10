@@ -6,7 +6,7 @@ Full-stack web application untuk mendukung operasional UMKM **HeelToe Shoe Clean
 
 ## Fitur aplikasi
 
-- **Website publik:** landing page, profil usaha, informasi layanan, booking jemput, dan formulir kontak.
+- **Website publik:** landing page, profil usaha, informasi layanan, booking jemput, dan formulir kontak dengan navigasi responsif untuk perangkat seluler.
 - **Autentikasi dan hak akses:** Admin/Pemilik, Front Office, Back Office, dan Kurir.
 - **Kasir dan order:** pelanggan, pembuatan order, pembayaran DP, tunai, kembalian, QRIS, dan nota.
 - **Produksi dan QC:** penerimaan order, proses pencucian, pemeriksaan kualitas, dan cuci ulang.
@@ -231,7 +231,7 @@ npm run build
 npm run lint:frontend
 ```
 
-Pada validasi terakhir untuk fitur monitoring operasional, **56 tes backend** dan **44 tes end-to-end** Playwright berhasil lulus. Jalankan kembali tes setelah setiap perubahan; angka tersebut bukan jaminan hasil tes di masa mendatang.
+Jalankan kembali seluruh tes setelah setiap perubahan. Jumlah tes dapat bertambah seiring penambahan skenario; gunakan hasil pengujian lokal dan CI terbaru sebagai acuan validasi.
 
 Tes end-to-end memerlukan browser Chromium Playwright. Sekali pasang per mesin:
 

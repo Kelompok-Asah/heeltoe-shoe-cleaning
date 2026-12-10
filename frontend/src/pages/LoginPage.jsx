@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../services/api'
-import { DEFAULT_BUSINESS_NAME } from '../utils/brand'
+import { getBusinessName } from '../utils/brand'
 
 function dashboardPath(user) {
   return user.role === 'kurir'
@@ -17,9 +17,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [info, setInfo] = useState({})
 
   useEffect(() => {
     let active = true
+
+    api('/api/public/info')
+      .then((businessInfo) => {
+        if (active) setInfo(businessInfo || {})
+      })
+      .catch(() => {})
 
     api('/api/auth/me')
       .then((user) => {
@@ -70,7 +77,7 @@ export default function LoginPage() {
           style={{ marginBottom: 22 }}
         >
           <img src="/favicon.svg" width="34" height="34" alt="" />
-          <span>{DEFAULT_BUSINESS_NAME}</span>
+          <span>{getBusinessName(info)}</span>
         </Link>
 
         <h1 style={{ fontSize: 22 }}>

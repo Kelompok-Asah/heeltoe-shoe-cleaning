@@ -21,11 +21,6 @@ const STATUS_INFO = {
   },
 }
 
-const STATUS_LABEL = {
-  WASHING: 'Mulai cuci',
-  QC: 'Kirim ke QC',
-  READY: 'Lolos QC — siap diambil / diantar',
-}
 
 function formatDate(value) {
   if (!value) return '-'
