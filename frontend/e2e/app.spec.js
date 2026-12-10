@@ -369,9 +369,69 @@ test.describe('Identitas brand HeelToe', () => {
       .toContainText('HeelToe Studio adalah jasa perawatan sepatu profesional')
     await expect(page.locator('#site-foot .copy'))
       .toContainText('HeelToe Studio')
+    await page.goto('/lacak')
+    await expect(page.locator('#site-nav .logo span'))
+      .toHaveText('HeelToe Studio')
+    await expect(page.locator('#site-foot .copy'))
+      .toContainText('HeelToe Studio')
+
+    await page.goto('/login')
+    await expect(page.locator('.login-card .logo span'))
+      .toHaveText('HeelToe Studio')
   })
 })
 
+test.describe('Responsif perangkat mobile', () => {
+  test('Navigasi publik dapat dibuka dan digunakan di layar kecil', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+
+    const menu = page.locator('#site-nav .menu-btn')
+    const navigation = page.locator('#site-public-navigation')
+
+    await page.goto('/')
+    await expect(menu).toBeVisible()
+    await expect(navigation).toBeHidden()
+
+    await menu.click()
+    await expect(navigation).toBeVisible()
+    await expect(menu).toHaveAttribute('aria-expanded', 'true')
+
+    await navigation.getByRole('link', { name: 'Profil' }).click()
+    await expect(page).toHaveURL(/\/profil$/)
+    await expect(navigation).toBeHidden()
+
+    await menu.click()
+    await navigation.getByRole('link', { name: 'Lacak order' }).click()
+    await expect(page).toHaveURL(/\/lacak$/)
+    await expect(navigation).toBeHidden()
+
+    await menu.click()
+    await navigation.getByRole('link', { name: 'Staf' }).click()
+    await expect(page).toHaveURL(/\/login$/)
+  })
+
+  test('Sidebar dashboard dapat dibuka dan tertutup setelah navigasi', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+
+    const admin = accounts.find((item) => item.role === 'Admin')
+    await login(page, admin)
+    await page.goto('/app/dashboard')
+
+    const menu = page.locator('#menu-btn')
+    const sidebar = page.locator('#dashboard-sidebar')
+
+    await expect(menu).toBeVisible()
+    await menu.click()
+
+    await expect(sidebar).toHaveClass(/open/)
+    await expect(menu).toHaveAttribute('aria-expanded', 'true')
+
+    await sidebar.getByRole('link', { name: 'Pengaturan' }).click()
+
+    await expect(page).toHaveURL(/\/app\/pengaturan$/)
+    await expect(sidebar).not.toHaveClass(/open/)
+  })
+})
 test.describe('Autentikasi dan hak akses staf', () => {
   for (const account of accounts) {
     test(`Login ${account.role} dan periksa menu`, async ({ page }) => {
@@ -1356,7 +1416,7 @@ test.describe('Modul laporan usaha', () => {
 })
 test.describe('Modul dispute', () => {
   test('Front Office membalas dan menyelesaikan dispute', async ({ page }) => {
-    const customer = await createOrder(page, 'Dispute')
+    await createOrder(page, 'Dispute')
 
     const orderMatch = page.url().match(/\/app\/order\/(\d+)$/)
 

@@ -48,7 +48,6 @@ export default function CustomerReviewForm({
 
   const review = order.review
   const cleanComment = comment.trim()
-  const remainingCharacters = Math.max(0, 10 - cleanComment.length)
 
   async function handleSubmit(event) {
     event.preventDefault()

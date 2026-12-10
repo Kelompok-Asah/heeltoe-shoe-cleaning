@@ -7,6 +7,7 @@ import { getBusinessName, normalizeBusinessCopy } from '../utils/brand'
 export default function ProfilePage() {
   const [info, setInfo] = useState({})
   const [loading, setLoading] = useState(true)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -51,14 +52,29 @@ export default function ProfilePage() {
 
   return (
     <>
-      <header id="site-nav">
+      <header id="site-nav" className="nav">
         <div className="wrap nav-in">
           <Link to="/" className="logo">
             <img src="/favicon.svg" alt="" />
             <span>{getBusinessName(info)}</span>
           </Link>
 
-          <nav className="nav-links">
+          <button
+            type="button"
+            className="menu-btn"
+            aria-label={mobileMenuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="site-public-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <span aria-hidden="true">{mobileMenuOpen ? '×' : '☰'}</span>
+          </button>
+
+          <nav
+            id="site-public-navigation"
+            className={`nav-links${mobileMenuOpen ? ' open' : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
+          >
             <Link to="/">Beranda</Link>
             <a href="/#layanan">Layanan</a>
             <Link to="/profil">Profil</Link>

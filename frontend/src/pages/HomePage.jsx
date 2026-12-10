@@ -22,14 +22,7 @@ const WORKFLOW_STEPS = [
   },
 ]
 
-function formatDisplayPhone(raw) {
-  if (!raw) return ''
-  const digits = String(raw).replace(/\D/g, '')
-  if (digits.startsWith('62')) {
-    return `+62 ${digits.slice(2, 5)}-${digits.slice(5, 9)}-${digits.slice(9)}`
-  }
-  return raw
-}
+
 
 function getWhatsappLink(raw) {
   let digits = String(raw || '').replace(/\D/g, '')
@@ -42,6 +35,7 @@ export default function HomePage() {
   const [info, setInfo] = useState({})
   const [services, setServices] = useState([])
   const [loading, setLoading] = useState(true)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const [form, setForm] = useState({
     name: '',
@@ -174,14 +168,29 @@ export default function HomePage() {
 
   return (
     <>
-      <header id="site-nav">
+      <header id="site-nav" className="nav">
         <div className="wrap nav-in">
           <Link to="/" className="logo">
             <img src="/favicon.svg" alt="HeelToe" />
             <span>{brandName}</span>
           </Link>
 
-          <nav className="nav-links">
+          <button
+            type="button"
+            className="menu-btn"
+            aria-label={mobileMenuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="site-public-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <span aria-hidden="true">{mobileMenuOpen ? '×' : '☰'}</span>
+          </button>
+
+          <nav
+            id="site-public-navigation"
+            className={`nav-links${mobileMenuOpen ? ' open' : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
+          >
             <a href="#layanan">Layanan</a>
             <a href="#cara-kerja">Cara kerja</a>
             <Link to="/profil">Profil</Link>

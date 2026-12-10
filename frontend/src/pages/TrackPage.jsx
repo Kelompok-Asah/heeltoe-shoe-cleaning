@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, formatRupiah } from '../services/api'
-import { DEFAULT_BUSINESS_NAME } from '../utils/brand'
+import { getBusinessName } from '../utils/brand'
 import CustomerReviewForm from '../components/orders/CustomerReviewForm'
 
 const STAGES = ['Diterima', 'Dicuci', 'QC', 'Siap', 'Selesai']
@@ -83,7 +83,8 @@ export default function TrackPage() {
   const [phone, setPhone] = useState(
     initialParams.get('hp') || sessionStorage.getItem('sk_phone') || ''
   )
-
+  const [info, setInfo] = useState({})
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [credentials, setCredentials] = useState(null)
   const [order, setOrder] = useState(null)
 
@@ -94,6 +95,20 @@ export default function TrackPage() {
   const [qrisPayment, setQrisPayment] = useState(null)
   const [qrisStatus, setQrisStatus] = useState('Menunggu pembayaran...')
   const [qrisRemaining, setQrisRemaining] = useState(0)
+
+  useEffect(() => {
+    let active = true
+
+    api('/api/public/info')
+      .then((businessInfo) => {
+        if (active) setInfo(businessInfo || {})
+      })
+      .catch(() => {})
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   async function loadOrder(creds) {
     setLoading(true)
@@ -361,14 +376,29 @@ export default function TrackPage() {
 
   return (
     <>
-      <header id="site-nav">
+      <header id="site-nav" className="nav">
         <div className="wrap nav-in">
           <Link to="/" className="logo">
             <img src="/favicon.svg" alt="" />
-            <span>{DEFAULT_BUSINESS_NAME}</span>
+            <span>{getBusinessName(info)}</span>
           </Link>
 
-          <nav className="nav-links">
+          <button
+            type="button"
+            className="menu-btn"
+            aria-label={mobileMenuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="site-public-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <span aria-hidden="true">{mobileMenuOpen ? '×' : '☰'}</span>
+          </button>
+
+          <nav
+            id="site-public-navigation"
+            className={`nav-links${mobileMenuOpen ? ' open' : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
+          >
             <Link to="/">Beranda</Link>
             <Link to="/profil">Profil</Link>
             <Link to="/lacak">Lacak order</Link>
@@ -776,7 +806,7 @@ export default function TrackPage() {
       <footer id="site-foot">
         <div className="wrap">
           <div className="copy">
-            © {new Date().getFullYear()} {DEFAULT_BUSINESS_NAME}.
+            © {new Date().getFullYear()} {getBusinessName(info)}.
             {' '}Semua hak dilindungi.
           </div>
         </div>

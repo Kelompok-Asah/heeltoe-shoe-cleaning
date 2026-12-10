@@ -98,7 +98,7 @@ function Sidebar({
   onPassword,
 }) {
   return (
-    <aside className={`side ${mobileOpen ? 'open' : ''}`}>
+    <aside id="dashboard-sidebar" className={`side ${mobileOpen ? 'open' : ''}`}>
       <Link to="/" target="_blank" className="logo">
         <img src="/favicon.svg" alt="" />
         <span>{getBusinessName(info)}</span>
@@ -417,10 +417,12 @@ export default function DashboardLayout() {
           <button
             id="menu-btn"
             type="button"
-            aria-label="Buka menu"
-            onClick={() => setMobileOpen(true)}
+            aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="dashboard-sidebar"
+            onClick={() => setMobileOpen((open) => !open)}
           >
-            ☰
+            <span aria-hidden="true">{mobileOpen ? '×' : '☰'}</span>
           </button>
 
           <strong>
