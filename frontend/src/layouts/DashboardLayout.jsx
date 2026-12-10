@@ -247,28 +247,58 @@ export default function DashboardLayout() {
   }, [navigate])
 
   // Badge notifikasi sidebar.
+  // Admin dan Back Office juga mengambil ringkasan perhatian tugas.
   useEffect(() => {
     if (!user || user.role === 'kurir') return
 
     let active = true
 
+    const isManager =
+      user.role === 'admin' || user.role === 'backoffice'
+
     async function refreshBadges() {
-      try {
-        const data = await api('/api/dashboard')
+      const requests = [api('/api/dashboard')]
 
-        if (!active) return
-
-        setBadges({
-          dispute: data.open_disputes || 0,
-          dispatch:
-            (data.deliveries?.pending || 0) +
-            (data.deliveries?.failed || 0),
-          pesan: data.unread_messages || 0,
-          inventori: data.low_stock?.length || 0,
-        })
-      } catch {
-        // Abaikan kegagalan pembaruan badge.
+      if (isManager) {
+        requests.push(api('/api/tasks/overview'))
       }
+
+      const results = await Promise.allSettled(requests)
+
+      if (!active) return
+
+      const dashboardResult = results[0]
+      const overviewResult = results[1]
+
+      setBadges((current) => {
+        const next = { ...current }
+
+        if (dashboardResult.status === 'fulfilled') {
+          const data = dashboardResult.value
+
+          next.dispute = data.open_disputes || 0
+          next.dispatch =
+            (data.deliveries?.pending || 0) +
+            (data.deliveries?.failed || 0)
+          next.pesan = data.unread_messages || 0
+          next.inventori = data.low_stock?.length || 0
+          next.orders = Number(data.overdue_count) || 0
+        }
+
+        if (
+          isManager &&
+          overviewResult?.status === 'fulfilled'
+        ) {
+          next.tugas =
+            Number(overviewResult.value.summary?.attention_tasks) || 0
+        }
+
+        if (!isManager) {
+          delete next.tugas
+        }
+
+        return next
+      })
     }
 
     refreshBadges()
@@ -280,7 +310,6 @@ export default function DashboardLayout() {
       clearInterval(timer)
     }
   }, [user])
-
   // Atur judul tab browser.
   useEffect(() => {
     if (user) {

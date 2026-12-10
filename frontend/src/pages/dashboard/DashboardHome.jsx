@@ -116,6 +116,10 @@ export default function DashboardHome() {
 
   const recent = data.recent || []
   const overdue = data.overdue || []
+  const dueToday = data.due_today || []
+
+  const overdueCount = Number(data.overdue_count ?? overdue.length)
+  const dueTodayCount = Number(data.due_today_count ?? dueToday.length)
   const lowStock = data.low_stock || []
 
   const activeOrders = PIPELINE.reduce(
@@ -183,7 +187,9 @@ export default function DashboardHome() {
           <div className="value">{activeOrders}</div>
 
           <div className="sub">
-            {overdue.length} melewati estimasi
+            {overdueCount.toLocaleString('id-ID')} melewati estimasi
+            {' · '}
+            {dueTodayCount.toLocaleString('id-ID')} jatuh tempo hari ini
           </div>
         </div>
 
@@ -317,12 +323,70 @@ export default function DashboardHome() {
 
           <section className="card">
             <div className="card-head">
-              <h3>Lewat estimasi</h3>
+              <h3>
+                Lewat estimasi ({overdueCount.toLocaleString('id-ID')})
+              </h3>
+
+              <Link to="/app/orders" className="small">
+                Semua order
+              </Link>
             </div>
 
             <div className="card-body">
               {overdue.length ? (
-                overdue.map((order) => (
+                <>
+                  {overdue.map((order) => (
+                    <div className="list-row" key={order.id}>
+                      <Link to={`/app/order/${order.id}`}>
+                        <strong className="mono">
+                          {order.code}
+                        </strong>
+
+                        <div className="small muted">
+                          {order.customer_name}
+                        </div>
+                      </Link>
+
+                      <div className="right small">
+                        <span style={{ color: 'var(--danger)' }}>
+                          {formatDate(order.due_date, false)}
+                        </span>
+
+                        <div>
+                          {STATUS_LABEL[order.status] || order.status}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
+                  {overdueCount > overdue.length && (
+                    <p className="muted small">
+                      Menampilkan {overdue.length} dari {overdueCount} order terlambat.
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="muted small">
+                  Tidak ada order yang melewati estimasi.
+                </p>
+              )}
+            </div>
+          </section>
+
+          <section className="card">
+            <div className="card-head">
+              <h3>
+                Jatuh tempo hari ini ({dueTodayCount.toLocaleString('id-ID')})
+              </h3>
+
+              <Link to="/app/orders" className="small">
+                Semua order
+              </Link>
+            </div>
+
+            <div className="card-body">
+              {dueToday.length ? (
+                dueToday.map((order) => (
                   <div className="list-row" key={order.id}>
                     <Link to={`/app/order/${order.id}`}>
                       <strong className="mono">
@@ -335,7 +399,7 @@ export default function DashboardHome() {
                     </Link>
 
                     <div className="right small">
-                      <span style={{ color: 'var(--danger)' }}>
+                      <span style={{ color: 'var(--warn)' }}>
                         {formatDate(order.due_date, false)}
                       </span>
 
@@ -347,7 +411,7 @@ export default function DashboardHome() {
                 ))
               ) : (
                 <p className="muted small">
-                  Semua order sesuai jadwal.
+                  Tidak ada order yang jatuh tempo hari ini.
                 </p>
               )}
             </div>
