@@ -31,9 +31,35 @@ module.exports = (r) => {
       pairs_today: get(`SELECT COALESCE(SUM(i.qty), 0) AS n FROM order_items i JOIN orders o ON o.id = i.order_id WHERE substr(o.created_at, 1, 10) = ?`, t).n,
       money,
       status_counts: Object.fromEntries(statusCounts.map((s) => [s.status, s.n])),
+      overdue_count: get(
+        `SELECT COUNT(*) AS n FROM orders
+          WHERE status IN ('RECEIVED','WASHING','QC')
+            AND due_date IS NOT NULL
+            AND substr(due_date, 1, 10) < ?`, t).n,
+
+      due_today_count: get(
+        `SELECT COUNT(*) AS n FROM orders
+          WHERE status IN ('RECEIVED','WASHING','QC')
+            AND due_date IS NOT NULL
+            AND substr(due_date, 1, 10) = ?`, t).n,
+
       overdue: all(
-        `SELECT o.id, o.code, o.status, o.due_date, c.name AS customer_name FROM orders o JOIN customers c ON c.id = o.customer_id
-          WHERE o.status IN ('RECEIVED','WASHING','QC') AND o.due_date IS NOT NULL AND o.due_date <= ? ORDER BY o.due_date LIMIT 10`, t),
+        `SELECT o.id, o.code, o.status, o.due_date, c.name AS customer_name
+           FROM orders o
+           JOIN customers c ON c.id = o.customer_id
+          WHERE o.status IN ('RECEIVED','WASHING','QC')
+            AND o.due_date IS NOT NULL
+            AND substr(o.due_date, 1, 10) < ?
+          ORDER BY o.due_date LIMIT 10`, t),
+
+      due_today: all(
+        `SELECT o.id, o.code, o.status, o.due_date, c.name AS customer_name
+           FROM orders o
+           JOIN customers c ON c.id = o.customer_id
+          WHERE o.status IN ('RECEIVED','WASHING','QC')
+            AND o.due_date IS NOT NULL
+            AND substr(o.due_date, 1, 10) = ?
+          ORDER BY o.due_date LIMIT 10`, t),
       deliveries: get(`SELECT SUM(status = 'PENDING') AS pending, SUM(status = 'ASSIGNED') AS assigned, SUM(status = 'ON_THE_WAY') AS on_the_way, SUM(status = 'FAILED') AS failed FROM deliveries`),
       open_disputes: get(`SELECT COUNT(*) AS n FROM disputes WHERE status IN ('OPEN','INVESTIGATING')`).n,
       pending_qris: get(`SELECT COUNT(*) AS n FROM payments WHERE method = 'QRIS' AND status = 'PENDING'`).n,

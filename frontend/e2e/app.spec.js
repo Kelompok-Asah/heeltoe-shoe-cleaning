@@ -1824,3 +1824,94 @@ test.describe('Monitoring operasional workload', () => {
     await expect(page.locator('.workload-panel')).toHaveCount(0)
   })
 })
+test.describe('Operational attention indicators', () => {
+  async function mockDashboardAttention(page) {
+    await page.route('**/api/dashboard', async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+
+      data.overdue_count = 4;
+      data.due_today_count = 2;
+
+      await route.fulfill({
+        response,
+        json: data,
+      });
+    });
+  }
+
+  async function mockTaskAttention(page) {
+    await page.route('**/api/tasks/overview', async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+
+      data.summary = {
+        ...data.summary,
+        attention_tasks: 5,
+      };
+
+      await route.fulfill({
+        response,
+        json: data,
+      });
+    });
+  }
+
+  test('Admin melihat badge order terlambat dan tugas perlu perhatian', async ({ page }) => {
+    await mockDashboardAttention(page);
+    await mockTaskAttention(page);
+
+    const admin = accounts.find((item) => item.role === 'Admin');
+
+    await login(page, admin);
+
+    await expect(
+      page.locator('[data-nav="orders"] .count')
+    ).toHaveText('4');
+
+    await expect(
+      page.locator('[data-nav="tugas"] .count')
+    ).toHaveText('5');
+
+    await expect(
+      page.getByText(/4 melewati estimasi/)
+    ).toBeVisible();
+
+    await expect(
+      page.getByText(/2 jatuh tempo hari ini/)
+    ).toBeVisible();
+  });
+
+  test('Back Office melihat badge tugas perlu perhatian', async ({ page }) => {
+    await mockDashboardAttention(page);
+    await mockTaskAttention(page);
+
+    const backOffice = accounts.find((item) => item.role === 'Back Office');
+
+    await login(page, backOffice);
+
+    await expect(
+      page.locator('[data-nav="orders"] .count')
+    ).toHaveText('4');
+
+    await expect(
+      page.locator('[data-nav="tugas"] .count')
+    ).toHaveText('5');
+  });
+
+  test('Front Office tidak menerima badge tugas seluruh staf', async ({ page }) => {
+    await mockDashboardAttention(page);
+
+    const frontOffice = accounts.find((item) => item.role === 'Front Office');
+
+    await login(page, frontOffice);
+
+    await expect(
+      page.locator('[data-nav="orders"] .count')
+    ).toHaveText('4');
+
+    await expect(
+      page.locator('[data-nav="tugas"] .count')
+    ).toHaveCount(0);
+  });
+});

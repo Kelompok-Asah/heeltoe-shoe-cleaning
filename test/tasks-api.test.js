@@ -506,6 +506,11 @@ test('dashboard operasional menghitung beban kerja staf dan membatasi akses', as
   assert.ok(overview.summary.active_tasks >= 2);
   assert.ok(overview.summary.in_progress_tasks >= 1);
   assert.ok(overview.summary.unassigned_tasks >= 1);
+  assert.equal(typeof overview.summary.attention_tasks, 'number');
+  assert.ok(
+    overview.summary.attention_tasks >= overview.summary.unassigned_tasks,
+    'seluruh tugas aktif tanpa penanggung jawab masuk hitungan perhatian'
+  );
 
   assert.ok(Array.isArray(overview.staff));
   assert.ok(Array.isArray(overview.queue));

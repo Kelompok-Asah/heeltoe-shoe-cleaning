@@ -8,6 +8,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const http = require('node:http');
+const { DatabaseSync } = require('node:sqlite');
 
 const PORT = 3000 + Math.floor(Math.random() * 1000) + 1000;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -191,6 +192,109 @@ test('front office: buat order, alur produksi memotong stok (LIFO)', async () =>
   assert.equal((await api('POST', `/api/orders/${orderId}/status`, { status: 'PICKED_UP' }, fo)).status, 400);
 });
 
+test('dashboard memisahkan order terlambat dan jatuh tempo hari ini', async () => {
+  const services = (await api('GET', '/api/services', null, fo)).data;
+  const deep = services.find((service) => service.code === 'DEEP');
+
+  assert.ok(deep, 'Layanan DEEP tersedia');
+
+  async function createAttentionOrder(name, phone, shoe) {
+    const response = await api('POST', '/api/orders', {
+      customer: {
+        name,
+        phone,
+      },
+      items: [{
+        service_id: deep.id,
+        shoe,
+        qty: 1,
+      }],
+    }, fo);
+
+    assert.equal(response.status, 200, JSON.stringify(response.data));
+
+    return response.data.id;
+  }
+
+  const overdueId = await createAttentionOrder(
+    'Pelanggan Order Terlambat',
+    '081299991111',
+    'Sneaker pengujian terlambat'
+  );
+
+  const dueTodayId = await createAttentionOrder(
+    'Pelanggan Jatuh Tempo',
+    '081299991112',
+    'Sneaker pengujian hari ini'
+  );
+
+  const initialDashboard = await api('GET', '/api/dashboard', null, fo);
+
+  assert.equal(initialDashboard.status, 200);
+  const today = initialDashboard.data.today;
+
+  assert.match(today, /^\d{4}-\d{2}-\d{2}$/);
+
+  const yesterdayDate = new Date(`${today}T00:00:00.000Z`);
+  yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
+
+  const yesterday = yesterdayDate.toISOString().slice(0, 10);
+
+  // Hanya database sementara milik test yang diperbarui.
+  const testDatabase = new DatabaseSync(path.join(tmp, 'test.db'));
+
+  try {
+    testDatabase.exec('PRAGMA busy_timeout = 5000');
+
+    const update = testDatabase.prepare(
+      "UPDATE orders SET status = 'WASHING', due_date = ? WHERE id = ?"
+    );
+
+    assert.equal(update.run(yesterday, overdueId).changes, 1);
+    assert.equal(update.run(today, dueTodayId).changes, 1);
+  } finally {
+    testDatabase.close();
+  }
+
+  const result = await api('GET', '/api/dashboard', null, fo);
+
+  assert.equal(result.status, 200, JSON.stringify(result.data));
+
+  const dashboard = result.data;
+
+  assert.equal(typeof dashboard.overdue_count, 'number');
+  assert.equal(typeof dashboard.due_today_count, 'number');
+
+  assert.ok(dashboard.overdue_count >= 1);
+  assert.ok(dashboard.due_today_count >= 1);
+
+  assert.ok(
+    dashboard.overdue.some((order) => order.id === overdueId),
+    'Order dengan target kemarin masuk daftar terlambat'
+  );
+
+  assert.ok(
+    dashboard.due_today.some((order) => order.id === dueTodayId),
+    'Order dengan target hari ini masuk daftar jatuh tempo'
+  );
+
+  assert.ok(
+    dashboard.overdue.every(
+      (order) => String(order.due_date).slice(0, 10) < today
+    ),
+    'Daftar terlambat tidak memuat order yang jatuh tempo hari ini'
+  );
+
+  assert.ok(
+    dashboard.due_today.every(
+      (order) => String(order.due_date).slice(0, 10) === today
+    ),
+    'Daftar jatuh tempo hari ini tidak memuat order terlambat'
+  );
+
+  assert.ok(dashboard.overdue_count >= dashboard.overdue.length);
+  assert.ok(dashboard.due_today_count >= dashboard.due_today.length);
+});
 test('pembayaran: DP tunai + QRIS dinamis dengan CRC valid', async () => {
   const cash = await api('POST', `/api/orders/${orderId}/payments`, { method: 'CASH', amount: 50000, cash_received: 100000 }, fo);
   assert.equal(cash.status, 200, JSON.stringify(cash.data));

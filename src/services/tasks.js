@@ -15,7 +15,7 @@
 // beserta penugasan staf, status, dan nomor raknya.
 
 const { all, get, run, tx } = require('../db');
-const { bad, notFound, now, today } = require('../lib/util');
+const { bad, notFound, now, today, addDays } = require('../lib/util');
 
 const TASK_STATUS = {
   PENDING: 'Menunggu',
@@ -389,6 +389,7 @@ function queueUrgency(task, asOf) {
 // Semua nilai dihitung langsung dari database, bukan disimpan terpisah.
 function workloadOverview() {
   const asOf = today();
+  const attentionUntil = addDays(asOf, 2);
 
   const summary = get(
     `SELECT
@@ -413,13 +414,26 @@ function workloadOverview() {
        COALESCE(SUM(CASE
          WHEN o.due_date IS NOT NULL
           AND substr(o.due_date, 1, 10) = ?
-         THEN 1 ELSE 0 END), 0) AS due_today_tasks
+         THEN 1 ELSE 0 END), 0) AS due_today_tasks,
+       COALESCE(SUM(CASE
+         WHEN (
+           (
+             t.assigned_to IS NULL
+             AND t.status IN ('PENDING', 'IN_PROGRESS')
+           )
+           OR (
+             o.due_date IS NOT NULL
+             AND substr(o.due_date, 1, 10) <= ?
+           )
+         )
+         THEN 1 ELSE 0 END), 0) AS attention_tasks
      FROM order_tasks t
      JOIN orders o ON o.id = t.order_id
      WHERE t.status IN ('PENDING', 'IN_PROGRESS', 'WAITING_QC')
        AND o.status NOT IN ('CANCELLED', 'DELIVERED', 'PICKED_UP')`,
     asOf,
-    asOf
+    asOf,
+    attentionUntil
   );
 
   // Hanya staf aktif Front Office dan Back Office yang masuk distribusi.
