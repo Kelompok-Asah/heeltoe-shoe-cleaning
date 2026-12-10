@@ -471,3 +471,69 @@ test('kurir tidak boleh mengubah maupun mencari lokasi barang', async () => {
   assert.equal((await api('GET', '/api/units/search?q=BRG')).status, 401);
   assert.equal((await api('POST', `/api/units/${unit.id}/rack`, { rack_location: 'R-01' })).status, 401);
 });
+
+test('dashboard operasional menghitung beban kerja staf dan membatasi akses', async () => {
+  const order = await newOrder('Adidas Campus workload dashboard');
+  const [workingTask] = order.tasks;
+
+  const assignment = await api(
+    'POST',
+    `/api/tasks/${workingTask.id}/assign`,
+    { user_id: boId },
+    admin
+  );
+
+  assert.equal(assignment.status, 200, JSON.stringify(assignment.data));
+
+  const statusUpdate = await api(
+    'POST',
+    `/api/tasks/${workingTask.id}/status`,
+    { status: 'IN_PROGRESS' },
+    bo
+  );
+
+  assert.equal(statusUpdate.status, 200, JSON.stringify(statusUpdate.data));
+
+  const response = await api('GET', '/api/tasks/overview', null, bo);
+
+  assert.equal(response.status, 200, JSON.stringify(response.data));
+
+  const overview = response.data;
+
+  assert.ok(overview.generated_at, 'waktu pembaruan tersedia');
+  assert.ok(overview.as_of, 'tanggal operasional tersedia');
+
+  assert.ok(overview.summary.active_tasks >= 2);
+  assert.ok(overview.summary.in_progress_tasks >= 1);
+  assert.ok(overview.summary.unassigned_tasks >= 1);
+
+  assert.ok(Array.isArray(overview.staff));
+  assert.ok(Array.isArray(overview.queue));
+  assert.ok(Array.isArray(overview.qc_queue));
+
+  const backOffice = overview.staff.find((staff) => staff.id === boId);
+
+  assert.ok(backOffice, 'Back Office aktif masuk distribusi workload');
+  assert.ok(backOffice.active_tasks >= 1);
+  assert.ok(backOffice.in_progress_tasks >= 1);
+
+  assert.ok(
+    overview.queue.every((task) =>
+      ['OVERDUE', 'DUE_TODAY', 'DUE_SOON', 'ON_TRACK', 'UNSCHEDULED']
+        .includes(task.urgency)
+    ),
+    'setiap tugas antrean memiliki klasifikasi urgensi'
+  );
+
+  const adminResponse = await api('GET', '/api/tasks/overview', null, admin);
+  assert.equal(adminResponse.status, 200, 'Admin boleh melihat overview');
+
+  const frontOfficeResponse = await api('GET', '/api/tasks/overview', null, fo);
+  assert.equal(frontOfficeResponse.status, 403, 'Front Office tidak boleh melihat workload seluruh staf');
+
+  const courierResponse = await api('GET', '/api/tasks/overview', null, kurir);
+  assert.equal(courierResponse.status, 403, 'Kurir tidak mendapat akses dashboard operasional');
+
+  const anonymousResponse = await api('GET', '/api/tasks/overview');
+  assert.equal(anonymousResponse.status, 401, 'pengguna tanpa login ditolak');
+});

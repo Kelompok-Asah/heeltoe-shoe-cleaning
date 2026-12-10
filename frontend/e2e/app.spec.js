@@ -1762,3 +1762,65 @@ test.describe('Progress tracking, QC, dan lokasi barang', () => {
     await expect(page).toHaveURL(/\/app\/kurir$/)
   })
 })
+
+test.describe('Monitoring operasional workload', () => {
+  test('Admin dapat melihat ringkasan dan distribusi beban kerja', async ({ page }) => {
+    const admin = accounts.find((item) => item.role === 'Admin')
+
+    await login(page, admin)
+    await page.goto('/app/tugas')
+
+    await expect(
+      page.getByRole('heading', { name: 'Monitoring operasional' })
+    ).toBeVisible()
+
+    await expect(
+      page.getByRole('heading', { name: 'Distribusi beban kerja staf' })
+    ).toBeVisible()
+
+    await expect(
+      page.getByRole('heading', { name: 'Prioritas antrean kerja' })
+    ).toBeVisible()
+
+    await expect(page.locator('.workload-metric')).toHaveCount(6)
+    await expect(page.locator('.workload-table tbody tr').first()).toBeVisible()
+
+    await expect(
+      page.getByText(/Data diperbarui otomatis setiap 15 detik/)
+    ).toBeVisible()
+  })
+
+  test('Back Office dapat melihat monitoring operasional', async ({ page }) => {
+    const backOffice = accounts.find((item) => item.role === 'Back Office')
+
+    await login(page, backOffice)
+    await page.goto('/app/tugas')
+
+    await expect(
+      page.getByRole('heading', { name: 'Monitoring operasional' })
+    ).toBeVisible()
+
+    await expect(
+      page.getByRole('heading', { name: 'Distribusi beban kerja staf' })
+    ).toBeVisible()
+
+    await expect(page.locator('.workload-metric')).toHaveCount(6)
+  })
+
+  test('Front Office hanya melihat tugas pribadi tanpa ringkasan seluruh staf', async ({ page }) => {
+    const frontOffice = accounts.find((item) => item.role === 'Front Office')
+
+    await login(page, frontOffice)
+    await page.goto('/app/tugas')
+
+    await expect(
+      page.getByRole('heading', { name: 'Tugas pengerjaan' })
+    ).toBeVisible()
+
+    await expect(
+      page.getByRole('heading', { name: 'Tugas saya' })
+    ).toBeVisible()
+
+    await expect(page.locator('.workload-panel')).toHaveCount(0)
+  })
+})

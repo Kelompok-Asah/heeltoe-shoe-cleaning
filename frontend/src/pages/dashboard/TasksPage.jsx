@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { api } from '../../services/api'
+import '../../styles/workload.css'
 
 // Halaman kerja harian staf produksi dan QC.
 //
@@ -47,6 +48,24 @@ function StatusBadge({ status }) {
   const [label, tone] = STATUS_INFO[status] || [status, '']
 
   return <span className={`badge ${tone}`}>{label}</span>
+}
+
+const URGENCY_INFO = {
+  OVERDUE: ['Terlambat', 'b-danger'],
+  DUE_TODAY: ['Jatuh tempo hari ini', 'b-warn'],
+  DUE_SOON: ['Segera jatuh tempo', 'b-info'],
+  ON_TRACK: ['Sesuai jadwal', 'b-ok'],
+  UNSCHEDULED: ['Belum ada target', ''],
+}
+
+function UrgencyBadge({ task }) {
+  const [fallback, tone] = URGENCY_INFO[task.urgency] || ['Prioritas', '']
+
+  return (
+    <span className={`badge ${tone}`}>
+      {task.urgency_label || fallback}
+    </span>
+  )
 }
 
 function TaskIdentity({ task }) {
@@ -134,6 +153,8 @@ export default function TasksPage() {
   const [mine, setMine] = useState([])
   const [queue, setQueue] = useState([])
   const [qcQueue, setQcQueue] = useState([])
+  const [workload, setWorkload] = useState(null)
+  const [lastUpdated, setLastUpdated] = useState(null)
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState(null)
   const [qcFor, setQcFor] = useState(null)
@@ -141,32 +162,51 @@ export default function TasksPage() {
   const [notice, setNotice] = useState('')
 
   const canQc = user?.role === 'admin' || user?.role === 'backoffice'
+  const canManage = user?.role === 'admin' || user?.role === 'backoffice'
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError('')
+  const load = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setLoading(true)
+      setError('')
+    }
 
     try {
-      const [mineResult, queueResult, qcResult] = await Promise.all([
+      const requests = [
         api('/api/my/tasks'),
         api('/api/tasks/queue'),
         api('/api/tasks/qc-queue'),
-      ])
+      ]
+
+      if (canManage) {
+        requests.push(api('/api/tasks/overview'))
+      }
+
+      const [mineResult, queueResult, qcResult, workloadResult] =
+        await Promise.all(requests)
 
       setMine(mineResult)
       setQueue(queueResult)
       setQcQueue(qcResult)
+      setWorkload(canManage ? workloadResult : null)
+      setLastUpdated(new Date())
+      setError('')
     } catch (err) {
-      setError(err.message || 'Gagal memuat daftar tugas.')
+      setError(err.message || 'Gagal memperbarui daftar tugas.')
     } finally {
-      setLoading(false)
+      if (!silent) setLoading(false)
     }
-  }, [])
+  }, [canManage])
 
+  // Memperbarui data setiap 15 detik tanpa spinner halaman.
   useEffect(() => {
     load()
-  }, [load])
 
+    const timer = window.setInterval(() => {
+      load({ silent: true })
+    }, 15000)
+
+    return () => window.clearInterval(timer)
+  }, [load])
   async function act(task, request, message) {
     setBusyId(task.id)
     setError('')
@@ -176,7 +216,7 @@ export default function TasksPage() {
       await request()
       setNotice(message)
       setQcFor(null)
-      await load()
+      await load({ silent: true })
     } catch (err) {
       setError(err.message || 'Gagal memperbarui tugas.')
     } finally {
@@ -218,6 +258,62 @@ export default function TasksPage() {
 
   const working = useMemo(() => mine.filter((t) => t.status === 'IN_PROGRESS'), [mine])
   const pending = useMemo(() => mine.filter((t) => t.status === 'PENDING'), [mine])
+  const overview = workload?.summary || {}
+  const staffList = workload?.staff || []
+  const priorityQueue = workload?.queue || []
+
+  const staffLoadMax = Math.max(
+    1,
+    ...staffList.map((staff) => Number(staff.active_tasks) || 0)
+  )
+
+  const lastUpdatedLabel = lastUpdated
+    ? lastUpdated.toLocaleTimeString('id-ID', {
+        timeZone: 'Asia/Makassar',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })
+    : 'Belum diperbarui'
+
+  const workloadMetrics = [
+    {
+      label: 'Tugas aktif',
+      value: overview.active_tasks || 0,
+      note: 'Menunggu, dikerjakan, dan QC',
+      tone: 'brand',
+    },
+    {
+      label: 'Belum bertuan',
+      value: overview.unassigned_tasks || 0,
+      note: 'Belum memiliki penanggung jawab',
+      tone: 'warn',
+    },
+    {
+      label: 'Sedang dikerjakan',
+      value: overview.in_progress_tasks || 0,
+      note: 'Dalam proses pengerjaan',
+      tone: 'info',
+    },
+    {
+      label: 'Menunggu QC',
+      value: overview.waiting_qc_tasks || 0,
+      note: 'Menunggu pemeriksaan',
+      tone: 'info',
+    },
+    {
+      label: 'Terlambat',
+      value: overview.overdue_tasks || 0,
+      note: 'Melewati tanggal target',
+      tone: 'danger',
+    },
+    {
+      label: 'Jatuh tempo hari ini',
+      value: overview.due_today_tasks || 0,
+      note: 'Perlu dipantau hari ini',
+      tone: 'warn',
+    },
+  ]
 
   const busy = busyId !== null
 
@@ -250,6 +346,177 @@ export default function TasksPage() {
         </div>
       )}
 
+      {canManage && workload && (
+        <section className="workload-panel card">
+          <div className="workload-panel-head">
+            <div>
+              <h3>Monitoring operasional</h3>
+              <p className="small muted">
+                Ringkasan antrean dan distribusi tugas staf produksi. Data diperbarui otomatis setiap 15 detik · Terakhir {lastUpdatedLabel}.
+              </p>
+            </div>
+
+            <span className="badge b-brand">Admin / Back Office</span>
+          </div>
+
+          <div className="workload-metrics">
+            {workloadMetrics.map((metric) => (
+              <article
+                className={`workload-metric workload-${metric.tone}`}
+                key={metric.label}
+              >
+                <span className="workload-metric-label">{metric.label}</span>
+                <strong>{Number(metric.value).toLocaleString('id-ID')}</strong>
+                <span className="workload-metric-note">{metric.note}</span>
+              </article>
+            ))}
+          </div>
+
+          <div className="workload-details">
+            <section className="workload-subpanel">
+              <div className="workload-subpanel-head">
+                <div>
+                  <h4>Distribusi beban kerja staf</h4>
+                  <p className="small muted">
+                    Jumlah tugas aktif yang menjadi tanggung jawab setiap staf.
+                  </p>
+                </div>
+
+                <span className="badge plain">
+                  {staffList.length} staf aktif
+                </span>
+              </div>
+
+              {staffList.length === 0 ? (
+                <div className="empty">
+                  <p>Belum ada staf produksi aktif.</p>
+                </div>
+              ) : (
+                <div className="table-wrap">
+                  <table className="workload-table">
+                    <thead>
+                      <tr>
+                        <th>Staf</th>
+                        <th>Tugas aktif</th>
+                        <th>Menunggu</th>
+                        <th>Dikerjakan</th>
+                        <th>QC</th>
+                        <th>Terlambat</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {staffList.map((staff) => {
+                        const activeTasks = Number(staff.active_tasks) || 0
+                        const loadWidth = Math.round(
+                          (activeTasks / staffLoadMax) * 100
+                        )
+
+                        return (
+                          <tr key={staff.id}>
+                            <td>
+                              <strong>{staff.name}</strong>
+                              <div className="small muted">
+                                {staff.role === 'backoffice'
+                                  ? 'Back Office'
+                                  : 'Front Office'}
+                              </div>
+                            </td>
+
+                            <td>
+                              <strong>{activeTasks}</strong>
+                              <div className="workload-load">
+                                <span style={{ width: `${loadWidth}%` }} />
+                              </div>
+                            </td>
+
+                            <td>{staff.pending_tasks || 0}</td>
+                            <td>{staff.in_progress_tasks || 0}</td>
+                            <td>{staff.waiting_qc_tasks || 0}</td>
+
+                            <td>
+                              {Number(staff.overdue_tasks) > 0 ? (
+                                <span className="badge b-danger">
+                                  {staff.overdue_tasks}
+                                </span>
+                              ) : (
+                                <span className="muted">0</span>
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <p className="workload-footnote">
+                Satu barang dapat memiliki beberapa tugas layanan. Angka
+                dihitung per tugas aktif, bukan per pesanan atau pasang sepatu.
+              </p>
+            </section>
+
+            <aside className="workload-side">
+              <div className="workload-subpanel-head">
+                <div>
+                  <h4>Prioritas antrean kerja</h4>
+                  <p className="small muted">
+                    Tugas tanpa penanggung jawab.
+                  </p>
+                </div>
+
+                <span className="badge">
+                  {overview.unassigned_tasks || 0} tugas
+                </span>
+              </div>
+
+              {priorityQueue.length === 0 ? (
+                <div className="empty workload-empty">
+                  <p>Belum ada tugas tanpa penanggung jawab.</p>
+                </div>
+              ) : (
+                <ul className="workload-priority-list">
+                  {priorityQueue.slice(0, 6).map((task) => (
+                    <li key={task.id}>
+                      <div className="workload-priority-top">
+                        <div>
+                          <strong className="mono">{task.unit_code}</strong>
+                          <div className="small muted">{task.unit_label}</div>
+                        </div>
+
+                        <UrgencyBadge task={task} />
+                      </div>
+
+                      <div className="workload-priority-bottom">
+                        <span>{task.service_name}</span>
+                        <span>{formatDate(task.due_date)}</span>
+                      </div>
+
+                      <Link
+                        to={`/app/order/${task.order_id}`}
+                        className="small mono"
+                      >
+                        {task.order_code}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="workload-qc-summary">
+                <span className="small muted">Pekerjaan menunggu QC</span>
+                <strong>
+                  {Number(overview.waiting_qc_tasks || 0).toLocaleString('id-ID')}
+                </strong>
+                <span className="small muted">
+                  Perlu diperiksa sebelum dinyatakan selesai.
+                </span>
+              </div>
+            </aside>
+          </div>
+        </section>
+      )}
       <div className="grid production-summary">
         <section className="card card-pad">
           <div className="small muted">Sedang Anda kerjakan</div>

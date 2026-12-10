@@ -15,7 +15,7 @@
 // beserta penugasan staf, status, dan nomor raknya.
 
 const { all, get, run, tx } = require('../db');
-const { bad, notFound, now } = require('../lib/util');
+const { bad, notFound, now, today } = require('../lib/util');
 
 const TASK_STATUS = {
   PENDING: 'Menunggu',
@@ -340,6 +340,156 @@ function orderProgress(orderId) {
   };
 }
 
+// Menentukan urgensi berdasarkan target penyelesaian order.
+function queueUrgency(task, asOf) {
+  if (!task.due_date) {
+    return {
+      urgency: 'UNSCHEDULED',
+      urgency_label: 'Belum ada target',
+    };
+  }
+
+  const due = String(task.due_date).slice(0, 10);
+
+  if (due < asOf) {
+    return {
+      urgency: 'OVERDUE',
+      urgency_label: 'Terlambat',
+    };
+  }
+
+  if (due === asOf) {
+    return {
+      urgency: 'DUE_TODAY',
+      urgency_label: 'Jatuh tempo hari ini',
+    };
+  }
+
+  const daysUntil = Math.round(
+    (
+      Date.parse(due + 'T00:00:00Z') -
+      Date.parse(asOf + 'T00:00:00Z')
+    ) / 86400000
+  );
+
+  if (daysUntil <= 2) {
+    return {
+      urgency: 'DUE_SOON',
+      urgency_label: 'Segera jatuh tempo',
+    };
+  }
+
+  return {
+    urgency: 'ON_TRACK',
+    urgency_label: 'Sesuai jadwal',
+  };
+}
+
+// Ringkasan operasional untuk Admin dan Back Office.
+// Semua nilai dihitung langsung dari database, bukan disimpan terpisah.
+function workloadOverview() {
+  const asOf = today();
+
+  const summary = get(
+    `SELECT
+       COUNT(*) AS active_tasks,
+       COALESCE(SUM(CASE
+         WHEN t.assigned_to IS NULL
+          AND t.status IN ('PENDING', 'IN_PROGRESS')
+         THEN 1 ELSE 0 END), 0) AS unassigned_tasks,
+       COALESCE(SUM(CASE
+         WHEN t.status = 'PENDING'
+         THEN 1 ELSE 0 END), 0) AS pending_tasks,
+       COALESCE(SUM(CASE
+         WHEN t.status = 'IN_PROGRESS'
+         THEN 1 ELSE 0 END), 0) AS in_progress_tasks,
+       COALESCE(SUM(CASE
+         WHEN t.status = 'WAITING_QC'
+         THEN 1 ELSE 0 END), 0) AS waiting_qc_tasks,
+       COALESCE(SUM(CASE
+         WHEN o.due_date IS NOT NULL
+          AND substr(o.due_date, 1, 10) < ?
+         THEN 1 ELSE 0 END), 0) AS overdue_tasks,
+       COALESCE(SUM(CASE
+         WHEN o.due_date IS NOT NULL
+          AND substr(o.due_date, 1, 10) = ?
+         THEN 1 ELSE 0 END), 0) AS due_today_tasks
+     FROM order_tasks t
+     JOIN orders o ON o.id = t.order_id
+     WHERE t.status IN ('PENDING', 'IN_PROGRESS', 'WAITING_QC')
+       AND o.status NOT IN ('CANCELLED', 'DELIVERED', 'PICKED_UP')`,
+    asOf,
+    asOf
+  );
+
+  // Hanya staf aktif Front Office dan Back Office yang masuk distribusi.
+  // Admin dan Kurir tidak dihitung sebagai kapasitas produksi.
+  const staff = all(
+    `SELECT
+       u.id,
+       u.name,
+       u.role,
+       COALESCE(w.active_tasks, 0) AS active_tasks,
+       COALESCE(w.pending_tasks, 0) AS pending_tasks,
+       COALESCE(w.in_progress_tasks, 0) AS in_progress_tasks,
+       COALESCE(w.waiting_qc_tasks, 0) AS waiting_qc_tasks,
+       COALESCE(w.overdue_tasks, 0) AS overdue_tasks,
+       COALESCE(w.due_today_tasks, 0) AS due_today_tasks
+     FROM users u
+     LEFT JOIN (
+       SELECT
+         t.assigned_to,
+         COUNT(*) AS active_tasks,
+         SUM(CASE
+           WHEN t.status = 'PENDING' THEN 1 ELSE 0 END) AS pending_tasks,
+         SUM(CASE
+           WHEN t.status = 'IN_PROGRESS' THEN 1 ELSE 0 END) AS in_progress_tasks,
+         SUM(CASE
+           WHEN t.status = 'WAITING_QC' THEN 1 ELSE 0 END) AS waiting_qc_tasks,
+         SUM(CASE
+           WHEN o.due_date IS NOT NULL
+            AND substr(o.due_date, 1, 10) < ?
+           THEN 1 ELSE 0 END) AS overdue_tasks,
+         SUM(CASE
+           WHEN o.due_date IS NOT NULL
+            AND substr(o.due_date, 1, 10) = ?
+           THEN 1 ELSE 0 END) AS due_today_tasks
+       FROM order_tasks t
+       JOIN orders o ON o.id = t.order_id
+       WHERE t.assigned_to IS NOT NULL
+         AND t.status IN ('PENDING', 'IN_PROGRESS', 'WAITING_QC')
+         AND o.status NOT IN ('CANCELLED', 'DELIVERED', 'PICKED_UP')
+       GROUP BY t.assigned_to
+     ) w ON w.assigned_to = u.id
+     WHERE u.active = 1
+       AND u.role IN ('frontoffice', 'backoffice')
+     ORDER BY active_tasks DESC,
+       CASE u.role WHEN 'backoffice' THEN 0 ELSE 1 END,
+       u.name COLLATE NOCASE`,
+    asOf,
+    asOf
+  );
+
+  // Menampilkan maksimal 20 tugas antrean dan antrean QC.
+  const queue = listQueue({ limit: 20 }).map((task) => ({
+    ...task,
+    ...queueUrgency(task, asOf),
+  }));
+
+  const qcQueue = listQcQueue({ limit: 20 }).map((task) => ({
+    ...task,
+    ...queueUrgency(task, asOf),
+  }));
+
+  return {
+    generated_at: now(),
+    as_of: asOf,
+    summary,
+    staff,
+    queue,
+    qc_queue: qcQueue,
+  };
+}
 // Daftar tugas milik satu staf. Yang masih berjalan didahulukan, lalu yang
 // jatuh temponya paling dekat — ini sumber data halaman "Tugas saya".
 function listStaffTasks(userId, { includeDone = true } = {}) {
@@ -493,6 +643,6 @@ module.exports = {
   planUnits, syncOrderTasks, backfillExisting, backfillUnitCodes, nextUnitCode,
   listOrderTasks, listUnits, listStaffTasks, listQueue, listQcQueue,
   unitOrThrow, setRack, searchUnits,
-  listTaskReviews, orderProgress,
+  listTaskReviews, orderProgress, workloadOverview,
   taskOrThrow, setAssignee, setTaskStatus, reviewTask, closeOpenTasks,
 };
