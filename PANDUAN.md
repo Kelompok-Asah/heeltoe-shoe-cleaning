@@ -107,6 +107,45 @@ Bila penanda "Siap diserahkan" belum muncul, berarti masih ada pekerjaan yang be
 
 Pada halaman Produksi, kolom Progres tugas menunjukkan berapa pekerjaan yang sudah lolos QC dari keseluruhan, misalnya `1/2 lolos QC`.
 
+### Monitoring operasional (Admin dan Back Office)
+
+Admin dan Back Office dapat melihat ringkasan operasional pada bagian **Monitoring operasional** di halaman **Tugas pengerjaan**. Panel ini membantu memantau antrean dan pembagian pekerjaan tanpa harus membuka setiap order satu per satu.
+
+Panel menampilkan enam ringkasan:
+
+| Ringkasan | Artinya |
+|---|---|
+| **Tugas aktif** | Jumlah tugas berstatus Menunggu, Sedang dikerjakan, dan Menunggu QC. |
+| **Belum bertuan** | Tugas Menunggu atau Sedang dikerjakan yang belum memiliki penanggung jawab. |
+| **Sedang dikerjakan** | Tugas yang saat ini berada dalam proses pengerjaan. |
+| **Menunggu QC** | Tugas yang sudah dikirim oleh pengerja dan menunggu pemeriksaan. |
+| **Terlambat** | Tugas aktif yang tanggal target penyelesaiannya sudah lewat. |
+| **Jatuh tempo hari ini** | Tugas aktif dengan target penyelesaian hari ini. |
+
+#### Distribusi beban kerja staf
+
+Bagian **Distribusi beban kerja staf** menampilkan jumlah tugas aktif setiap staf Front Office dan Back Office yang masih aktif. Rincian juga menunjukkan tugas Menunggu, Sedang dikerjakan, Menunggu QC, dan jumlah tugas yang terlambat.
+
+Perhitungan dilakukan berdasarkan **jumlah tugas**, bukan jumlah order atau pasang sepatu. Satu barang yang memiliki dua layanan dapat dihitung sebagai dua tugas.
+
+#### Prioritas antrean kerja
+
+Bagian **Prioritas antrean kerja** menampilkan pekerjaan yang belum memiliki penanggung jawab beserta tanggal target dan tingkat urgensinya.
+
+| Label | Artinya |
+|---|---|
+| **Terlambat** | Tanggal target sudah lewat. |
+| **Jatuh tempo hari ini** | Target penyelesaian adalah hari ini. |
+| **Segera jatuh tempo** | Target penyelesaian dalam dua hari ke depan. |
+| **Sesuai jadwal** | Target masih lebih dari dua hari ke depan. |
+| **Belum ada target** | Tanggal target penyelesaian belum tersedia. |
+
+Bagian ringkasan QC juga menunjukkan jumlah pekerjaan yang masih harus diperiksa.
+
+Data monitoring diperbarui otomatis setiap **15 detik**. Waktu pembaruan terakhir ditampilkan pada panel. Anda tidak perlu memuat ulang halaman secara manual.
+
+**Catatan hak akses:** panel monitoring operasional hanya tersedia untuk Admin dan Back Office. Front Office tetap menggunakan bagian Tugas saya dan Antrian kerja. Pemeriksaan QC hanya dapat dilakukan Admin dan Back Office. Kurir tidak memiliki akses ke monitoring tugas produksi.
+
 ## Arti status pekerjaan
 
 | Status | Artinya |

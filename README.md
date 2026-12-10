@@ -11,6 +11,7 @@ Full-stack web application untuk mendukung operasional UMKM **HeelToe Shoe Clean
 - **Kasir dan order:** pelanggan, pembuatan order, pembayaran DP, tunai, kembalian, QRIS, dan nota.
 - **Produksi dan QC:** penerimaan order, proses pencucian, pemeriksaan kualitas, dan cuci ulang.
 - **Progress tracking dan pembagian tugas:** kode unik per barang beserta label cetak ber-QR, beberapa tugas layanan dalam satu barang yang ditugaskan kepada staf berbeda, status pengerjaan per tugas, antrian berdasarkan target penyelesaian, serta pemeriksaan QC per layanan dengan form catatan.
+- **Monitoring operasional:** ringkasan tugas aktif, antrean tanpa penanggung jawab, tugas terlambat dan jatuh tempo, distribusi beban kerja per staf, serta prioritas antrean untuk Admin dan Back Office. Data diperbarui otomatis setiap 15 detik.
 - **Inventori LIFO:** barang, batch stok, pembelian, pemakaian bahan otomatis berdasarkan resep/BOM, dan stok opname.
 - **Layanan dan resep:** pengelolaan layanan, harga, durasi, bahan, HPP, dan margin.
 - **Delivery dan dispatch:** penjadwalan, penugasan kurir, penjemputan, pengantaran, dan COD.
@@ -142,6 +143,7 @@ Ketika seluruh tugas lolos QC, API mengembalikan `progress.suggested_status` seb
 | `GET` | `/api/orders/:id/tasks` | Tugas, unit, dan ringkasan progres satu order |
 | `GET` | `/api/tasks/queue` | Antrian tugas tanpa penanggung jawab |
 | `GET` | `/api/tasks/qc-queue` | Antrian pekerjaan yang menunggu diperiksa |
+| `GET` | `/api/tasks/overview` | Ringkasan antrean dan distribusi beban kerja untuk Admin dan Back Office |
 | `GET` | `/api/my/tasks` | Tugas milik staf yang sedang login |
 | `GET` | `/api/tasks/:id/reviews` | Riwayat pemeriksaan QC satu tugas |
 | `POST` | `/api/tasks/:id/assign` | Menugaskan, mengambil, atau melepas tugas |
@@ -165,6 +167,7 @@ Admin selalu diizinkan. Kurir tidak memiliki akses ke tugas produksi dan tidak d
 | Memeriksa QC | Ya | Ya | Tidak |
 | Mencatat nomor rak | Ya | Ya | Ya |
 | Mencari barang | Ya | Ya | Ya |
+| Melihat monitoring operasional | Ya | Ya | Tidak |
 
 Tugas tanpa penanggung jawab otomatis menjadi milik staf yang memulainya, sehingga tidak ada pekerjaan berjalan tanpa penanggung jawab. QC boleh memeriksa pekerjaannya sendiri; pembatasan tersebut dilonggarkan karena jumlah staf toko terbatas.
 
@@ -228,7 +231,7 @@ npm run build
 npm run lint:frontend
 ```
 
-Jumlah pengujian yang lulus saat ini: **53 tes backend** (11 alur bisnis inti, 3 chatbot AI, 17 lapisan data progress tracking dan QC, 22 API tugas, QC, dan lokasi barang) serta **40 tes end-to-end** Playwright. Jalankan kembali tes setelah setiap perubahan; angka tersebut bukan jaminan hasil tes di masa mendatang.
+Pada validasi terakhir untuk fitur monitoring operasional, **56 tes backend** dan **44 tes end-to-end** Playwright berhasil lulus. Jalankan kembali tes setelah setiap perubahan; angka tersebut bukan jaminan hasil tes di masa mendatang.
 
 Tes end-to-end memerlukan browser Chromium Playwright. Sekali pasang per mesin:
 
