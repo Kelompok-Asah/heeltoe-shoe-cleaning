@@ -20,6 +20,7 @@ require('./src/routes/orders')(router);
 require('./src/routes/tasks')(router);
 require('./src/routes/inventory')(router);
 require('./src/routes/admin')(router);
+require('./src/routes/reviews')(router);
 
 const FRONTEND_DIST = path.join(__dirname, 'frontend', 'dist');
 const TYPES = {

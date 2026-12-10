@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, formatRupiah } from '../services/api'
+import CustomerReviewForm from '../components/orders/CustomerReviewForm'
 
 const STAGES = ['Diterima', 'Dicuci', 'QC', 'Siap', 'Selesai']
 
@@ -541,6 +542,8 @@ export default function TrackPage() {
                       </p>
                     )}
                   </div>
+
+                  <CustomerReviewForm order={order} credentials={credentials} onRefresh={() => loadOrder(credentials)} />
 
                   <div className="card card-pad" id="komplain">
                     <h3>Komplain</h3>

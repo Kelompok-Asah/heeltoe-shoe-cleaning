@@ -21,6 +21,7 @@ import CourierPage from './pages/dashboard/CourierPage'
 import InventoryPage from './pages/dashboard/InventoryPage'
 import ServicesPage from './pages/dashboard/ServicesPage'
 import ReportPage from './pages/dashboard/ReportPage'
+import ReviewsPage from './pages/dashboard/ReviewsPage'
 import MessagesPage from './pages/dashboard/MessagesPage'
 import UsersPage from './pages/dashboard/UsersPage'
 import SettingsPage from './pages/dashboard/SettingsPage'
@@ -76,6 +77,7 @@ export default function App() {
 
           {/* Laporan */}
           <Route path="laporan" element={<ReportPage />} />
+          <Route path="ulasan" element={<ReviewsPage />} />
 
           {/* Pesan website */}
           <Route path="pesan" element={<MessagesPage />} />
