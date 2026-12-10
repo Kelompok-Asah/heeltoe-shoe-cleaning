@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../services/api'
+import { DEFAULT_BUSINESS_NAME } from '../utils/brand'
 
 function dashboardPath(user) {
   return user.role === 'kurir'
@@ -69,7 +70,7 @@ export default function LoginPage() {
           style={{ marginBottom: 22 }}
         >
           <img src="/favicon.svg" width="34" height="34" alt="" />
-          <span>Sepatu Kinclong</span>
+          <span>{DEFAULT_BUSINESS_NAME}</span>
         </Link>
 
         <h1 style={{ fontSize: 22 }}>

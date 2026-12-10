@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, formatRupiah } from '../services/api'
+import { DEFAULT_BUSINESS_NAME } from '../utils/brand'
 import CustomerReviewForm from '../components/orders/CustomerReviewForm'
 
 const STAGES = ['Diterima', 'Dicuci', 'QC', 'Siap', 'Selesai']
@@ -364,7 +365,7 @@ export default function TrackPage() {
         <div className="wrap nav-in">
           <Link to="/" className="logo">
             <img src="/favicon.svg" alt="" />
-            <span>Sepatu Kinclong</span>
+            <span>{DEFAULT_BUSINESS_NAME}</span>
           </Link>
 
           <nav className="nav-links">
@@ -775,7 +776,7 @@ export default function TrackPage() {
       <footer id="site-foot">
         <div className="wrap">
           <div className="copy">
-            © {new Date().getFullYear()} Sepatu Kinclong.
+            © {new Date().getFullYear()} {DEFAULT_BUSINESS_NAME}.
             {' '}Semua hak dilindungi.
           </div>
         </div>

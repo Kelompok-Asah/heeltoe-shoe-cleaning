@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { api, formatRupiah } from '../../services/api'
+import { getBusinessName } from '../../utils/brand'
 
 const STATUS_LABEL = {
   BOOKED: 'Menunggu dijemput',
@@ -58,7 +59,7 @@ function formatDate(value, withTime = true) {
 }
 
 export default function DashboardHome() {
-  const { user } = useOutletContext()
+  const { user, info } = useOutletContext()
 
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -137,7 +138,7 @@ export default function DashboardHome() {
         <div>
           <h1>Halo, {user.name.split(' ')[0]} 👋</h1>
           <p className="muted small">
-            Ringkasan aktivitas usaha Sepatu Kinclong.
+            Ringkasan aktivitas usaha {getBusinessName(info)}.
           </p>
         </div>
 

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../services/api'
+import { getBusinessName, normalizeBusinessCopy } from '../utils/brand'
 
 export default function ProfilePage() {
   const [info, setInfo] = useState({})
@@ -54,7 +55,7 @@ export default function ProfilePage() {
         <div className="wrap nav-in">
           <Link to="/" className="logo">
             <img src="/favicon.svg" alt="" />
-            <span>{info.business_name || 'Sepatu Kinclong'}</span>
+            <span>{getBusinessName(info)}</span>
           </Link>
 
           <nav className="nav-links">
@@ -79,7 +80,7 @@ export default function ProfilePage() {
             <p className="lead">
               {loading
                 ? 'Memuat informasi perusahaan...'
-                : info.about || 'Sepatu Kinclong adalah layanan perawatan sepatu profesional.'}
+                : normalizeBusinessCopy(info.about, info) || 'HeelToe adalah layanan perawatan sepatu profesional.'}
             </p>
           </div>
         </section>
@@ -362,7 +363,7 @@ export default function ProfilePage() {
       <footer id="site-foot">
         <div className="wrap">
           <div className="copy">
-            © {new Date().getFullYear()} {info.business_name || 'Sepatu Kinclong'}
+            © {new Date().getFullYear()} {getBusinessName(info)}
             . Semua hak dilindungi.
           </div>
         </div>

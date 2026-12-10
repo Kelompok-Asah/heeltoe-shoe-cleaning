@@ -316,6 +316,62 @@ test.describe('Halaman publik', () => {
   })
 })
 
+test.describe('Identitas brand HeelToe', () => {
+  test('Nama default konsisten di halaman publik, login, dan dashboard', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('#site-nav .logo span')).toHaveText('HeelToe')
+
+    await page.goto('/profil')
+    await expect(page.locator('#site-nav .logo span')).toHaveText('HeelToe')
+    await expect(page.locator('.page-hero .lead'))
+      .toContainText('HeelToe adalah jasa perawatan sepatu profesional')
+    await expect(page.locator('.page-hero .lead'))
+      .not.toContainText('Sepatu Kinclong')
+
+    await page.goto('/lacak')
+    await expect(page.locator('#site-nav .logo span')).toHaveText('HeelToe')
+    await expect(page.locator('#site-foot .copy')).toContainText('HeelToe')
+
+    await page.goto('/login')
+    await expect(page.locator('.login-card .logo span')).toHaveText('HeelToe')
+
+    const admin = accounts.find((item) => item.role === 'Admin')
+    await login(page, admin)
+
+    await expect(page.locator('.side .logo span')).toHaveText('HeelToe')
+    await expect(page).toHaveTitle(/— HeelToe$/)
+    await expect(page.locator('#view'))
+      .toContainText('Ringkasan aktivitas usaha HeelToe.')
+
+    await page.goto('/app/pengaturan')
+    await expect(page.getByLabel('Nama usaha')).toHaveValue('HeelToe')
+    await expect(page.getByLabel('Tentang kami')).toHaveValue(/HeelToe/)
+  })
+
+  test('Nama usaha khusus Admin tetap dipertahankan', async ({ page }) => {
+    await page.route('**/api/public/info', async (route) => {
+      const response = await route.fetch()
+      const data = await response.json()
+
+      data.business_name = 'HeelToe Studio'
+
+      await route.fulfill({
+        response,
+        json: data,
+      })
+    })
+
+    await page.goto('/profil')
+
+    await expect(page.locator('#site-nav .logo span'))
+      .toHaveText('HeelToe Studio')
+    await expect(page.locator('.page-hero .lead'))
+      .toContainText('HeelToe Studio adalah jasa perawatan sepatu profesional')
+    await expect(page.locator('#site-foot .copy'))
+      .toContainText('HeelToe Studio')
+  })
+})
+
 test.describe('Autentikasi dan hak akses staf', () => {
   for (const account of accounts) {
     test(`Login ${account.role} dan periksa menu`, async ({ page }) => {
@@ -443,7 +499,7 @@ test.describe('Transaksi dan detail order', () => {
     // Pemeriksaan khusus bagian nota cetak.
     const receipt = page.locator('#print-area .receipt')
 
-    await expect(receipt).toContainText('Sepatu Kinclong')
+    await expect(receipt).toContainText('HeelToe')
     await expect(receipt).toContainText(customer.customerName)
     await expect(receipt).toContainText('Sneaker E2E')
 
