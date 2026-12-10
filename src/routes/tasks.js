@@ -22,6 +22,7 @@ const orders = require('../services/orders');
 const STAFF = requireRole('frontoffice', 'backoffice');
 // QC dikerjakan back office; admin selalu diizinkan oleh requireRole.
 const QC = requireRole('backoffice');
+const MANAGEMENT = requireRole('backoffice');
 const TASK_STATES = Object.keys(tasks.TASK_STATUS);
 
 const isAdmin = (user) => user.role === 'admin';
@@ -50,6 +51,9 @@ module.exports = (r) => {
 
   // Antrian QC: pekerjaan yang sudah ditandai selesai dan menunggu diperiksa.
   r.get('/api/tasks/qc-queue', STAFF, () => tasks.listQcQueue());
+
+  // Ringkasan operasional khusus Admin dan Back Office.
+  r.get('/api/tasks/overview', MANAGEMENT, () => tasks.workloadOverview());
 
   // Riwayat pemeriksaan satu tugas, termasuk pemeriksaan yang gagal.
   r.get('/api/tasks/:id/reviews', STAFF, (ctx) => {
