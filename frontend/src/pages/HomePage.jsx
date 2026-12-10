@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, formatRupiah } from '../services/api'
+import { getBusinessName } from '../utils/brand'
 
 const WORKFLOW_STEPS = [
   {
@@ -9,7 +10,7 @@ const WORKFLOW_STEPS = [
   },
   {
     title: 'Dijemput kurir',
-    desc: 'Kurir Heeltoe menjemput sepatu ke lokasi Anda dan mencatat kondisi awal.',
+    desc: 'Kurir HeelToe menjemput sepatu ke lokasi Anda dan mencatat kondisi awal.',
   },
   {
     title: 'Dicuci dan QC',
@@ -77,11 +78,7 @@ export default function HomePage() {
       .finally(() => setLoading(false))
   }, [])
 
-  const brandName =
-    !info.business_name || info.business_name === 'Heeltoe'
-      ? 'Heeltoe'
-      : info.business_name
-
+  const brandName = getBusinessName(info)
   function updateForm(event) {
     const { name, value } = event.target
     setForm((previous) => ({
@@ -180,7 +177,7 @@ export default function HomePage() {
       <header id="site-nav">
         <div className="wrap nav-in">
           <Link to="/" className="logo">
-            <img src="/favicon.svg" alt="Heeltoe" />
+            <img src="/favicon.svg" alt="HeelToe" />
             <span>{brandName}</span>
           </Link>
 
@@ -264,7 +261,7 @@ export default function HomePage() {
                         borderRadius: 999,
                       }}
                     >
-                      Standar Heeltoe
+                      Standar HeelToe
                     </span>
                     <h2 style={{ margin: '8px 0 2px', fontSize: 22 }}>{brandName}</h2>
                     <p className="muted" style={{ margin: 0, fontSize: 13 }}>

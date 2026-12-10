@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../../services/api'
+import { getBusinessName } from '../../utils/brand'
 
 // Panel progress tracking pada detail order.
 //
@@ -538,7 +539,7 @@ export default function OrderTasksPanel({ order, user, info, onChanged }) {
           <div id="label-print-area">
             <div className="shoe-label">
               <div className="shoe-label-shop">
-                {info?.business_name || 'Sepatu Kinclong'}
+                {getBusinessName(info)}
               </div>
 
               <div className="shoe-label-code mono">{printUnit.code}</div>

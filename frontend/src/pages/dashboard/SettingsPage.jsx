@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../services/api'
+import { getBusinessName, normalizeBusinessCopy } from '../../utils/brand'
 import '../../styles/settings.css'
 
 const EMPTY_SETTINGS = {
@@ -22,9 +23,14 @@ const EMPTY_SETTINGS = {
 const SETTING_KEYS = Object.keys(EMPTY_SETTINGS)
 
 function normalizeSettings(data) {
-  return Object.fromEntries(
+  const normalized = Object.fromEntries(
     SETTING_KEYS.map((key) => [key, String(data?.[key] ?? EMPTY_SETTINGS[key])])
   )
+
+  normalized.business_name = getBusinessName(normalized)
+  normalized.about = normalizeBusinessCopy(normalized.about, normalized)
+
+  return normalized
 }
 
 function SettingsField({

@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom'
 
 import { api, formatRupiah } from '../../services/api'
+import { getBusinessName } from '../../utils/brand'
 import PaymentModal from '../../components/orders/PaymentModal'
 import OrderTasksPanel from '../../components/orders/OrderTasksPanel'
 
@@ -816,7 +817,7 @@ async function createDispute(event) {
 
   const waText =
     `Halo ${order.customer_name}, order ${order.code} di ` +
-    `${info?.business_name || 'Sepatu Kinclong'} saat ini: ` +
+    `${getBusinessName(info)} saat ini: ` +
     `${order.status_label}. Total ${formatRupiah(order.total)}` +
     (order.outstanding > 0
       ? `, sisa tagihan ${formatRupiah(order.outstanding)}`
@@ -1595,7 +1596,7 @@ async function createDispute(event) {
       {createPortal(
         <div id="print-area">
           <div className="receipt">
-            <h2>{info?.business_name || 'Sepatu Kinclong'}</h2>
+            <h2>{getBusinessName(info)}</h2>
 
             <div className="receipt-center">
               {info?.address || ''}

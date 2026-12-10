@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom'
 
 import { api } from '../services/api'
+import { getBusinessName } from '../utils/brand'
 
 const ROLE_NAME = {
   admin: 'Admin / pemilik',
@@ -100,7 +101,7 @@ function Sidebar({
     <aside className={`side ${mobileOpen ? 'open' : ''}`}>
       <Link to="/" target="_blank" className="logo">
         <img src="/favicon.svg" alt="" />
-        <span>{info?.business_name || 'Sepatu Kinclong'}</span>
+        <span>{getBusinessName(info)}</span>
       </Link>
 
       <nav>
@@ -314,7 +315,7 @@ export default function DashboardLayout() {
   useEffect(() => {
     if (user) {
       document.title = `${PAGE_TITLES[currentPath] || 'Dashboard'} — ${
-        info.business_name || 'Sepatu Kinclong'
+        getBusinessName(info)
       }`
     }
   }, [user, info, currentPath])
@@ -423,7 +424,7 @@ export default function DashboardLayout() {
           </button>
 
           <strong>
-            {PAGE_TITLES[currentPath] || 'Sepatu Kinclong'}
+            {PAGE_TITLES[currentPath] || getBusinessName(info)}
           </strong>
 
           {notice && (
