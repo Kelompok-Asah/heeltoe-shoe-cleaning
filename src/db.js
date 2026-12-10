@@ -350,6 +350,33 @@ CREATE INDEX IF NOT EXISTS idx_task_reviews_task ON task_reviews (task_id, id);
 CREATE INDEX IF NOT EXISTS idx_task_reviews_order ON task_reviews (order_id);
 `;
 
+// v4 ? ulasan dan analisis kepuasan pelanggan.
+const SCHEMA_V4 = `
+CREATE TABLE IF NOT EXISTS customer_reviews (
+  id              INTEGER PRIMARY KEY,
+  order_id        INTEGER NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+  customer_id     INTEGER NOT NULL REFERENCES customers(id),
+  rating          INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment         TEXT NOT NULL,
+  sentiment       TEXT,
+  confidence      REAL CHECK (
+    confidence IS NULL OR confidence BETWEEN 0 AND 1
+  ),
+  analysis_status TEXT NOT NULL DEFAULT 'PENDING'
+                  CHECK (
+                    analysis_status IN ('PENDING', 'COMPLETED', 'FAILED')
+                  ),
+  analysis_error  TEXT,
+  created_at      TEXT NOT NULL,
+  analyzed_at     TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_customer_reviews_sentiment
+  ON customer_reviews (sentiment);
+
+CREATE INDEX IF NOT EXISTS idx_customer_reviews_created
+  ON customer_reviews (created_at);
+`;
 function migrate() {
   let v = db.prepare('PRAGMA user_version').get().user_version;
 
@@ -378,6 +405,11 @@ function migrate() {
     db.exec('PRAGMA user_version = 3');
   }
 
+  if (v < 4) {
+    db.exec(SCHEMA_V4);
+    db.exec('PRAGMA user_version = 4');
+    v = 4;
+  }
   // Backfill harus dilakukan setelah kolom order_units.code tersedia.
   // Marker hanya disimpan setelah seluruh backfill berhasil.
   if (getSetting('migration.tasks_backfill_after_v3') !== '1') {

@@ -44,6 +44,7 @@ function publicView(id) {
     total: o.total, paid: o.paid, refunded: o.refunded, outstanding: o.outstanding, payment_status: o.payment_status,
     timeline: o.logs.map((l) => ({ status: l.status, label: orders.STATUS[l.status], note: l.note, at: l.created_at })),
     deliveries: o.deliveries.map((d) => ({ type: d.type, status: d.status, label: orders.DSTATUS[d.status], scheduled_at: d.scheduled_at, courier: d.courier_name ? d.courier_name.replace(/\s*\(.*\)/, '') : null })),
+    review: get('SELECT rating, comment, sentiment, confidence, analysis_status, created_at, analyzed_at FROM customer_reviews WHERE order_id = ?', id) || null,
     pending_qris: pending ? paymentView(pending) : null,
     disputes: all('SELECT id, code, category, status, resolution, refund_amount, description, created_at FROM disputes WHERE order_id = ? ORDER BY id DESC', id)
       .map((d) => ({ ...d, messages: all('SELECT author_type, author_name, message, created_at FROM dispute_messages WHERE dispute_id = ? ORDER BY id', d.id) })),

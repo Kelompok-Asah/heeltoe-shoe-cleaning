@@ -7,11 +7,22 @@ const { spawn } = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
+const http = require('node:http');
 
 const PORT = 3000 + Math.floor(Math.random() * 1000) + 1000;
 const BASE = `http://127.0.0.1:${PORT}`;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-test-'));
 let proc;
+let aiServer;
+let aiRequestCount = 0;
+let aiLastText = '';
+
+after(async () => {
+  if (aiServer && aiServer.listening) {
+    aiServer.closeAllConnections?.();
+    await new Promise((resolve) => aiServer.close(resolve));
+  }
+});
 
 async function api(method, url, body, cookie) {
   const res = await fetch(BASE + url, {
@@ -29,8 +40,52 @@ async function login(u, p) {
 }
 
 before(async () => {
+  aiServer = http.createServer((req, res) => {
+    let body = '';
+
+    req.setEncoding('utf8');
+    req.on('data', (chunk) => { body += chunk; });
+
+    req.on('end', () => {
+      if (req.method !== 'POST' || req.url !== '/sentiment') {
+        res.writeHead(404);
+        return res.end();
+      }
+
+      try {
+        const payload = JSON.parse(body);
+        aiRequestCount += 1;
+        aiLastText = payload.text;
+
+        res.writeHead(200, {
+          'Content-Type': 'application/json',
+        });
+
+        res.end(JSON.stringify({
+          text: payload.text,
+          sentiment: 'positive',
+          confidence: 0.93,
+        }));
+      } catch {
+        res.writeHead(400, {
+          'Content-Type': 'application/json',
+        });
+
+        res.end(JSON.stringify({ error: 'invalid json' }));
+      }
+    });
+  });
+
+  await new Promise((resolve, reject) => {
+    aiServer.once('error', reject);
+    aiServer.listen(0, '127.0.0.1', resolve);
+  });
+
+  const aiUrl =
+    'http://127.0.0.1:' + aiServer.address().port + '/sentiment';
+
   proc = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: path.join(tmp, 'test.db'), SEED_DEMO: '0' },
+    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: path.join(tmp, 'test.db'), SEED_DEMO: '0', AI_SENTIMENT_API_URL: aiUrl },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   await new Promise((resolve, reject) => {
@@ -324,6 +379,17 @@ test('pembayaran QRIS: konfirmasi manual dan pembatalan', async () => {
   assert.equal(finalOrder.data.payment_status, 'PARTIAL');
 });
 
+test('ulasan ditolak sebelum pesanan diterima', async () => {
+  const result = await api('POST', '/api/public/reviews', {
+    code: orderCode,
+    phone: '081299990001',
+    rating: 5,
+    comment: 'Pelayanan dan hasilnya sangat memuaskan.',
+  });
+
+  assert.equal(result.status, 400);
+});
+
 test('dispatch & kurir: antar dengan COD sisa tagihan', async () => {
   const list = (await api('GET', '/api/deliveries', null, fo)).data;
   const d = list.find((x) => x.order_id === orderId && x.type === 'DROPOFF');
@@ -350,6 +416,97 @@ test('dispatch & kurir: antar dengan COD sisa tagihan', async () => {
   const o = (await api('GET', `/api/orders/${orderId}`, null, fo)).data;
   assert.equal(o.outstanding, 0);
   assert.equal(o.payment_status, 'PAID');
+});
+
+test('ulasan pelanggan tersimpan dan dianalisis AI serta akses dashboard dibatasi', async () => {
+  const invalidRating = await api('POST', '/api/public/reviews', {
+    code: orderCode,
+    phone: '081299990001',
+    rating: 6,
+    comment: 'Komentar dengan rating tidak valid.',
+  });
+
+  assert.equal(invalidRating.status, 400);
+
+  const wrongOwner = await api('POST', '/api/public/reviews', {
+    code: orderCode,
+    phone: '081200000000',
+    rating: 5,
+    comment: 'Komentar dari nomor HP yang salah.',
+  });
+
+  assert.equal(wrongOwner.status, 404);
+
+  const comment =
+    'Sepatu kembali bersih dan hasilnya sangat memuaskan.';
+
+  const previousRequests = aiRequestCount;
+
+  const submitted = await api('POST', '/api/public/reviews', {
+    code: orderCode,
+    phone: '081299990001',
+    rating: 5,
+    comment,
+  });
+
+  assert.equal(submitted.status, 200, JSON.stringify(submitted.data));
+  assert.equal(aiRequestCount, previousRequests + 1);
+  assert.equal(aiLastText, comment);
+
+  assert.equal(submitted.data.review.rating, 5);
+  assert.equal(submitted.data.review.sentiment, 'positive');
+  assert.equal(submitted.data.review.confidence, 0.93);
+  assert.equal(submitted.data.review.analysis_status, 'COMPLETED');
+
+  const duplicate = await api('POST', '/api/public/reviews', {
+    code: orderCode,
+    phone: '081299990001',
+    rating: 4,
+    comment: 'Ulasan kedua untuk pesanan yang sama.',
+  });
+
+  assert.equal(duplicate.status, 409);
+
+  const tracked = await api('POST', '/api/public/track', {
+    code: orderCode,
+    phone: '081299990001',
+  });
+
+  assert.equal(tracked.status, 200);
+  assert.equal(tracked.data.review.sentiment, 'positive');
+  assert.equal(tracked.data.review.rating, 5);
+
+  const summary = await api(
+    'GET',
+    '/api/reviews/summary',
+    null,
+    bo
+  );
+
+  assert.equal(summary.status, 200, JSON.stringify(summary.data));
+  assert.equal(summary.data.total, 1);
+  assert.equal(summary.data.average_rating, 5);
+  assert.equal(summary.data.pending_analysis, 0);
+  assert.equal(summary.data.failed_analysis, 0);
+  assert.equal(summary.data.sentiments[0].sentiment, 'positive');
+  assert.equal(summary.data.sentiments[0].count, 1);
+
+  const list = await api('GET', '/api/reviews', null, bo);
+
+  assert.equal(list.status, 200);
+  assert.equal(list.data.reviews.length, 1);
+  assert.equal(list.data.reviews[0].order_code, orderCode);
+  assert.equal(list.data.reviews[0].customer_name, 'Tester');
+
+  assert.equal(
+    (await api('GET', '/api/reviews', null, fo)).status,
+    403
+  );
+
+  assert.equal(
+    (await api('GET', '/api/reviews', null, kurir)).status,
+    403
+  );
 });
 
 test('booking web -> jemput kurir -> order diterima', async () => {
