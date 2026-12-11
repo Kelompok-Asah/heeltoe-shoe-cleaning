@@ -4,6 +4,7 @@ const { all, get, run, tx, getSetting } = require('../db');
 const { bad, notFound, HttpError, now, normPhone, str, oneOf } = require('../lib/util');
 const orders = require('../services/orders');
 const qr = require('../lib/qr');
+const { predictServiceLocally } = require('../lib/recommender');
 
 const PUBLIC_KEYS = ['business_name', 'tagline', 'about', 'vision', 'mission', 'address', 'phone', 'email', 'open_hours', 'maps_url', 'instagram', 'delivery_fee'];
 
@@ -251,6 +252,77 @@ r.post('/api/public/booking', (ctx) => {
             .slice(0, 3)
             .map((item) => item.trim().slice(0, 100))
         : [],
+    };
+  });
+
+  // Rekomendasi paket layanan sepatu (hybrid: FastAPI jika dikonfigurasi, fallback ke inferensi lokal).
+  r.post('/api/public/recommend', async (ctx) => {
+    limit(ctx, 'recommend', 60, 10 * 60 * 1000);
+    if (typeof ctx.body.description !== 'string') throw bad('Deskripsi kondisi sepatu harus berupa teks');
+    const description = str(ctx.body.description, 'Deskripsi kondisi sepatu', { min: 3, max: 500 });
+
+    let prediction = null;
+    const remoteUrlValue = String(process.env.AI_RECOMMEND_API_URL || '').trim();
+    if (remoteUrlValue) {
+      try {
+        const remoteUrl = new URL(remoteUrlValue);
+        if (['http:', 'https:'].includes(remoteUrl.protocol)) {
+          const headers = {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'ngrok-skip-browser-warning': 'true',
+          };
+          const token = String(process.env.AI_CHAT_API_TOKEN || '').trim();
+          if (token) headers.Authorization = `Bearer ${token}`;
+
+          const upstream = await fetch(remoteUrl, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ description }),
+            signal: AbortSignal.timeout(10_000),
+          });
+          if (upstream.ok) {
+            const payload = await upstream.json();
+            if (payload && typeof payload.recommended_service === 'string' && payload.recommended_service.trim()) {
+              prediction = {
+                recommended_service: payload.recommended_service.trim(),
+                confidence: typeof payload.confidence === 'number' ? payload.confidence : null,
+                top_recommendations: Array.isArray(payload.top_recommendations) ? payload.top_recommendations : [],
+                reason: typeof payload.reason === 'string' ? payload.reason.trim() : null,
+                source: payload.source || 'fastapi_ml',
+              };
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Layanan rekomendasi AI tidak dapat dihubungi, memakai fallback lokal:', err?.message || err);
+      }
+    }
+
+    if (!prediction) {
+      prediction = predictServiceLocally(description);
+    }
+
+    const serviceRow = get(
+      `SELECT id, code, name, description, price, duration_days
+         FROM services
+        WHERE active = 1 AND LOWER(name) = LOWER(?)`,
+      prediction.recommended_service
+    );
+
+    return {
+      description,
+      recommended_service: serviceRow ? serviceRow.name : prediction.recommended_service,
+      service_id: serviceRow ? serviceRow.id : null,
+      service_code: serviceRow ? serviceRow.code : null,
+      price: serviceRow ? serviceRow.price : null,
+      estimated_duration_days: serviceRow ? serviceRow.duration_days : null,
+      confidence: prediction.confidence,
+      top_recommendations: prediction.top_recommendations,
+      reason: prediction.reason || (serviceRow
+        ? `Paket ${serviceRow.name}: ${serviceRow.description} (estimasi ${serviceRow.duration_days} hari).`
+        : `Berdasarkan kondisi sepatu Anda, paket ${prediction.recommended_service} paling sesuai.`),
+      source: prediction.source,
     };
   });
 
