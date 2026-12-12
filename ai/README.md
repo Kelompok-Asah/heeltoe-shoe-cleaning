@@ -58,9 +58,9 @@ Pada pipeline pelatihan (`ml/train_service_recommender.py`) dan laporan evaluasi
 ### A. Notebook Utama AI & Secrets Google Colab
 
 * **Notebook Utama AI (`02_Heeltoe_automation_chatbot_RAG.ipynb`):** Menyediakan fitur utama AI secara terpadu dalam satu runtime, mencakup:
-1. Rekomendasi paket layanan (`POST /recommend`) menggunakan `heeltoe_service_classifier.joblib` dan penjelasan Groq.
-2. Chatbot konsultasi & FAQ berbasis RAG (`POST /chat`) menggunakan embedding `FastEmbed` (`BAAI/bge-small-en-v1.5`), pencarian vektor `FAISS`, dan LLM Groq (`llama-3.3-70b-versatile` dengan cadangan `openai/gpt-oss-20b`).
-3. Integrasi bot Telegram (`@heeltoe_shoe_bot`) melalui mekanisme *polling* `getUpdates` yang meneruskan pesan pengguna ke endpoint lokal `[http://127.0.0.1:8000/chat](http://127.0.0.1:8000/chat)`.
+  1. Rekomendasi paket layanan (`POST /recommend`) menggunakan `heeltoe_service_classifier.joblib` dan penjelasan Groq.
+  2. Chatbot konsultasi & FAQ berbasis RAG (`POST /chat`) menggunakan embedding `FastEmbed` (`BAAI/bge-small-en-v1.5`), pencarian vektor `FAISS`, dan LLM Groq (`llama-3.3-70b-versatile` dengan cadangan `openai/gpt-oss-20b`).
+  3. Integrasi bot Telegram (`@heeltoe_shoe_bot`) melalui mekanisme *polling* `getUpdates` yang meneruskan pesan pengguna ke endpoint lokal `[http://127.0.0.1:8000/chat](http://127.0.0.1:8000/chat)`.
 
 
 * **Server Produksi Mandiri (`ai/api_server.py`):** Versi *standalone* FastAPI (`HeelToe AI Recommendation API v2.0.0`) untuk inferensi rekomendasi layanan tanpa ketergantungan runtime Colab.
