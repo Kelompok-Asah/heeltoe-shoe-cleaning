@@ -6,7 +6,12 @@ const path = require('node:path');
 const { run, tx, migrate, setSetting } = require('../src/db');
 const { parseCsvObjects } = require('../src/lib/csv');
 
-const DEFAULT_CSV = path.resolve(__dirname, '..', 'data', 'analytics_demo.csv');
+// Dihitung saat dibutuhkan: Cloudflare Workers tidak punya __dirname maupun file system.
+const defaultCsvPath = () => path.resolve(__dirname, '..', 'data', 'analytics_demo.csv');
+
+// Di Cloudflare Worker, isi CSV di-bundle sebagai teks dan disuntikkan oleh worker/index.js.
+let bundledCsvText = null;
+function setBundledDemoCsv(text) { bundledCsvText = text; }
 
 const FACT_COLUMNS = [
   'order_code', 'line_no', 'order_date', 'order_hour', 'due_date', 'done_date', 'pickup_date',
@@ -133,9 +138,11 @@ function validateAndNormalizeRow(raw, rowNum) {
   };
 }
 
-function loadDemoCsv(csvPath = DEFAULT_CSV) {
+function loadDemoCsv(csvPath) {
   migrate();
-  const raw = fs.readFileSync(csvPath, 'utf8');
+  const raw = !csvPath && bundledCsvText != null
+    ? bundledCsvText
+    : fs.readFileSync(csvPath || defaultCsvPath(), 'utf8');
   const { headers, rows } = parseCsvObjects(raw);
   const missing = FACT_COLUMNS.filter((c) => !headers.includes(c));
   if (missing.length > 0) {
@@ -179,9 +186,9 @@ function loadDemoCsv(csvPath = DEFAULT_CSV) {
 }
 
 if (require.main === module) {
-  const target = process.argv[2] ? path.resolve(process.argv[2]) : DEFAULT_CSV;
+  const target = process.argv[2] ? path.resolve(process.argv[2]) : defaultCsvPath();
   const res = loadDemoCsv(target);
   console.log(`✓ Berhasil memuat ${res.rowCount} baris (${res.orderCount} order) ke analytics_fact [source='dummy'].`);
 }
 
-module.exports = { loadDemoCsv, FACT_COLUMNS };
+module.exports = { loadDemoCsv, setBundledDemoCsv, FACT_COLUMNS };

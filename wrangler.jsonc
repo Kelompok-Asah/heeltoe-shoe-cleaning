@@ -1,0 +1,36 @@
+// Konfigurasi Cloudflare Workers untuk HeelToe.
+// Lokal : npm run build && npx wrangler dev   → http://localhost:8787
+// Deploy: npm run build && npx wrangler deploy
+// Secret (jangan ditulis di sini): npx wrangler secret put AI_CHAT_API_URL, dst.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "heeltoe",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Frontend React hasil `npm run build`.
+  "assets": {
+    "directory": "frontend/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Backend + database: satu Durable Object berbasis SQLite.
+  "durable_objects": {
+    "bindings": [{ "name": "APP", "class_name": "HeelToeApp" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HeelToeApp"] }],
+
+  // data/analytics_demo.csv diimpor sebagai teks oleh worker/index.js (fitur "muat data demo").
+  "rules": [{ "type": "Text", "globs": ["**/*.csv"], "fallthrough": true }],
+
+  // Nilai non-rahasia. Otomatis juga tersedia sebagai process.env.*
+  "vars": {
+    "APP_TZ": "Asia/Jakarta",
+    "SEED_DEMO": "1"
+  },
+
+  "observability": { "enabled": true }
+}

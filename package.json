@@ -17,7 +17,9 @@
         "frontend:install": "npm ci --prefix frontend",
         "frontend:dev": "npm --prefix frontend run dev",
         "test:e2e": "npm run test:e2e --prefix frontend",
-        "lint:frontend": "npm run lint --prefix frontend"
+        "lint:frontend": "npm run lint --prefix frontend",
+        "cf:dev": "npm run build && wrangler dev",
+        "cf:deploy": "npm run build && wrangler deploy"
     },
     "license": "UNLICENSED",
     "devDependencies": {

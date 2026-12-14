@@ -6,7 +6,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const MODEL_JSON_PATH = path.resolve(__dirname, '..', '..', 'ml', 'service_recommender_model.json');
+// Dihitung saat dibutuhkan, bukan saat modul dimuat: Cloudflare Workers tidak punya __dirname
+// maupun file system, sehingga di sana pemanggilan ini gagal dan inferensi memakai fallback.
+const modelJsonPath = () => path.resolve(__dirname, '..', '..', 'ml', 'service_recommender_model.json');
 
 let cachedModel = null;
 let loadedChecked = false;
@@ -24,9 +26,11 @@ function cleanText(text) {
 function loadExportedModel() {
   if (loadedChecked) return cachedModel;
   loadedChecked = true;
+  if (typeof __dirname === 'undefined') return cachedModel; // Cloudflare Workers: langsung fallback
   try {
-    if (fs.existsSync(MODEL_JSON_PATH)) {
-      cachedModel = JSON.parse(fs.readFileSync(MODEL_JSON_PATH, 'utf8'));
+    const file = modelJsonPath();
+    if (fs.existsSync(file)) {
+      cachedModel = JSON.parse(fs.readFileSync(file, 'utf8'));
     }
   } catch (err) {
     console.warn('Gagal memuat service_recommender_model.json:', err?.message || err);
