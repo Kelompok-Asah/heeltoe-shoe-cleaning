@@ -194,7 +194,7 @@ export function ServiceMixChart({ data = [], showMoney = false }) {
                   <title>{`${d.service_name}: ${d.pairs} pasang (${d.orders} order)`}</title>
                 </rect>
                 <text x={156 + Math.max(3, w)} y={y + 15} fontSize="11" fill="#475569">
-                  {d.pairs} psg
+                  {d.pairs} pasang
                 </text>
               </g>
             )
@@ -270,7 +270,7 @@ export function WorkloadChart({ data = [] }) {
 
   return (
     <ChartCard
-      title="Beban Kerja & Ketepatan Staf"
+      title="Pembagian Kerja Tim"
       ariaLabel="Grafik batang bertumpuk beban kerja dan ketepatan waktu per staf"
       tableColumns={columns}
       tableRows={data}
@@ -338,7 +338,7 @@ export function TurnaroundChart({ data = [] }) {
 
   return (
     <ChartCard
-      title="Turnaround Aktual vs Target per Layanan"
+      title="Lama Pengerjaan (Hari) — Target vs Kenyataan"
       ariaLabel="Grafik perbandingan rata-rata hari pengerjaan aktual dan target per layanan"
       tableColumns={columns}
       tableRows={data}
@@ -373,7 +373,7 @@ export function TurnaroundChart({ data = [] }) {
                   <title>{`Target: ${d.avg_target_days} hari`}</title>
                 </rect>
                 <text x={152 + Math.max(wAct, wTgt)} y={y + 16} fontSize="11" fill="#475569">
-                  {d.avg_actual_days ?? '-'} / {d.avg_target_days} hr
+                  {d.avg_actual_days ?? '-'} / {d.avg_target_days} hari
                 </text>
               </g>
             )
@@ -400,7 +400,7 @@ export function HeatmapChart({ data = [] }) {
   return (
     <div className="analytics-chart-card wide">
       <ChartCard
-        title="Heatmap Jam Sibuk Order (Hari × Jam)"
+        title="Hari & Jam Paling Ramai (Hari × Jam)"
         ariaLabel="Heatmap intensitas order berdasarkan hari dalam minggu dan jam"
         tableColumns={[
           { key: 'day', label: 'Hari' },

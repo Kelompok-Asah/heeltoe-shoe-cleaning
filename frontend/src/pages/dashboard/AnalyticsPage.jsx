@@ -313,8 +313,8 @@ export default function AnalyticsPage() {
               onChange={(e) => handleFilterChange({ channel: e.target.value })}
             >
               <option value="">Semua kanal</option>
-              <option value="COUNTER">Counter</option>
-              <option value="WEB">Web</option>
+              <option value="COUNTER">Datang langsung</option>
+              <option value="WEB">Pesan online</option>
             </select>
           </label>
 
@@ -372,34 +372,34 @@ export default function AnalyticsPage() {
               sub={overview.kpis.orders.prev != null ? `Lalu: ${overview.kpis.orders.prev}` : null}
             />
             <KpiCard
-              label="Pasang diproses"
+              label="Pasang sepatu dikerjakan"
               value={overview.kpis.pairs.value}
               pct={overview.kpis.pairs.pct_change}
               sub={overview.kpis.pairs.prev != null ? `Lalu: ${overview.kpis.pairs.prev}` : null}
             />
             <KpiCard
-              label="Tepat waktu"
+              label="Selesai sesuai janji"
               value={overview.kpis.on_time_pct.value != null ? `${overview.kpis.on_time_pct.value}%` : '-'}
               pct={overview.kpis.on_time_pct.pct_change}
               sub={overview.kpis.on_time_pct.prev != null ? `Lalu: ${overview.kpis.on_time_pct.prev}%` : null}
             />
             <KpiCard
-              label="Turnaround vs target"
+              label="Lama pengerjaan (hari)"
               value={
                 overview.kpis.avg_actual_days.value != null
-                  ? `${overview.kpis.avg_actual_days.value} hr`
+                  ? `${overview.kpis.avg_actual_days.value} hari`
                   : '-'
               }
               pct={overview.kpis.avg_actual_days.pct_change}
               invert
               sub={
                 overview.kpis.avg_target_days.value != null
-                  ? `Target: ${overview.kpis.avg_target_days.value} hr`
+                  ? `Target: ${overview.kpis.avg_target_days.value} hari`
                   : null
               }
             />
             <KpiCard
-              label="Terlambat saat ini"
+              label="Lewat batas janji"
               value={snapshot?.late_now ?? overview.kpis.late_now.value}
               sub={`Jatuh tempo hari acuan: ${snapshot?.due_today ?? 0}`}
             />
@@ -407,7 +407,7 @@ export default function AnalyticsPage() {
             {showMoney && (
               <>
                 <KpiCard
-                  label="Nilai layanan (indikator)"
+                  label="Perkiraan pemasukan dari layanan"
                   value={formatRupiah(overview.money.service_value.value)}
                   pct={overview.money.service_value.pct_change}
                   sub={
@@ -417,12 +417,12 @@ export default function AnalyticsPage() {
                   }
                 />
                 <KpiCard
-                  label="Rata-rata nilai order"
+                  label="Rata-rata belanja per order"
                   value={formatRupiah(overview.money.avg_order_value.value)}
                   pct={overview.money.avg_order_value.pct_change}
                 />
                 <KpiCard
-                  label="Pelanggan berulang"
+                  label="Pelanggan yang kembali"
                   value={`${overview.money.repeat_pct.value}%`}
                   pct={overview.money.repeat_pct.pct_change}
                 />
@@ -451,7 +451,7 @@ export default function AnalyticsPage() {
           <div className="analytics-charts-grid">
             <section className="analytics-chart-card">
               <div className="analytics-chart-head">
-                <h3>Okupansi Rak & Barang Terlama</h3>
+                <h3>Rak Terisi & Barang Terlama</h3>
                 <span>
                   {snapshot?.rack?.occupied ?? 0} / {snapshot?.rack?.capacity ?? 45} slot (
                   {snapshot?.rack?.occupancy_pct ?? 0}%)
@@ -504,7 +504,7 @@ export default function AnalyticsPage() {
                   sub={`${overview.quality.qc_fail} dari ${overview.quality.total_qc} QC`}
                 />
                 <KpiCard
-                  label="Cuci ulang (Rework)"
+                  label="Dicuci ulang karena belum bersih"
                   value={`${overview.quality.rework_pct}%`}
                   sub={`${overview.quality.rework_count} baris`}
                 />

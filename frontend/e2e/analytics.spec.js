@@ -15,10 +15,10 @@ test.describe('Dashboard Analitik Bisnis', () => {
 
     await expect(page.getByRole('heading', { name: /analitik bisnis/i })).toBeVisible()
     await expect(page.getByText('Order masuk')).toBeVisible()
-    await expect(page.getByText('Pasang diproses')).toBeVisible()
+    await expect(page.getByText('Pasang sepatu dikerjakan')).toBeVisible()
 
     // Kartu keuangan, rating, dan tab Perbarui data tidak boleh muncul untuk frontoffice
-    await expect(page.getByText('Nilai layanan (indikator)')).toHaveCount(0)
+    await expect(page.getByText('Perkiraan pemasukan dari layanan')).toHaveCount(0)
     await expect(page.getByText('Rating rata-rata')).toHaveCount(0)
     await expect(page.getByRole('tab', { name: /perbarui data/i })).toHaveCount(0)
   })
@@ -28,7 +28,7 @@ test.describe('Dashboard Analitik Bisnis', () => {
     await page.goto('/app/analitik')
 
     await expect(page.getByRole('heading', { name: /analitik bisnis/i })).toBeVisible()
-    await expect(page.getByText('Nilai layanan (indikator)')).toBeVisible()
+    await expect(page.getByText('Perkiraan pemasukan dari layanan')).toBeVisible()
     await expect(page.getByText('Rating rata-rata')).toBeVisible()
     await expect(page.getByRole('tab', { name: /perbarui data/i })).toBeVisible()
 

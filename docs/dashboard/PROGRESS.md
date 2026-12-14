@@ -2,7 +2,15 @@
 
 Branch: `feat/analytics-dashboard`
 
-## Status Fase
+## Status Fase V2 (Mode "Cerita" Ramah Awam)
+- [x] **Fase A — Audit & Kamus Istilah:** `docs/dashboard/STORY_DESIGN.md` dibuat, kamus istilah & satuan penuh (`hari`, `pasang`) diterapkan pada UI eksisting.
+- [ ] **Fase B — Endpoint Story + Tes:** `src/services/analyticsStory.js`, `GET /api/analytics/story`, `test/analytics-story.test.js`.
+- [ ] **Fase C — UI Mode "Cerita":** `StoryHeader`, `SummaryLine`, `StatCard`, `Chapter`, `ActionCard`, `StatusBadge` + tombol "Detail lengkap".
+- [ ] **Fase D — Pemolesan Bahasa & Uji Keterbacaan:** `docs/dashboard/UJI_KETERBACAAN.md`.
+- [ ] **Fase E — Tes UI & Dokumentasi:** Update `frontend/e2e/analytics.spec.js`, `README.md`, `docs/dashboard/PENGUJIAN.md`.
+- [ ] **Fase F — Verifikasi Akhir:** Tes + build + lint + screenshot.
+
+## Status Fase V1 (Pondasi & Detail Lengkap)
 - [x] **Fase 0 — Persiapan:** Verifikasi struktur repo (`server.js`, `src/db.js` `PRAGMA user_version = 4`, `frontend/src/layouts/DashboardLayout.jsx`, `frontend/src/App.jsx`), buat `docs/dashboard/PROGRESS.md`, dan verifikasi baseline `npm test` + `npm run build`.
 - [x] **Fase 1 — Skema + Muat Data Dummy:** `SCHEMA_V5` (`analytics_fact` + indeks) di `src/db.js`, `src/lib/csv.js` (RFC 4180), `scripts/load-analytics-demo.js`, `npm run demo:seed`, `scripts/check-analytics-demo.js` (2.277 order, 3.883 baris, Jan Rp10,73 jt, Nov Rp29,24 jt, tepat waktu Jul 85,49% -> Agu 62,43%, WEB sebelum Juni = 0, rak 25/45).
 - [x] **Fase 2 — Lapisan Query & API:** `src/services/analytics.js` (query SQL berparameter, whitelist `grain`/`source`, ETL `rebuildLive`, validasi & upsert CSV), `src/routes/analytics.js` (guard peran di server + pemangkasan `money`/`reviews` untuk `frontoffice`), registrasi di `server.js`, `test/csv.test.js`, `test/analytics.test.js` (semua kasus a–g lulus).
