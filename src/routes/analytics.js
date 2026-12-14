@@ -4,6 +4,7 @@
 const { requireRole } = require('../lib/auth');
 const { bad } = require('../lib/util');
 const analytics = require('../services/analytics');
+const analyticsStory = require('../services/analyticsStory');
 
 const OPS_VIEW = requireRole('frontoffice', 'backoffice');
 const BACKOFFICE = requireRole('backoffice');
@@ -16,6 +17,12 @@ function isBackofficeOrAdmin(user) {
 module.exports = (r) => {
   r.get('/api/analytics/overview', OPS_VIEW, (ctx) => {
     return analytics.getOverview(ctx.query, {
+      includeMoneyAndReviews: isBackofficeOrAdmin(ctx.user),
+    });
+  });
+
+  r.get('/api/analytics/story', OPS_VIEW, (ctx) => {
+    return analyticsStory.getStory(ctx.query, {
       includeMoneyAndReviews: isBackofficeOrAdmin(ctx.user),
     });
   });

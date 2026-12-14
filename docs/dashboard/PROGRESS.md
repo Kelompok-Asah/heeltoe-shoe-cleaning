@@ -4,7 +4,7 @@ Branch: `feat/analytics-dashboard`
 
 ## Status Fase V2 (Mode "Cerita" Ramah Awam)
 - [x] **Fase A — Audit & Kamus Istilah:** `docs/dashboard/STORY_DESIGN.md` dibuat, kamus istilah & satuan penuh (`hari`, `pasang`) diterapkan pada UI eksisting.
-- [ ] **Fase B — Endpoint Story + Tes:** `src/services/analyticsStory.js`, `GET /api/analytics/story`, `test/analytics-story.test.js`.
+- [x] **Fase B — Endpoint Story + Tes:** `src/services/analyticsStory.js` (`ANALYTICS_THRESHOLDS`, templat deterministik, pemangkasan ketat peran `frontoffice`), `GET /api/analytics/story` di `src/routes/analytics.js`, `test/analytics-story.test.js` (6 skenario a–g lulus, total 74/74 tes).
 - [ ] **Fase C — UI Mode "Cerita":** `StoryHeader`, `SummaryLine`, `StatCard`, `Chapter`, `ActionCard`, `StatusBadge` + tombol "Detail lengkap".
 - [ ] **Fase D — Pemolesan Bahasa & Uji Keterbacaan:** `docs/dashboard/UJI_KETERBACAAN.md`.
 - [ ] **Fase E — Tes UI & Dokumentasi:** Update `frontend/e2e/analytics.spec.js`, `README.md`, `docs/dashboard/PENGUJIAN.md`.
