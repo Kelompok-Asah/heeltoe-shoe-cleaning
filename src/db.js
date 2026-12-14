@@ -377,6 +377,47 @@ CREATE INDEX IF NOT EXISTS idx_customer_reviews_sentiment
 CREATE INDEX IF NOT EXISTS idx_customer_reviews_created
   ON customer_reviews (created_at);
 `;
+
+const SCHEMA_V5 = `
+CREATE TABLE IF NOT EXISTS analytics_fact (
+  id               INTEGER PRIMARY KEY,
+  source           TEXT NOT NULL CHECK (source IN ('live','upload','dummy')),
+  order_code       TEXT NOT NULL,
+  line_no          INTEGER NOT NULL,
+  order_date       TEXT NOT NULL,
+  order_hour       INTEGER,
+  due_date         TEXT,
+  done_date        TEXT,
+  pickup_date      TEXT,
+  order_status     TEXT NOT NULL,
+  channel          TEXT NOT NULL CHECK (channel IN ('COUNTER','WEB')),
+  return_method    TEXT NOT NULL CHECK (return_method IN ('STORE','DELIVERY')),
+  payment_method   TEXT CHECK (payment_method IN ('CASH','QRIS')),
+  customer_code    TEXT NOT NULL,
+  is_repeat        INTEGER NOT NULL DEFAULT 0,
+  service_name     TEXT NOT NULL,
+  qty              INTEGER NOT NULL CHECK (qty > 0),
+  unit_price       INTEGER NOT NULL,
+  line_value       INTEGER NOT NULL,
+  target_days      INTEGER NOT NULL,
+  actual_days      INTEGER,
+  on_time          INTEGER,
+  staff_name       TEXT,
+  task_status      TEXT,
+  qc_result        TEXT CHECK (qc_result IN ('PASS','FAIL')),
+  rework           INTEGER NOT NULL DEFAULT 0,
+  rack_location    TEXT,
+  rating           INTEGER,
+  sentiment        TEXT,
+  dispute_category TEXT,
+  UNIQUE (source, order_code, line_no)
+);
+
+CREATE INDEX IF NOT EXISTS idx_af_source_date ON analytics_fact (source, order_date);
+CREATE INDEX IF NOT EXISTS idx_af_source_service ON analytics_fact (source, service_name);
+CREATE INDEX IF NOT EXISTS idx_af_source_staff ON analytics_fact (source, staff_name);
+CREATE INDEX IF NOT EXISTS idx_af_source_status ON analytics_fact (source, order_status);
+`;
 function migrate() {
   let v = db.prepare('PRAGMA user_version').get().user_version;
 
@@ -409,6 +450,12 @@ function migrate() {
     db.exec(SCHEMA_V4);
     db.exec('PRAGMA user_version = 4');
     v = 4;
+  }
+
+  if (v < 5) {
+    db.exec(SCHEMA_V5);
+    db.exec('PRAGMA user_version = 5');
+    v = 5;
   }
   // Backfill harus dilakukan setelah kolom order_units.code tersedia.
   // Marker hanya disimpan setelah seluruh backfill berhasil.

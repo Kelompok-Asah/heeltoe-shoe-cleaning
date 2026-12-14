@@ -4,7 +4,7 @@ Branch: `feat/analytics-dashboard`
 
 ## Status Fase
 - [x] **Fase 0 — Persiapan:** Verifikasi struktur repo (`server.js`, `src/db.js` `PRAGMA user_version = 4`, `frontend/src/layouts/DashboardLayout.jsx`, `frontend/src/App.jsx`), buat `docs/dashboard/PROGRESS.md`, dan verifikasi baseline `npm test` + `npm run build`.
-- [ ] **Fase 1 — Skema + Muat Data Dummy:** `SCHEMA_V5` (`analytics_fact` + indeks) di `src/db.js`, `scripts/load-analytics-demo.js`, `npm run demo:seed`, `scripts/check-analytics-demo.js`.
+- [x] **Fase 1 — Skema + Muat Data Dummy:** `SCHEMA_V5` (`analytics_fact` + indeks) di `src/db.js`, `src/lib/csv.js` (RFC 4180), `scripts/load-analytics-demo.js`, `npm run demo:seed`, `scripts/check-analytics-demo.js` (2.277 order, 3.883 baris, Jan Rp10,73 jt, Nov Rp29,24 jt, tepat waktu Jul 85,49% -> Agu 62,43%, WEB sebelum Juni = 0, rak 25/45).
 - [ ] **Fase 2 — Lapisan Query & API:** `src/lib/csv.js`, `src/services/analytics.js`, `src/routes/analytics.js`, registrasi di `server.js`, `test/analytics.test.js`.
 - [ ] **Fase 3 — UI Dashboard:** `frontend/src/pages/dashboard/AnalyticsPage.jsx`, `frontend/src/styles/analytics.css`, menu & rute lazy-loaded.
 - [ ] **Fase 4 — Pembaruan Data:** Layar "Perbarui data" (template, validasi/impor CSV per 500 baris, rebuild live, muat/hapus demo).
