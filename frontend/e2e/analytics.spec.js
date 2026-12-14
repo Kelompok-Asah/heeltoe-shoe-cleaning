@@ -2,13 +2,25 @@ import { expect, test } from '@playwright/test'
 
 async function login(page, username, password) {
   await page.goto('/login')
-  await page.getByLabel(/username/i).fill(username)
-  await page.getByLabel(/password/i).fill(password)
-  await page.getByRole('button', { name: /masuk|login/i }).click()
-  await page.waitForURL(/\/app\//)
+  await page.locator('input[name="username"]').fill(username)
+  await page.locator('input[name="password"]').fill(password)
+  await page.getByRole('button', { name: 'Masuk' }).click()
+  await page.waitForURL((url) => url.pathname.startsWith('/app/'), {
+    waitUntil: 'domcontentloaded',
+    timeout: 15000,
+  })
 }
 
 test.describe('Dashboard Analitik Bisnis — Mode Cerita & Detail Lengkap', () => {
+  test.beforeAll(async ({ request }) => {
+    const loginRes = await request.post('/api/auth/login', {
+      data: { username: 'admin', password: 'admin123' },
+    })
+    expect(loginRes.ok()).toBeTruthy()
+    const seedRes = await request.post('/api/analytics/seed-demo')
+    expect(seedRes.ok()).toBeTruthy()
+  })
+
   test('frontoffice melihat mode Cerita (bab 1–4) tanpa bab 5 atau teks Rp', async ({ page }) => {
     await login(page, 'fo', 'fo123')
     await page.goto('/app/analitik')
