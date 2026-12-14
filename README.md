@@ -93,6 +93,33 @@ Buka `http://127.0.0.1:5173`. Untuk mode production lokal, jalankan `npm run bui
 - `AI_CHAT_API_TOKEN` melindungi endpoint `/chat` dan `/recommend` yang terekspos melalui Ngrok. `GROQ_API_KEY` hanya digunakan oleh FastAPI. Jangan menambahkan kedua token itu ke kode frontend, file yang dilacak Git, atau tangkapan layar.
 - Jika notebook Colab berhenti, Ngrok tidak aktif, URL/token salah, atau Groq sedang gagal, UI menampilkan pesan gangguan/fallback, bukan balasan rule-based palsu.
 
+## Dashboard analitik
+
+Aplikasi menyediakan halaman **Analitik bisnis** (`/app/analitik`) yang terintegrasi dalam satu login dan satu server dengan tabel fakta `analytics_fact` (`source`: `live`, `upload`, `dummy`).
+
+### Memuat data demo
+
+```powershell
+npm run demo:seed
+node --disable-warning=ExperimentalWarning scripts/check-analytics-demo.js
+```
+
+> **Catatan:** Data demo (`source='dummy'`) adalah data asumsi tim (bukan data asli UMKM). Saat sumber `dummy` aktif, dashboard menampilkan banner peringatan *"Data demo — bukan data asli UMKM"*. Indikator nilai layanan pada dashboard adalah indikator operasional (`qty × unit_price` tanpa ongkir/diskon), **bukan** modul akuntansi.
+
+### Unggah CSV & sinkronisasi live
+
+- Pengguna `backoffice` dan `admin` dapat membuka tab **Perbarui data** di `/app/analitik` untuk mengunduh template CSV (`/api/analytics/template.csv`), memvalidasi dan mengimpor CSV (dikirim bertahap maksimal 500 baris per permintaan; batas 3.000 baris per unggahan), atau menekan **Sinkronkan data aplikasi (live)** (`POST /api/analytics/rebuild-live`).
+- Impor ulang baris dengan `(order_code, line_no)` yang sama pada sumber `upload` otomatis melakukan upsert tanpa menggandakan data.
+
+### Hak akses analitik
+
+| Fitur / Blok Data | Front Office | Back Office | Admin |
+|---|---|---|---|
+| KPI operasional, tren jumlah order, bauran layanan, antrian, beban staf, turnaround, heatmap, okupansi rak | Ya | Ya | Ya |
+| Nilai layanan (Rp), rata-rata nilai order, repeat %, rating, sentimen, dispute | Tidak | Ya | Ya |
+| Ganti sumber data, unggah CSV, sinkronkan data live | Tidak (403) | Ya | Ya |
+| Muat / hapus sumber data (`seed-demo`, `DELETE /api/analytics/source/:source`) | Tidak (403) | Tidak (403) | Ya |
+
 ## Progress tracking dan pembagian tugas
 
 Unit kerja di toko adalah **barang fisik**, bukan baris nota: satu sepatu dapat membutuhkan cuci dan reparasi yang dikerjakan staf berbeda. Karena itu `order_items` (sumber harga) diturunkan menjadi tabel pelacakan tersendiri.
