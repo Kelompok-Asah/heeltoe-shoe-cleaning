@@ -6,33 +6,18 @@ const path = require('node:path');
 
 const { migrate } = require('./src/db');
 const { seed } = require('./src/seed');
-const { Router, readBody, parseCookies, sendJson } = require('./src/lib/http');
+const { readNodeRequestText, sendJson } = require('./src/lib/http');
 const { HttpError } = require('./src/lib/util');
-const { userFromToken, COOKIE } = require('./src/lib/auth');
+const { handleApi, SECURITY_HEADERS } = require('./src/app');
 
 migrate();
 if (seed({ demoOrders: process.env.SEED_DEMO !== '0' })) console.log('✓ Database baru dibuat & diisi data awal');
-
-const router = new Router();
-require('./src/routes/public')(router);
-require('./src/routes/auth')(router);
-require('./src/routes/orders')(router);
-require('./src/routes/tasks')(router);
-require('./src/routes/inventory')(router);
-require('./src/routes/admin')(router);
-require('./src/routes/reviews')(router);
-require('./src/routes/analytics')(router);
 
 const FRONTEND_DIST = path.join(__dirname, 'frontend', 'dist');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2',
-};
-const SECURITY_HEADERS = {
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'X-Frame-Options': 'SAMEORIGIN',
 };
 
 // Serve React production files and support browser history routes.
@@ -110,32 +95,25 @@ function serveStatic(req, res, pathname) {
     });
   });
 }
-async function handleApi(req, res, url) {
-  const m = router.match(req.method, url.pathname);
-  if (!m) throw new HttpError(404, 'Endpoint tidak ditemukan');
-  if (m === 'METHOD') throw new HttpError(405, 'Metode tidak diizinkan');
-  const cookies = parseCookies(req.headers.cookie);
-  const headers = {};
-  const ctx = {
-    req, res, cookies,
-    params: m.params,
-    query: Object.fromEntries(url.searchParams),
-    body: await readBody(req),
-    user: userFromToken(cookies[COOKIE]),
+// Adapter Node.js untuk inti API di src/app.js.
+async function serveApi(req, res, url) {
+  const out = await handleApi({
+    method: req.method,
+    url,
+    headers: req.headers,
+    readText: () => readNodeRequestText(req),
     ip: (process.env.TRUST_PROXY === '1' && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress,
     secure: process.env.COOKIE_SECURE === '1',
-    setHeader: (k, v) => { headers[k] = v; },
-  };
-  let result;
-  for (const h of m.route.handlers) result = await h(ctx);
-  if (res.writableEnded) return;
-  sendJson(res, 200, result === undefined ? { ok: true } : result, { ...SECURITY_HEADERS, ...headers });
+  });
+  if (res.headersSent) return; // koneksi sudah diputus (mis. body melebihi batas)
+  res.writeHead(out.status, { ...out.headers, 'Content-Length': Buffer.byteLength(out.body) });
+  res.end(out.body);
 }
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
+    if (url.pathname.startsWith('/api/')) return await serveApi(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Metode tidak diizinkan');
     return serveStatic(req, res, url.pathname);
   } catch (e) {

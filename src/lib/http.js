@@ -30,9 +30,12 @@ class Router {
   }
 }
 
-function readBody(req) {
+// Body request dibaca dalam dua tahap agar bisa dipakai Node.js dan Cloudflare Workers:
+// 1) baca teks mentah (berbeda per runtime), 2) parse JSON (sama untuk keduanya).
+
+// Node.js: baca body dari http.IncomingMessage dengan batas MAX_BODY.
+function readNodeRequestText(req) {
   return new Promise((resolve, reject) => {
-    if (req.method === 'GET' || req.method === 'HEAD') return resolve({});
     let size = 0;
     const chunks = [];
     req.on('data', (c) => {
@@ -40,15 +43,25 @@ function readBody(req) {
       if (size > MAX_BODY) { reject(new HttpError(413, 'Data terlalu besar')); req.destroy(); return; }
       chunks.push(c);
     });
-    req.on('end', () => {
-      if (!chunks.length) return resolve({});
-      const ct = String(req.headers['content-type'] || '');
-      if (!ct.includes('application/json')) return reject(new HttpError(415, 'Content-Type harus application/json'));
-      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')) || {}); }
-      catch { reject(new HttpError(400, 'JSON tidak valid')); }
-    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
+}
+
+// Fetch API (Cloudflare Workers): baca body dari Request dengan batas MAX_BODY.
+async function readFetchRequestText(request) {
+  const declared = Number(request.headers.get('content-length') || 0);
+  if (declared > MAX_BODY) throw new HttpError(413, 'Data terlalu besar');
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > MAX_BODY) throw new HttpError(413, 'Data terlalu besar');
+  return new TextDecoder().decode(buf);
+}
+
+function parseJsonBody(text, contentType) {
+  if (!text) return {};
+  if (!String(contentType || '').includes('application/json')) throw new HttpError(415, 'Content-Type harus application/json');
+  try { return JSON.parse(text) || {}; }
+  catch { throw new HttpError(400, 'JSON tidak valid'); }
 }
 
 function parseCookies(header) {
@@ -71,4 +84,6 @@ function sendJson(res, status, data, headers = {}) {
   res.end(body);
 }
 
-module.exports = { Router, readBody, parseCookies, sendJson };
+module.exports = {
+  Router, MAX_BODY, readNodeRequestText, readFetchRequestText, parseJsonBody, parseCookies, sendJson,
+};
