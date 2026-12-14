@@ -1,5 +1,7 @@
 node_modules/
-data/
+data/*
+!data/analytics_demo.csv
+!data/analytics_demo_sample.csv
 *.db
 *.db-wal
 *.db-shm

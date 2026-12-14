@@ -11,6 +11,7 @@
                     "start":  "node --disable-warning=ExperimentalWarning server.js",
                     "dev":  "node --disable-warning=ExperimentalWarning --watch server.js",
                     "reset-db":  "node --disable-warning=ExperimentalWarning scripts/reset-db.js",
+                    "demo:seed":  "node --disable-warning=ExperimentalWarning scripts/load-analytics-demo.js",
                     "test":  "node --disable-warning=ExperimentalWarning --test test/*.test.js",
                     "build":  "npm --prefix frontend run build",
                     "frontend:install":  "npm ci --prefix frontend",

@@ -21,6 +21,7 @@ require('./src/routes/tasks')(router);
 require('./src/routes/inventory')(router);
 require('./src/routes/admin')(router);
 require('./src/routes/reviews')(router);
+require('./src/routes/analytics')(router);
 
 const FRONTEND_DIST = path.join(__dirname, 'frontend', 'dist');
 const TYPES = {
@@ -127,6 +128,7 @@ async function handleApi(req, res, url) {
   };
   let result;
   for (const h of m.route.handlers) result = await h(ctx);
+  if (res.writableEnded) return;
   sendJson(res, 200, result === undefined ? { ok: true } : result, { ...SECURITY_HEADERS, ...headers });
 }
 

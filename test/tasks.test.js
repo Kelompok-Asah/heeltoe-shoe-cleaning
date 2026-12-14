@@ -35,8 +35,9 @@ after(() => {
 });
 
 test('migrasi menyiapkan tabel tugas, QC, ulasan pelanggan, dan menaikkan user_version', () => {
-  assert.equal(get('PRAGMA user_version').user_version, 4);
+  assert.equal(get('PRAGMA user_version').user_version, 5);
   const names = all(`SELECT name FROM sqlite_master WHERE type = 'table'`).map((r) => r.name);
+  assert.ok(names.includes('analytics_fact'), 'tabel analytics_fact harus ada');
   assert.ok(names.includes('order_units'), 'tabel order_units harus ada');
   assert.ok(names.includes('order_tasks'), 'tabel order_tasks harus ada');
   assert.ok(names.includes('task_reviews'), 'tabel task_reviews harus ada');

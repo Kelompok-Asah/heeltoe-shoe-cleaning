@@ -23,6 +23,7 @@ const CourierPage = lazy(() => import('./pages/dashboard/CourierPage'))
 const InventoryPage = lazy(() => import('./pages/dashboard/InventoryPage'))
 const ServicesPage = lazy(() => import('./pages/dashboard/ServicesPage'))
 const ReportPage = lazy(() => import('./pages/dashboard/ReportPage'))
+const AnalyticsPage = lazy(() => import('./pages/dashboard/AnalyticsPage'))
 const ReviewsPage = lazy(() => import('./pages/dashboard/ReviewsPage'))
 const MessagesPage = lazy(() => import('./pages/dashboard/MessagesPage'))
 const UsersPage = lazy(() => import('./pages/dashboard/UsersPage'))
@@ -98,6 +99,7 @@ export default function App() {
 
             {/* Laporan */}
             <Route path="laporan" element={<ReportPage />} />
+            <Route path="analitik" element={<AnalyticsPage />} />
             <Route path="ulasan" element={<ReviewsPage />} />
 
             {/* Pesan website */}
