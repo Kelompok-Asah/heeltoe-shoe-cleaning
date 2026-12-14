@@ -1,0 +1,11 @@
+# Header HTTP untuk file frontend di Cloudflare Workers Static Assets.
+# Respons API (/api/*) diberi header yang sama oleh src/app.js.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

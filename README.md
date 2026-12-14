@@ -40,6 +40,7 @@ SQLite (node:sqlite)
 - Backend: Node.js HTTP server dan API routes tanpa framework server tambahan.
 - Database: SQLite melalui modul bawaan `node:sqlite`.
 - Frontend production disajikan oleh `server.js` dari `frontend/dist`.
+- Inti API (`src/app.js`) dan lapisan database (`src/db.js`) tidak bergantung pada `node:http`, sehingga backend yang sama juga berjalan di Cloudflare Workers. Lihat [Deployment](#deployment).
 - Folder `public/` root berisi implementasi HTML/CSS/JavaScript lama yang dipertahankan untuk referensi transisi. Folder tersebut tidak dihapus dan bukan lagi entry point frontend production React.
 
 ## Integrasi AI Chatbot (Groq)
@@ -234,13 +235,13 @@ Buka `http://localhost:3000`.
 
 Jalankan backend dan frontend pada dua terminal terpisah.
 
-Terminal 1 â€” root proyek:
+Terminal 1 — root proyek:
 
 ```powershell
 npm run dev
 ```
 
-Terminal 2 â€” root proyek:
+Terminal 2 — root proyek:
 
 ```powershell
 npm run frontend:dev
@@ -309,7 +310,71 @@ Jangan commit file `.env`, token, password, QRIS produksi, webhook secret, priva
 
 ## Deployment
 
-Untuk production, build frontend terlebih dahulu lalu jalankan server Node.js di belakang reverse proxy HTTPS (misalnya Nginx atau Caddy). Atur `COOKIE_SECURE=1` dan `TRUST_PROXY=1` hanya bila server benar-benar berjalan di belakang proxy tepercaya yang mengatur header forwarding dengan benar. Pastikan database persisten dan memiliki backup berkala.
+Ada dua cara menjalankan HeelToe di production. Keduanya memakai kode backend yang sama.
+
+### Opsi 1 — Cloudflare Workers (dipakai saat ini)
+
+```text
+Browser ──► Cloudflare Worker (worker/index.js)
+              ├─ file frontend/dist + fallback SPA (Workers Static Assets)
+              └─ /api/* ──► Durable Object "HeelToeApp" (satu instance)
+                              ├─ route yang sama dengan server Node (src/app.js)
+                              └─ SQLite bawaan Durable Object (src/db-do.js)
+```
+
+- `src/db.js` memilih driver database: `node:sqlite` (file lokal) untuk `npm start`, tes, dan skrip; SQLite Durable Object untuk Cloudflare.
+- Satu instance Durable Object memproses request secara berurutan seperti satu proses Node, sehingga transaksi dan logika stok berperilaku sama.
+- Konfigurasi ada di `wrangler.jsonc`. Header keamanan untuk halaman frontend ada di `frontend/public/_headers`.
+- Database di Cloudflare tersimpan permanen dan **tidak hilang saat deploy ulang**. Database ini terpisah dari `data/sepatu-kinclong.db` dan dari database lokal `wrangler dev` (folder `.wrangler/`).
+
+**Persiapan (sekali per komputer)**
+
+```powershell
+npm install                # memasang Wrangler (devDependency di root)
+npm run frontend:install
+npx wrangler login         # login akun Cloudflare lewat browser
+```
+
+**Mencoba di komputer sendiri dengan runtime Cloudflare**
+
+```powershell
+npm run cf:dev             # build frontend lalu jalankan di http://localhost:8787
+```
+
+**Deploy**
+
+```powershell
+npm run cf:deploy          # build frontend lalu upload ke Cloudflare
+```
+
+Saat deploy pertama, Wrangler meminta nama subdomain `workers.dev`; URL aplikasi berbentuk `https://heeltoe.<subdomain>.workers.dev`. Ketika pertama dibuka, database baru otomatis dibuat dan diisi data awal, termasuk akun bawaan. **Segera ganti password akun bawaan setelah deploy pertama.**
+
+**Variabel dan secret**
+
+| Nama | Jenis | Fungsi |
+|---|---|---|
+| `APP_TZ` | var di `wrangler.jsonc` | Zona waktu aplikasi (`Asia/Jakarta`) |
+| `SEED_DEMO` | var di `wrangler.jsonc` | `1` = isi pesanan contoh saat database baru dibuat, `0` = tanpa pesanan contoh |
+| `AI_CHAT_API_URL`, `AI_CHAT_API_TOKEN` | secret | Server AI chatbot. Tanpa ini chatbot menampilkan pesan "belum dikonfigurasi" |
+| `AI_RECOMMEND_API_URL` | secret, opsional | Server rekomendasi FastAPI. Tanpa ini memakai inferensi lokal |
+| `AI_SENTIMENT_API_URL`, `AI_SENTIMENT_API_TOKEN` | secret, opsional | Server analisis sentimen ulasan. URL default mengikuti `AI_CHAT_API_URL` dengan path `/sentiment` |
+
+Secret diisi dengan `npx wrangler secret put NAMA_SECRET` (nilainya diketik saat diminta, disimpan terenkripsi di Cloudflare dan tidak masuk Git). `PORT`, `HOST`, `DB_PATH`, `COOKIE_SECURE`, dan `TRUST_PROXY` tidak dipakai di Cloudflare: cookie otomatis `Secure` pada HTTPS dan IP diambil dari header `CF-Connecting-IP`.
+
+**Batas paket Free**
+
+- CPU 10 ms per request. Login (hashing scrypt) dan "Muat data demo" termasuk berat. Pada pengujian, login tetap berjalan normal di paket Free; bila muncul Error 1102 (*Worker exceeded resource limits*), upgrade ke Workers Paid di Dashboard → Workers & Pages → Plans.
+- Durable Object: 100.000 request/hari, 100.000 baris ditulis/hari, dan 5 GB data. "Muat data demo" menulis sekitar 3.900 baris.
+
+**Memantau dan memperbarui**
+
+- Log langsung: `npx wrangler tail`, atau Dashboard → Workers & Pages → `heeltoe` → Logs.
+- Setiap ada perubahan kode, jalankan `npm run cf:deploy` lagi. Data tetap tersimpan.
+- Server AI (chatbot RAG dan sentimen) tidak berjalan di Cloudflare. Server tersebut perlu di-host terpisah secara permanen, lalu alamatnya diisi sebagai secret di atas.
+
+### Opsi 2 — Server Node.js sendiri
+
+Build frontend terlebih dahulu lalu jalankan server Node.js di belakang reverse proxy HTTPS (misalnya Nginx atau Caddy). Atur `COOKIE_SECURE=1` dan `TRUST_PROXY=1` hanya bila server benar-benar berjalan di belakang proxy tepercaya yang mengatur header forwarding dengan benar. Pastikan database persisten dan memiliki backup berkala.
 
 QRIS statis dan webhook harus dikonfigurasi menggunakan kredensial merchant yang sah. Jangan memakai QRIS demo untuk menerima pembayaran sungguhan.
 
@@ -317,19 +382,25 @@ QRIS statis dan webhook harus dikonfigurasi menggunakan kredensial merchant yang
 
 ```text
 heeltoe-shoe-cleaning/
-â”œâ”€â”€ frontend/               # React application, Vite config, E2E tests
-â”‚   â”œâ”€â”€ public/             # Frontend static assets (favicon, icons)
-â”‚   â”œâ”€â”€ src/                # React pages, layouts, components, styles
-â”‚   â””â”€â”€ e2e/                # Playwright end-to-end tests
-â”œâ”€â”€ src/                    # Backend database, services, routes, libraries
-â”œâ”€â”€ public/                 # Legacy frontend files retained for reference
-â”œâ”€â”€ scripts/                # Operational and development scripts
-â”œâ”€â”€ test/                   # Backend/API tests
-â”œâ”€â”€ data/                   # Local SQLite data (ignored by Git)
-â”œâ”€â”€ server.js               # Node.js HTTP server, API, React static hosting
-â”œâ”€â”€ package.json            # Root scripts
-â”œâ”€â”€ README.md
-â””â”€â”€ .gitignore
+├── frontend/               # React application, Vite config, E2E tests
+│   ├── public/             # Frontend static assets (favicon, icons, _headers)
+│   ├── src/                # React pages, layouts, components, styles
+│   └── e2e/                # Playwright end-to-end tests
+├── src/                    # Backend database, services, routes, libraries
+│   ├── app.js              # Shared API core (Node.js and Cloudflare Workers)
+│   ├── db.js               # Database layer with pluggable SQLite driver
+│   ├── db-node.js          # Driver: node:sqlite (local file)
+│   └── db-do.js            # Driver: Cloudflare Durable Object SQLite
+├── worker/                 # Cloudflare Worker + Durable Object entry point
+├── public/                 # Legacy frontend files retained for reference
+├── scripts/                # Operational and development scripts
+├── test/                   # Backend/API tests
+├── data/                   # Local SQLite data (ignored by Git)
+├── server.js               # Node.js HTTP server, API, React static hosting
+├── wrangler.jsonc          # Cloudflare Workers configuration
+├── package.json            # Root scripts
+├── README.md
+└── .gitignore
 ```
 
 ### Catatan integrasi AI Chatbot
