@@ -11,12 +11,24 @@ import {
 } from '../../components/analytics/AnalyticsCharts'
 import DataUpdatePanel from '../../components/analytics/DataUpdatePanel'
 import { api, formatRupiah } from '../../services/api'
+import StoryChapters from './analytics/StoryChapters'
+import StoryHeader from './analytics/StoryHeader'
+import { SummaryLine } from './analytics/SummaryLine'
 import '../../styles/analytics.css'
 
 function shiftIsoDate(isoDate, deltaDays) {
   const [y, m, d] = isoDate.split('-').map(Number)
   const dt = new Date(Date.UTC(y, m - 1, d + deltaDays))
   return dt.toISOString().slice(0, 10)
+}
+
+function rangeForChip(chipKey, maxDate) {
+  const refTo = maxDate || new Date().toISOString().slice(0, 10)
+  if (chipKey === '7d') return { from: shiftIsoDate(refTo, -6), to: refTo, grain: 'day' }
+  if (chipKey === '30d') return { from: shiftIsoDate(refTo, -29), to: refTo, grain: 'day' }
+  if (chipKey === 'year') return { from: `${refTo.slice(0, 4)}-01-01`, to: refTo, grain: 'month' }
+  // Default: Bulan ini
+  return { from: `${refTo.slice(0, 7)}-01`, to: refTo, grain: 'day' }
 }
 
 function DeltaBadge({ pct, invert = false }) {
@@ -48,9 +60,12 @@ export default function AnalyticsPage() {
   const isBackoffice = user?.role === 'backoffice' || user?.role === 'admin'
   const isAdmin = user?.role === 'admin'
 
-  const [activeTab, setActiveTab] = useState('overview')
+  const [mode, setMode] = useState('story')
+  const [activeChip, setActiveChip] = useState('month')
+  const [showAdvanced, setShowAdvanced] = useState(false)
 
   const [meta, setMeta] = useState(null)
+  const [story, setStory] = useState(null)
   const [overview, setOverview] = useState(null)
   const [snapshot, setSnapshot] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -65,10 +80,9 @@ export default function AnalyticsPage() {
     channel: '',
     staff: '',
     compare: true,
-    preset: '30d',
   })
 
-  const loadData = useCallback(async (nextFilters) => {
+  const loadData = useCallback(async (nextFilters, chipKey = activeChip, targetMode = mode) => {
     setLoading(true)
     setError('')
     try {
@@ -78,66 +92,66 @@ export default function AnalyticsPage() {
       setMeta(metaRes)
 
       const activeSource = nextFilters.source || metaRes.active_source
-      const ovParams = new URLSearchParams()
-      ovParams.set('source', activeSource)
-      if (nextFilters.from) ovParams.set('from', nextFilters.from)
-      if (nextFilters.to) ovParams.set('to', nextFilters.to)
-      if (nextFilters.grain) ovParams.set('grain', nextFilters.grain)
-      if (nextFilters.service) ovParams.set('service', nextFilters.service)
-      if (nextFilters.channel) ovParams.set('channel', nextFilters.channel)
-      if (nextFilters.staff) ovParams.set('staff', nextFilters.staff)
-      if (nextFilters.compare) ovParams.set('compare', '1')
+      const srcInfo = metaRes.sources?.find((s) => s.source === activeSource)
+      const computedRange =
+        nextFilters.from && nextFilters.to
+          ? { from: nextFilters.from, to: nextFilters.to, grain: nextFilters.grain || 'day' }
+          : rangeForChip(chipKey, srcInfo?.max_date)
 
-      const [ovRes, snapRes] = await Promise.all([
-        api(`/api/analytics/overview?${ovParams.toString()}`),
-        api(`/api/analytics/snapshot?source=${encodeURIComponent(activeSource)}`),
-      ])
+      const params = new URLSearchParams()
+      params.set('source', activeSource)
+      params.set('from', computedRange.from)
+      params.set('to', computedRange.to)
+      if (nextFilters.service) params.set('service', nextFilters.service)
+      if (nextFilters.channel) params.set('channel', nextFilters.channel)
+      if (nextFilters.staff) params.set('staff', nextFilters.staff)
 
-      setOverview(ovRes)
-      setSnapshot(snapRes)
+      if (targetMode === 'story') {
+        const storyRes = await api(`/api/analytics/story?${params.toString()}`)
+        setStory(storyRes)
+      } else {
+        params.set('grain', computedRange.grain)
+        if (nextFilters.compare) params.set('compare', '1')
+        const [ovRes, snapRes] = await Promise.all([
+          api(`/api/analytics/overview?${params.toString()}`),
+          api(`/api/analytics/snapshot?source=${encodeURIComponent(activeSource)}`),
+        ])
+        setOverview(ovRes)
+        setSnapshot(snapRes)
+      }
+
       setFilters((prev) => ({
         ...prev,
         source: activeSource,
-        from: prev.from || ovRes.range.from,
-        to: prev.to || ovRes.range.to,
+        from: computedRange.from,
+        to: computedRange.to,
+        grain: computedRange.grain,
       }))
     } catch (err) {
       setError(err.message || 'Gagal memuat data analitik.')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [activeChip, mode])
 
   useEffect(() => {
-    loadData(filters)
+    loadData(filters, 'month', 'story')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  function applyPreset(presetKey) {
+  function handleSelectChip(chipKey) {
     const activeSrcInfo = meta?.sources?.find((s) => s.source === (filters.source || meta?.active_source))
-    const refTo = activeSrcInfo?.max_date || overview?.range?.to || new Date().toISOString().slice(0, 10)
-    let nextFrom = shiftIsoDate(refTo, -29)
-    let nextGrain = 'day'
-
-    if (presetKey === '7d') {
-      nextFrom = shiftIsoDate(refTo, -6)
-    } else if (presetKey === '90d') {
-      nextFrom = shiftIsoDate(refTo, -89)
-      nextGrain = 'week'
-    } else if (presetKey === 'ytd') {
-      nextFrom = `${refTo.slice(0, 4)}-01-01`
-      nextGrain = 'month'
-    }
-
-    const updated = { ...filters, from: nextFrom, to: refTo, grain: nextGrain, preset: presetKey }
+    const range = rangeForChip(chipKey, activeSrcInfo?.max_date)
+    const updated = { ...filters, ...range }
+    setActiveChip(chipKey)
     setFilters(updated)
-    loadData(updated)
+    loadData(updated, chipKey, mode)
   }
 
   function handleFilterChange(patch) {
-    const updated = { ...filters, ...patch, preset: '' }
+    const updated = { ...filters, ...patch }
     setFilters(updated)
-    loadData(updated)
+    loadData(updated, activeChip, mode)
   }
 
   function handleSourceChange(newSource) {
@@ -148,221 +162,90 @@ export default function AnalyticsPage() {
       to: '',
       service: '',
       staff: '',
-      preset: '30d',
     }
+    setActiveChip('month')
     setFilters(updated)
-    loadData(updated)
+    loadData(updated, 'month', mode)
+  }
+
+  function handleModeChange(nextMode) {
+    setMode(nextMode)
+    if (nextMode !== 'update') {
+      loadData(filters, activeChip, nextMode)
+    }
   }
 
   const showMoney = Boolean(overview?.money)
   const showReviews = Boolean(overview?.reviews)
+  const activePeriod = mode === 'story' ? story?.period : overview?.range
+  const isDemo = mode === 'story' ? Boolean(story?.is_demo) : Boolean(overview?.is_demo)
 
   return (
     <div className="analytics-page">
-      <div className="analytics-header">
-        <div>
-          <h1>Analitik bisnis</h1>
-          <p>
-            Pantau volume order, ketepatan waktu, beban staf, okupansi rak, dan performa layanan HeelToe.
-          </p>
-        </div>
-        <div className="analytics-header-actions">
-          {isBackoffice && (
-            <div className="analytics-tabs" role="tablist" aria-label="Tampilan analitik">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'overview'}
-                className={`analytics-preset-btn ${activeTab === 'overview' ? 'active' : ''}`}
-                onClick={() => setActiveTab('overview')}
-              >
-                Ringkasan Analitik
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'update'}
-                className={`analytics-preset-btn ${activeTab === 'update' ? 'active' : ''}`}
-                onClick={() => setActiveTab('update')}
-              >
-                Perbarui data
-              </button>
-            </div>
-          )}
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            onClick={() => loadData(filters)}
-            disabled={loading}
-          >
-            {loading ? 'Memuat...' : 'Muat ulang'}
-          </button>
-        </div>
-      </div>
+      <StoryHeader
+        mode={mode}
+        onModeChange={handleModeChange}
+        isBackoffice={isBackoffice}
+        isDemo={isDemo}
+        period={activePeriod}
+        activeChip={activeChip}
+        onSelectChip={handleSelectChip}
+        showAdvanced={showAdvanced}
+        onToggleAdvanced={() => setShowAdvanced((v) => !v)}
+        filters={filters}
+        meta={meta}
+        onFilterChange={handleFilterChange}
+        onSourceChange={handleSourceChange}
+      />
 
-      {activeTab === 'update' && isBackoffice ? (
+      {mode === 'update' && isBackoffice ? (
         <DataUpdatePanel
           meta={meta}
           isAdmin={isAdmin}
           onDataChanged={async (newSource) => {
             const next = newSource
-              ? { ...filters, source: newSource, from: '', to: '', preset: '30d' }
+              ? { ...filters, source: newSource, from: '', to: '' }
               : filters
+            setActiveChip('month')
             setFilters(next)
-            await loadData(next)
+            await loadData(next, 'month', 'story')
           }}
         />
-      ) : (
-        <>
-
-      {overview?.is_demo && (
-        <div className="analytics-demo-banner" role="status">
-          <span>Data demo — bukan data asli UMKM</span>
-          <span>Periode acuan: {overview.range.from} s.d. {overview.range.to}</span>
-        </div>
-      )}
-
-      <section className="analytics-filter-bar" aria-label="Filter analitik">
-        <div className="analytics-presets">
-          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>Rentang cepat:</span>
-          {[
-            ['7d', '7 hari'],
-            ['30d', '30 hari'],
-            ['90d', '90 hari'],
-            ['ytd', 'Tahun berjalan'],
-          ].map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className={`analytics-preset-btn ${filters.preset === key ? 'active' : ''}`}
-              onClick={() => applyPreset(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="analytics-filter-grid">
-          {isBackoffice && (
-            <label className="analytics-field">
-              Sumber data
-              <select
-                value={filters.source || meta?.active_source || 'dummy'}
-                onChange={(e) => handleSourceChange(e.target.value)}
-              >
-                {(meta?.sources || []).map((s) => (
-                  <option key={s.source} value={s.source}>
-                    {s.source === 'live'
-                      ? `Live aplikasi (${s.rows})`
-                      : s.source === 'upload'
-                        ? `Unggahan CSV (${s.rows})`
-                        : `Data demo (${s.rows})`}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-
-          <label className="analytics-field">
-            Dari tanggal
-            <input
-              type="date"
-              value={filters.from}
-              onChange={(e) => handleFilterChange({ from: e.target.value })}
-            />
-          </label>
-
-          <label className="analytics-field">
-            Sampai tanggal
-            <input
-              type="date"
-              value={filters.to}
-              onChange={(e) => handleFilterChange({ to: e.target.value })}
-            />
-          </label>
-
-          <label className="analytics-field">
-            Granularitas
-            <select
-              value={filters.grain}
-              onChange={(e) => handleFilterChange({ grain: e.target.value })}
-            >
-              <option value="day">Harian</option>
-              <option value="week">Mingguan</option>
-              <option value="month">Bulanan</option>
-            </select>
-          </label>
-
-          <label className="analytics-field">
-            Layanan
-            <select
-              value={filters.service}
-              onChange={(e) => handleFilterChange({ service: e.target.value })}
-            >
-              <option value="">Semua layanan</option>
-              {(meta?.filters?.services || []).map((svc) => (
-                <option key={svc} value={svc}>{svc}</option>
-              ))}
-            </select>
-          </label>
-
-          <label className="analytics-field">
-            Kanal
-            <select
-              value={filters.channel}
-              onChange={(e) => handleFilterChange({ channel: e.target.value })}
-            >
-              <option value="">Semua kanal</option>
-              <option value="COUNTER">Datang langsung</option>
-              <option value="WEB">Pesan online</option>
-            </select>
-          </label>
-
-          <label className="analytics-field">
-            Staf
-            <select
-              value={filters.staff}
-              onChange={(e) => handleFilterChange({ staff: e.target.value })}
-            >
-              <option value="">Semua staf</option>
-              {(meta?.filters?.staffs || []).map((st) => (
-                <option key={st} value={st}>{st}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <label className="analytics-toggle">
-          <input
-            type="checkbox"
-            checked={filters.compare}
-            onChange={(e) => handleFilterChange({ compare: e.target.checked })}
-          />
-          Bandingkan dengan periode sebelumnya
-          {overview?.range?.prev && (
-            <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-              ({overview.range.prev.from} s.d. {overview.range.prev.to})
-            </span>
-          )}
-        </label>
-      </section>
-
-      {error && (
+      ) : error ? (
         <div className="analytics-state-box" role="alert">
           <p>{error}</p>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => loadData(filters)}>
+          <button
+            type="button"
+            className="btn btn-primary story-btn-tall"
+            onClick={() => loadData(filters, activeChip, mode)}
+          >
             Coba lagi
           </button>
         </div>
-      )}
-
-      {!error && loading && !overview && (
-        <div className="analytics-state-box" role="status">
-          Memuat data analitik bisnis...
+      ) : loading && ((mode === 'story' && !story) || (mode === 'detail' && !overview)) ? (
+        <div className="story-skeleton" role="status" aria-label="Memuat data analitik">
+          <div className="story-skeleton-line" />
+          <div className="story-stat-grid">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="story-skeleton-card" />
+            ))}
+          </div>
         </div>
-      )}
-
-      {!error && overview && (
+      ) : mode === 'story' && story ? (
+        story.cards?.[0]?.value === 0 ? (
+          <div className="analytics-state-box">
+            <p>Belum ada data. Coba pilih periode lain atau muat data demo.</p>
+          </div>
+        ) : (
+          <>
+            <SummaryLine summary={story.summary} cards={story.cards} />
+            <StoryChapters
+              chapters={story.chapters}
+              onOpenDetail={() => handleModeChange('detail')}
+            />
+          </>
+        )
+      ) : overview ? (
         <>
           <section className="analytics-kpi-grid" aria-label="Indikator utama">
             <KpiCard
@@ -457,7 +340,7 @@ export default function AnalyticsPage() {
                   {snapshot?.rack?.occupancy_pct ?? 0}%)
                 </span>
               </div>
-              <div className="analytics-rack-bar" aria-label="Okupansi rak">
+              <div className="analytics-rack-bar" aria-label="Rak terisi">
                 <div
                   className="analytics-rack-fill"
                   style={{ width: `${Math.min(100, snapshot?.rack?.occupancy_pct ?? 0)}%` }}
@@ -539,9 +422,7 @@ export default function AnalyticsPage() {
             </section>
           </div>
         </>
-      )}
-        </>
-      )}
+      ) : null}
     </div>
   )
 }
