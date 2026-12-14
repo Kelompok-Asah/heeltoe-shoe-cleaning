@@ -62,7 +62,7 @@ async function loginAs(username, password) {
 }
 
 before(async () => {
-  const sampleCsv = fs.readFileSync(path.resolve(__dirname, '..', 'data', 'analytics_demo_sample.csv'), 'utf8');
+  const sampleCsv = fs.readFileSync(path.resolve(__dirname, 'fixtures', 'analytics_demo_sample.csv'), 'utf8');
   sampleRows = parseCsvObjects(sampleCsv).rows;
 
   const probe = http.createServer();
