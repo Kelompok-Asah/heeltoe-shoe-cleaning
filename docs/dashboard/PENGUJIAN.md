@@ -5,6 +5,7 @@
 |---|---|---|
 | `test/csv.test.js` | Parsing RFC 4180 (BOM UTF-8, kutip ganda, koma & newline dalam kutip, error kutip tak ditutup) + round-trip `toCsv` | Lulus (3/3) |
 | `test/analytics.test.js` | (a) `frontoffice` tanpa `money`/`reviews` & 403 upload/rebuild; (b) `backoffice` menerima semua blok + `template.csv`; (c) tanpa login = 401; (d) baris CSV invalid ditolak dengan nomor baris; (e) upsert idempoten; (f) filter `service` & `channel`; (g) `compare=1` periode sebelumnya; snapshot, rebuild-live, & hapus sumber khusus `admin` | Lulus (8/8) |
+| `test/analytics-story.test.js` | (a) `frontoffice` tanpa bab 5 & tanpa teks `Rp`/rating/dispute; (b) `backoffice` menerima bab 5; (c) tanpa login = 401; (d,f) kalimat naik/turun/hampir sama & ambang `good`/`watch`/`bad`; (e) periode kosong aman; (g) filter layanan mengubah isi bab | Lulus (6/6) |
 | `test/tasks.test.js` | Migrasi `SCHEMA_V5` menaikkan `PRAGMA user_version = 5` & tabel `analytics_fact` tersedia | Lulus |
 
 ## 2. Verifikasi Data Dummy

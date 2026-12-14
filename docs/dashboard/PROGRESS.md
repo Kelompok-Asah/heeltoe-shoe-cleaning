@@ -7,8 +7,8 @@ Branch: `feat/analytics-dashboard`
 - [x] **Fase B — Endpoint Story + Tes:** `src/services/analyticsStory.js` (`ANALYTICS_THRESHOLDS`, templat deterministik, pemangkasan ketat peran `frontoffice`), `GET /api/analytics/story` di `src/routes/analytics.js`, `test/analytics-story.test.js` (6 skenario a–g lulus, total 74/74 tes).
 - [x] **Fase C — UI Mode "Cerita":** `StoryHeader`, `SummaryLine`, `StatCard`, `StoryChapters`, `StatusBadge`, `ExplainTip` + tombol "Detail lengkap", loading skeleton, keadaan kosong & galat, responsif mobile 390px.
 - [x] **Fase D — Pemolesan Bahasa & Uji Keterbacaan:** Seluruh teks mode Cerita diverifikasi bebas jargon (`turnaround`, `heatmap`, `grain`, `hr`, `psg`); `docs/dashboard/UJI_KETERBACAAN.md` dibuat (5 pertanyaan uji untuk 3 responden awam).
-- [ ] **Fase E — Tes UI & Dokumentasi:** Update `frontend/e2e/analytics.spec.js`, `README.md`, `docs/dashboard/PENGUJIAN.md`.
-- [ ] **Fase F — Verifikasi Akhir:** Tes + build + lint + screenshot.
+- [x] **Fase E — Tes UI & Dokumentasi:** `frontend/e2e/analytics.spec.js` diperbarui untuk mode Cerita & Detail lengkap, `README.md` diperbarui (mode Cerita vs Detail & arti ambang status), `docs/dashboard/PENGUJIAN.md` diperbarui.
+- [x] **Fase F — Verifikasi Akhir:** `npm test` (**74/74 lulus**), `npm run build` (**hijau**, chunk `AnalyticsPage` terpisah `41.79 kB`), `npm run lint:frontend` (**0 error**). Screenshot Playwright tertunda karena binary Chromium belum terpasang di mesin lokal (`npx --prefix frontend playwright install chromium`).
 
 ## Status Fase V1 (Pondasi & Detail Lengkap)
 - [x] **Fase 0 — Persiapan:** Verifikasi struktur repo (`server.js`, `src/db.js` `PRAGMA user_version = 4`, `frontend/src/layouts/DashboardLayout.jsx`, `frontend/src/App.jsx`), buat `docs/dashboard/PROGRESS.md`, dan verifikasi baseline `npm test` + `npm run build`.

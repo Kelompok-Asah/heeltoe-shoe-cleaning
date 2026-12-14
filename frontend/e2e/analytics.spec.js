@@ -8,36 +8,38 @@ async function login(page, username, password) {
   await page.waitForURL(/\/app\//)
 }
 
-test.describe('Dashboard Analitik Bisnis', () => {
-  test('frontoffice melihat analitik operasional tanpa kartu uang/rating', async ({ page }) => {
+test.describe('Dashboard Analitik Bisnis — Mode Cerita & Detail Lengkap', () => {
+  test('frontoffice melihat mode Cerita (bab 1–4) tanpa bab 5 atau teks Rp', async ({ page }) => {
     await login(page, 'fo', 'fo123')
     await page.goto('/app/analitik')
 
-    await expect(page.getByRole('heading', { name: /analitik bisnis/i })).toBeVisible()
-    await expect(page.getByText('Order masuk')).toBeVisible()
-    await expect(page.getByText('Pasang sepatu dikerjakan')).toBeVisible()
+    await expect(page.getByRole('heading', { name: /cerita bisnis heeltoe/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /apa yang paling laku/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /kapan paling ramai/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /apakah kita menepati janji/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /yang perlu dikerjakan sekarang/i })).toBeVisible()
 
-    // Kartu keuangan, rating, dan tab Perbarui data tidak boleh muncul untuk frontoffice
-    await expect(page.getByText('Perkiraan pemasukan dari layanan')).toHaveCount(0)
-    await expect(page.getByText('Rating rata-rata')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: /pelanggan & pemasukan/i })).toHaveCount(0)
     await expect(page.getByRole('tab', { name: /perbarui data/i })).toHaveCount(0)
+
+    const bodyText = await page.locator('#view').innerText()
+    expect(/\bRp\b/i.test(bodyText)).toBeFalsy()
   })
 
-  test('backoffice melihat kartu uang, rating, dan mengubah filter memperbarui tampilan', async ({ page }) => {
+  test('backoffice melihat bab 5, perubahan periode, dan mode Detail lengkap', async ({ page }) => {
     await login(page, 'bo', 'bo123')
     await page.goto('/app/analitik')
 
-    await expect(page.getByRole('heading', { name: /analitik bisnis/i })).toBeVisible()
-    await expect(page.getByText('Perkiraan pemasukan dari layanan')).toBeVisible()
-    await expect(page.getByText('Rating rata-rata')).toBeVisible()
-    await expect(page.getByRole('tab', { name: /perbarui data/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /pelanggan & pemasukan/i })).toBeVisible()
 
-    // Ubah filter preset ke 7 hari dan pastikan request overview dipanggil ulang
     const respPromise = page.waitForResponse(
-      (res) => res.url().includes('/api/analytics/overview') && res.status() === 200
+      (res) => res.url().includes('/api/analytics/story') && res.status() === 200
     )
     await page.getByRole('button', { name: '7 hari' }).click()
     const resp = await respPromise
     expect(resp.ok()).toBeTruthy()
+
+    await page.getByRole('tab', { name: /detail lengkap/i }).click()
+    await expect(page.getByRole('heading', { name: /pembagian kerja tim/i })).toBeVisible()
   })
 })
