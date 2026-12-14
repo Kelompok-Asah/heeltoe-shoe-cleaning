@@ -3,7 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { run, tx, migrate } = require('../src/db');
+const { run, tx, migrate, setSetting } = require('../src/db');
 const { parseCsvObjects } = require('../src/lib/csv');
 
 const DEFAULT_CSV = path.resolve(__dirname, '..', 'data', 'analytics_demo.csv');
@@ -171,6 +171,7 @@ function loadDemoCsv(csvPath = DEFAULT_CSV) {
         row.rating, row.sentiment, row.dispute_category
       );
     }
+    setSetting('analytics.dummy_updated_at', new Date().toISOString());
   });
 
   const orderCount = new Set(normalized.map((r) => r.order_code)).size;

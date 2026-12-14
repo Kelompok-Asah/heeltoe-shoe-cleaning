@@ -9,6 +9,7 @@ import {
   TurnaroundChart,
   WorkloadChart,
 } from '../../components/analytics/AnalyticsCharts'
+import DataUpdatePanel from '../../components/analytics/DataUpdatePanel'
 import { api, formatRupiah } from '../../services/api'
 import '../../styles/analytics.css'
 
@@ -45,6 +46,9 @@ function KpiCard({ label, value, sub, pct, invert = false }) {
 export default function AnalyticsPage() {
   const { user } = useOutletContext() || {}
   const isBackoffice = user?.role === 'backoffice' || user?.role === 'admin'
+  const isAdmin = user?.role === 'admin'
+
+  const [activeTab, setActiveTab] = useState('overview')
 
   const [meta, setMeta] = useState(null)
   const [overview, setOverview] = useState(null)
@@ -162,15 +166,54 @@ export default function AnalyticsPage() {
             Pantau volume order, ketepatan waktu, beban staf, okupansi rak, dan performa layanan HeelToe.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-outline btn-sm"
-          onClick={() => loadData(filters)}
-          disabled={loading}
-        >
-          {loading ? 'Memuat...' : 'Muat ulang'}
-        </button>
+        <div className="analytics-header-actions">
+          {isBackoffice && (
+            <div className="analytics-tabs" role="tablist" aria-label="Tampilan analitik">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'overview'}
+                className={`analytics-preset-btn ${activeTab === 'overview' ? 'active' : ''}`}
+                onClick={() => setActiveTab('overview')}
+              >
+                Ringkasan Analitik
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'update'}
+                className={`analytics-preset-btn ${activeTab === 'update' ? 'active' : ''}`}
+                onClick={() => setActiveTab('update')}
+              >
+                Perbarui data
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => loadData(filters)}
+            disabled={loading}
+          >
+            {loading ? 'Memuat...' : 'Muat ulang'}
+          </button>
+        </div>
       </div>
+
+      {activeTab === 'update' && isBackoffice ? (
+        <DataUpdatePanel
+          meta={meta}
+          isAdmin={isAdmin}
+          onDataChanged={async (newSource) => {
+            const next = newSource
+              ? { ...filters, source: newSource, from: '', to: '', preset: '30d' }
+              : filters
+            setFilters(next)
+            await loadData(next)
+          }}
+        />
+      ) : (
+        <>
 
       {overview?.is_demo && (
         <div className="analytics-demo-banner" role="status">
@@ -495,6 +538,8 @@ export default function AnalyticsPage() {
               )}
             </section>
           </div>
+        </>
+      )}
         </>
       )}
     </div>

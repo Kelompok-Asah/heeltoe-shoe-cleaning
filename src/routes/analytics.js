@@ -72,6 +72,11 @@ module.exports = (r) => {
     return analytics.rebuildLive();
   });
 
+  r.post('/api/analytics/seed-demo', ADMIN_ONLY, () => {
+    const { loadDemoCsv } = require('../../scripts/load-analytics-demo');
+    return loadDemoCsv();
+  });
+
   r.delete('/api/analytics/source/:source', ADMIN_ONLY, (ctx) => {
     return analytics.deleteSource(ctx.params.source);
   });

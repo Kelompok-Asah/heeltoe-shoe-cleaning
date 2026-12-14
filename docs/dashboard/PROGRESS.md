@@ -7,7 +7,7 @@ Branch: `feat/analytics-dashboard`
 - [x] **Fase 1 — Skema + Muat Data Dummy:** `SCHEMA_V5` (`analytics_fact` + indeks) di `src/db.js`, `src/lib/csv.js` (RFC 4180), `scripts/load-analytics-demo.js`, `npm run demo:seed`, `scripts/check-analytics-demo.js` (2.277 order, 3.883 baris, Jan Rp10,73 jt, Nov Rp29,24 jt, tepat waktu Jul 85,49% -> Agu 62,43%, WEB sebelum Juni = 0, rak 25/45).
 - [x] **Fase 2 — Lapisan Query & API:** `src/services/analytics.js` (query SQL berparameter, whitelist `grain`/`source`, ETL `rebuildLive`, validasi & upsert CSV), `src/routes/analytics.js` (guard peran di server + pemangkasan `money`/`reviews` untuk `frontoffice`), registrasi di `server.js`, `test/csv.test.js`, `test/analytics.test.js` (semua kasus a–g lulus).
 - [x] **Fase 3 — UI Dashboard:** `frontend/src/pages/dashboard/AnalyticsPage.jsx`, `frontend/src/components/analytics/AnalyticsCharts.jsx` (komponen SVG interaktif tanpa dependensi eksternal + tabel aksesibilitas + `aria-label`), `frontend/src/styles/analytics.css`, menu "Analitik bisnis" & rute lazy-loaded `/app/analitik` di `DashboardLayout.jsx` dan `App.jsx`.
-- [ ] **Fase 4 — Pembaruan Data:** Layar "Perbarui data" (template, validasi/impor CSV per 500 baris, rebuild live, muat/hapus demo).
+- [x] **Fase 4 — Pembaruan Data:** `frontend/src/components/analytics/DataUpdatePanel.jsx`, `frontend/src/utils/csv.js`, tab "Perbarui data" untuk `backoffice`/`admin` (status sumber, unduh template CSV, pratinjau + validasi per 500 baris + daftar galat per baris, impor dengan progress bar, sinkronkan live, dan muat/hapus data demo khusus `admin` lewat `POST /api/analytics/seed-demo` dan `DELETE /api/analytics/source/dummy`).
 - [ ] **Fase 5 — Pengujian & Dokumentasi:** E2E Playwright (`frontoffice` vs `backoffice` & filter), update `README.md`, buat `docs/dashboard/PENGUJIAN.md`.
 - [ ] **Fase 6 — Verifikasi Akhir:** Jalankan semua tes, build, lint frontend, dan ambil screenshot kedua peran.
 
@@ -24,4 +24,4 @@ Branch: `feat/analytics-dashboard`
 
 ## Langkah Berikutnya (Handoff jika dilanjutkan di sesi/akun lain)
 - Rencana lengkap & konteks ada di `data_science/documentation/dashboard/PROMPT.md` dan `data_science/documentation/dashboard/DUMMY_DATA_PLAN.md`.
-- Lanjutkan ke **Fase 4 — Pembaruan Data** (layar "Perbarui data" untuk backoffice/admin: unduh template, validasi & impor CSV per 500 baris, sinkronkan data live, muat/hapus data demo).
+- Lanjutkan ke **Fase 5 — Pengujian E2E Playwright & Dokumentasi** (`frontend/e2e/analytics.spec.js`, update `README.md`, buat `docs/dashboard/PENGUJIAN.md`).
