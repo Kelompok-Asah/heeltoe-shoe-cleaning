@@ -48,3 +48,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars

@@ -1,50 +1,29 @@
 'use strict';
-// Database: SQLite bawaan Node (node:sqlite) — tanpa dependensi, satu file, mode WAL.
-const { DatabaseSync } = require('node:sqlite');
-const fs = require('node:fs');
-const path = require('node:path');
+// Database: lapisan tipis di atas dua driver SQLite.
+//  - Node.js : node:sqlite (file lokal) → npm start, npm test, scripts/*
+//  - Workers : SQLite bawaan Durable Object → Cloudflare
+// Semua modul tetap memanggil all/get/run/tx dari sini, jadi kode route tidak berubah.
 
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'sepatu-kinclong.db');
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-
-const db = new DatabaseSync(DB_PATH);
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA synchronous = NORMAL;
-  PRAGMA foreign_keys = ON;
-  PRAGMA busy_timeout = 5000;
-  PRAGMA temp_store = MEMORY;
-  PRAGMA cache_size = -16000;
-`);
-
-// Cache prepared statement agar query berulang tidak di-parse ulang.
-const cache = new Map();
-function stmt(sql) {
-  let s = cache.get(sql);
-  if (!s) { s = db.prepare(sql); cache.set(sql, s); }
-  return s;
+let driver = null;
+function useDriver(d) { driver = d; }
+function current() {
+  if (!driver) driver = require('./db-node').createNodeDriver(); // default: Node
+  return driver;
 }
+
 const clean = (p) => p.map((v) => (v === undefined ? null : typeof v === 'boolean' ? (v ? 1 : 0) : v));
-const all = (sql, ...p) => stmt(sql).all(...clean(p));
-const get = (sql, ...p) => stmt(sql).get(...clean(p));
-const run = (sql, ...p) => stmt(sql).run(...clean(p));
+const all = (sql, ...p) => current().all(sql, clean(p));
+const get = (sql, ...p) => current().get(sql, clean(p));
+const run = (sql, ...p) => current().run(sql, clean(p));
+const exec = (sql) => current().exec(sql);
 
 // Transaksi (bersarang = ikut transaksi luar).
 let depth = 0;
 function tx(fn) {
   if (depth > 0) return fn();
-  db.exec('BEGIN IMMEDIATE');
   depth = 1;
-  try {
-    const r = fn();
-    db.exec('COMMIT');
-    return r;
-  } catch (e) {
-    db.exec('ROLLBACK');
-    throw e;
-  } finally {
-    depth = 0;
-  }
+  try { return current().transaction(fn); }
+  finally { depth = 0; }
 }
 
 const SCHEMA = `
@@ -419,42 +398,42 @@ CREATE INDEX IF NOT EXISTS idx_af_source_staff ON analytics_fact (source, staff_
 CREATE INDEX IF NOT EXISTS idx_af_source_status ON analytics_fact (source, order_status);
 `;
 function migrate() {
-  let v = db.prepare('PRAGMA user_version').get().user_version;
+  let v = current().getVersion();
 
   if (v < 1) {
-    db.exec(SCHEMA);
-    db.exec('PRAGMA user_version = 1');
+    exec(SCHEMA);
+    current().setVersion(1);
     v = 1;
   }
 
   if (v < 2) {
-    db.exec(SCHEMA_V2);
-    db.exec('PRAGMA user_version = 2');
+    exec(SCHEMA_V2);
+    current().setVersion(2);
     v = 2;
   }
 
   if (v < 3) {
     // Rebuild tabel harus di luar transaksi dan tanpa penegakan FK.
-    db.exec('PRAGMA foreign_keys = OFF');
+    current().setForeignKeys(false);
 
     try {
-      db.exec(SCHEMA_V3);
+      exec(SCHEMA_V3);
     } finally {
-      db.exec('PRAGMA foreign_keys = ON');
+      current().setForeignKeys(true);
     }
 
-    db.exec('PRAGMA user_version = 3');
+    current().setVersion(3);
   }
 
   if (v < 4) {
-    db.exec(SCHEMA_V4);
-    db.exec('PRAGMA user_version = 4');
+    exec(SCHEMA_V4);
+    current().setVersion(4);
     v = 4;
   }
 
   if (v < 5) {
-    db.exec(SCHEMA_V5);
-    db.exec('PRAGMA user_version = 5');
+    exec(SCHEMA_V5);
+    current().setVersion(5);
     v = 5;
   }
   // Backfill harus dilakukan setelah kolom order_units.code tersedia.
@@ -476,4 +455,8 @@ function setSetting(key, value) {
   run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, String(value));
 }
 
-module.exports = { db, all, get, run, tx, migrate, getSetting, setSetting, DB_PATH };
+module.exports = {
+  all, get, run, tx, exec, migrate, getSetting, setSetting, useDriver,
+  get db() { return current().raw; },
+  get DB_PATH() { return current().path; },
+};
