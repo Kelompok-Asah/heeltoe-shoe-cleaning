@@ -1,0 +1,21 @@
+# Progress Implementasi — Dashboard Analitik Bisnis HeelToe
+
+Branch: `feat/analytics-dashboard`
+
+## Status Fase
+- [x] **Fase 0 — Persiapan:** Verifikasi struktur repo (`server.js`, `src/db.js` `PRAGMA user_version = 4`, `frontend/src/layouts/DashboardLayout.jsx`, `frontend/src/App.jsx`), buat `docs/dashboard/PROGRESS.md`, dan verifikasi baseline `npm test` + `npm run build`.
+- [ ] **Fase 1 — Skema + Muat Data Dummy:** `SCHEMA_V5` (`analytics_fact` + indeks) di `src/db.js`, `scripts/load-analytics-demo.js`, `npm run demo:seed`, `scripts/check-analytics-demo.js`.
+- [ ] **Fase 2 — Lapisan Query & API:** `src/lib/csv.js`, `src/services/analytics.js`, `src/routes/analytics.js`, registrasi di `server.js`, `test/analytics.test.js`.
+- [ ] **Fase 3 — UI Dashboard:** `frontend/src/pages/dashboard/AnalyticsPage.jsx`, `frontend/src/styles/analytics.css`, menu & rute lazy-loaded.
+- [ ] **Fase 4 — Pembaruan Data:** Layar "Perbarui data" (template, validasi/impor CSV per 500 baris, rebuild live, muat/hapus demo).
+- [ ] **Fase 5 — Pengujian & Dokumentasi:** E2E Playwright (`frontoffice` vs `backoffice` & filter), update `README.md`, buat `docs/dashboard/PENGUJIAN.md`.
+- [ ] **Fase 6 — Verifikasi Akhir:** Jalankan semua tes, build, lint frontend, dan ambil screenshot kedua peran.
+
+## Keputusan Teknis (Fase 0)
+- `PRAGMA user_version` saat ini adalah **4** (`SCHEMA_V4`), sehingga migrasi baru akan menjadi `SCHEMA_V5` (`PRAGMA user_version = 5`).
+- Data dummy sudah tersedia di `data/analytics_demo.csv` dan `data/analytics_demo_sample.csv` (tidak perlu menulis generator).
+- Fitur analitik dikerjakan pada branch terpisah `feat/analytics-dashboard` dari `main`.
+
+## Perintah yang Dijalankan (Fase 0)
+- `npm test`
+- `npm run build`
