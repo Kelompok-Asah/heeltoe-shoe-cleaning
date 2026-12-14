@@ -5,7 +5,7 @@ Branch: `feat/analytics-dashboard`
 ## Status Fase
 - [x] **Fase 0 — Persiapan:** Verifikasi struktur repo (`server.js`, `src/db.js` `PRAGMA user_version = 4`, `frontend/src/layouts/DashboardLayout.jsx`, `frontend/src/App.jsx`), buat `docs/dashboard/PROGRESS.md`, dan verifikasi baseline `npm test` + `npm run build`.
 - [x] **Fase 1 — Skema + Muat Data Dummy:** `SCHEMA_V5` (`analytics_fact` + indeks) di `src/db.js`, `src/lib/csv.js` (RFC 4180), `scripts/load-analytics-demo.js`, `npm run demo:seed`, `scripts/check-analytics-demo.js` (2.277 order, 3.883 baris, Jan Rp10,73 jt, Nov Rp29,24 jt, tepat waktu Jul 85,49% -> Agu 62,43%, WEB sebelum Juni = 0, rak 25/45).
-- [ ] **Fase 2 — Lapisan Query & API:** `src/lib/csv.js`, `src/services/analytics.js`, `src/routes/analytics.js`, registrasi di `server.js`, `test/analytics.test.js`.
+- [x] **Fase 2 — Lapisan Query & API:** `src/services/analytics.js` (query SQL berparameter, whitelist `grain`/`source`, ETL `rebuildLive`, validasi & upsert CSV), `src/routes/analytics.js` (guard peran di server + pemangkasan `money`/`reviews` untuk `frontoffice`), registrasi di `server.js`, `test/csv.test.js`, `test/analytics.test.js` (semua kasus a–g lulus).
 - [ ] **Fase 3 — UI Dashboard:** `frontend/src/pages/dashboard/AnalyticsPage.jsx`, `frontend/src/styles/analytics.css`, menu & rute lazy-loaded.
 - [ ] **Fase 4 — Pembaruan Data:** Layar "Perbarui data" (template, validasi/impor CSV per 500 baris, rebuild live, muat/hapus demo).
 - [ ] **Fase 5 — Pengujian & Dokumentasi:** E2E Playwright (`frontoffice` vs `backoffice` & filter), update `README.md`, buat `docs/dashboard/PENGUJIAN.md`.
@@ -16,6 +16,12 @@ Branch: `feat/analytics-dashboard`
 - Data dummy sudah tersedia di `data/analytics_demo.csv` dan `data/analytics_demo_sample.csv` (tidak perlu menulis generator).
 - Fitur analitik dikerjakan pada branch terpisah `feat/analytics-dashboard` dari `main`.
 
-## Perintah yang Dijalankan (Fase 0)
-- `npm test`
-- `npm run build`
+## Perintah yang Dijalankan (Fase 0–2)
+- `npm run demo:seed`
+- `node --disable-warning=ExperimentalWarning scripts/check-analytics-demo.js`
+- `npm test` (68/68 lulus)
+- `npm run build` (hijau)
+
+## Langkah Berikutnya (Handoff jika dilanjutkan di sesi/akun lain)
+- Rencana lengkap & konteks ada di `data_science/documentation/dashboard/PROMPT.md` dan `data_science/documentation/dashboard/DUMMY_DATA_PLAN.md`.
+- Lanjutkan ke **Fase 3 — UI Dashboard (`frontend/src/pages/dashboard/AnalyticsPage.jsx`, `frontend/src/styles/analytics.css`, menu & rute lazy-loaded di `DashboardLayout.jsx` dan `App.jsx`)**.
