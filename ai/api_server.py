@@ -76,9 +76,14 @@ class RecommendRequest(BaseModel):
 
 
 def predict_service(model: Any, cleaned: str) -> tuple[str, float, list[dict[str, Any]]]:
-    """Predict service + probabilities for either DataFrame or list-based pipelines."""
+    """Predict service + probabilities for either DataFrame or list-based pipelines.
+
+    The 1D text input is tried first: the legacy TF-IDF pipeline also accepts a DataFrame,
+    but then vectorizes the column name instead of the description and always returns the
+    same service. ColumnTransformer pipelines reject the list and fall through to the DataFrame.
+    """
     try:
-        X_in: Any = pd.DataFrame({"description_clean": [cleaned]})
+        X_in: Any = [cleaned]
         if hasattr(model, "predict_proba"):
             probs = model.predict_proba(X_in)[0]
             classes = list(model.classes_)
@@ -86,8 +91,8 @@ def predict_service(model: Any, cleaned: str) -> tuple[str, float, list[dict[str
             pred = str(model.predict(X_in)[0])
             return pred, 1.0, [{"service": pred, "probability": 1.0}]
     except Exception:
-        # Fallback for legacy 1D text pipeline
-        X_in = [cleaned]
+        # Pipeline from ml/train_service_recommender.py expects a DataFrame
+        X_in = pd.DataFrame({"description_clean": [cleaned]})
         if hasattr(model, "predict_proba"):
             probs = model.predict_proba(X_in)[0]
             classes = list(model.classes_)

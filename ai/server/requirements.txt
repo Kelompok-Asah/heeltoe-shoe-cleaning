@@ -1,0 +1,13 @@
+# Versi yang sudah diuji dengan ai/server/test_app.py.
+# Untuk menjalankan tes, pasang juga: pip install pytest httpx
+fastapi==0.168.0
+uvicorn[standard]==0.57.0
+pydantic==2.14.4
+groq==1.7.0
+scikit-learn==1.10.0
+joblib==1.6.0
+numpy==2.5.5
+pandas==3.1.2
+Sastrawi==1.0.1
+fastembed==0.9.1
+faiss-cpu==1.16.1

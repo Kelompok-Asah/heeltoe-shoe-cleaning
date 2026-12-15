@@ -60,6 +60,10 @@ FastAPI (Colab + Ngrok atau host Python sendiri)
 Groq model API
 ```
 
+### Server AI permanen (disarankan untuk production)
+
+Folder [`ai/server/`](ai/server/README.md) berisi versi permanen dari notebook RAG yang dapat di-deploy gratis ke Hugging Face Spaces. Server ini menyediakan `/chat`, `/recommend`, dan `/sentiment` sekaligus dengan URL tetap, sehingga tidak perlu menjalankan Colab dan Ngrok setiap kali aplikasi dipakai. Ikuti panduan di [`ai/server/README.md`](ai/server/README.md), lalu isi secret `AI_CHAT_API_URL`, `AI_CHAT_API_TOKEN`, dan `AI_SENTIMENT_API_TOKEN` di backend.
+
 ### Menyiapkan layanan AI di Google Colab
 
 1. Buka `ai/02_Heeltoe_automation_chatbot.ipynb` di Google Colab. Notebook `02_Heeltoe_API_Server.ipynb` hanya menyediakan rekomendasi layanan (`/recommend`); gunakan notebook automation chatbot untuk endpoint `/chat`.
@@ -357,7 +361,7 @@ Saat deploy pertama, Wrangler meminta nama subdomain `workers.dev`; URL aplikasi
 | `SEED_DEMO` | var di `wrangler.jsonc` | `1` = isi pesanan contoh saat database baru dibuat, `0` = tanpa pesanan contoh |
 | `AI_CHAT_API_URL`, `AI_CHAT_API_TOKEN` | secret | Server AI chatbot. Tanpa ini chatbot menampilkan pesan "belum dikonfigurasi" |
 | `AI_RECOMMEND_API_URL` | secret, opsional | Server rekomendasi FastAPI. Tanpa ini memakai inferensi lokal |
-| `AI_SENTIMENT_API_URL`, `AI_SENTIMENT_API_TOKEN` | secret, opsional | Server analisis sentimen ulasan. URL default mengikuti `AI_CHAT_API_URL` dengan path `/sentiment` |
+| `AI_SENTIMENT_API_URL`, `AI_SENTIMENT_API_TOKEN` | secret, opsional | Server analisis sentimen ulasan. URL default mengikuti `AI_CHAT_API_URL` dengan path `/sentiment`. Bila memakai `ai/server/`, isi token yang sama dengan `AI_CHAT_API_TOKEN` |
 
 Secret diisi dengan `npx wrangler secret put NAMA_SECRET` (nilainya diketik saat diminta, disimpan terenkripsi di Cloudflare dan tidak masuk Git). `PORT`, `HOST`, `DB_PATH`, `COOKIE_SECURE`, dan `TRUST_PROXY` tidak dipakai di Cloudflare: cookie otomatis `Secure` pada HTTPS dan IP diambil dari header `CF-Connecting-IP`.
 
@@ -370,7 +374,7 @@ Secret diisi dengan `npx wrangler secret put NAMA_SECRET` (nilainya diketik saat
 
 - Log langsung: `npx wrangler tail`, atau Dashboard → Workers & Pages → `heeltoe` → Logs.
 - Setiap ada perubahan kode, jalankan `npm run cf:deploy` lagi. Data tetap tersimpan.
-- Server AI (chatbot RAG dan sentimen) tidak berjalan di Cloudflare. Server tersebut perlu di-host terpisah secara permanen, lalu alamatnya diisi sebagai secret di atas.
+- Server AI (chatbot RAG, rekomendasi, dan sentimen) tidak berjalan di Cloudflare. Deploy `ai/server/` ke Hugging Face Spaces mengikuti [`ai/server/README.md`](ai/server/README.md), lalu isi alamat dan token-nya sebagai secret di atas.
 
 ### Opsi 2 — Server Node.js sendiri
 
