@@ -48,7 +48,7 @@ async function newOrder(shoe = 'Adidas Samba cokelat') {
 
 before(async () => {
   proc = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: path.join(tmp, 'test.db'), SEED_DEMO: '0' },
+    env: { ...process.env, GROQ_API_KEY: '', PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: path.join(tmp, 'test.db'), SEED_DEMO: '0' },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   await new Promise((resolve, reject) => {

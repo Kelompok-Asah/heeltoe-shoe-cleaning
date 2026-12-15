@@ -1,7 +1,7 @@
 // Konfigurasi Cloudflare Workers untuk HeelToe.
 // Lokal : npm run build && npx wrangler dev   → http://localhost:8787
 // Deploy: npm run build && npx wrangler deploy
-// Secret (jangan ditulis di sini): npx wrangler secret put AI_CHAT_API_URL, dst.
+// Secret (jangan ditulis di sini): npx wrangler secret put GROQ_API_KEY
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "heeltoe",
@@ -22,6 +22,11 @@
     "bindings": [{ "name": "APP", "class_name": "HeelToeApp" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HeelToeApp"] }],
+
+  // Workers AI: embedding untuk RAG chatbot (gratis 10.000 neuron/hari).
+  // "remote": `wrangler dev` juga memakai Workers AI sungguhan (butuh `wrangler login`).
+  // LLM-nya Groq: npx wrangler secret put GROQ_API_KEY
+  "ai": { "binding": "AI", "remote": true },
 
   // data/analytics_demo.csv diimpor sebagai teks oleh worker/index.js (fitur "muat data demo").
   "rules": [{ "type": "Text", "globs": ["**/*.csv"], "fallthrough": true }],
