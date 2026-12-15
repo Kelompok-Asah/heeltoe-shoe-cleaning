@@ -106,6 +106,7 @@ before(async () => {
   ], {
     env: {
       ...process.env,
+      GROQ_API_KEY: '', // jangan pernah memanggil Groq sungguhan saat tes
       PORT: String(backendPort),
       HOST: '127.0.0.1',
       DB_PATH: path.join(tmp, 'test.db'),
@@ -166,7 +167,7 @@ test('POST /api/public/recommend fallback ke inferensi lokal saat upstream gagal
   });
   assert.equal(res.status, 200);
   assert.equal(res.data.recommended_service, 'Unyellowing');
-  assert.equal(res.data.source, 'local_fallback');
+  assert.equal(res.data.source, 'local_ml');
   assert.equal(res.data.price, 65000);
   assert.equal(res.data.estimated_duration_days, 4);
 });

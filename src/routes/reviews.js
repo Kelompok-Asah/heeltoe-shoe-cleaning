@@ -10,6 +10,8 @@ const {
   str,
 } = require('../lib/util');
 const { requireRole } = require('../lib/auth');
+const llm = require('../lib/ai/llm');
+const { analyzeSentiment } = require('../lib/ai/sentiment');
 
 const BACKOFFICE = requireRole('backoffice');
 const reviewHits = new Map();
@@ -70,54 +72,66 @@ function getSentimentEndpoint() {
   return parsed.toString();
 }
 
+/** Minta label sentimen ke server AI terpisah (ai/server atau notebook Colab). */
+async function requestRemoteSentiment(endpoint, comment) {
+  const url = new URL(endpoint);
+
+  if (!['http:', 'https:'].includes(url.protocol)) {
+    throw new Error('Protokol URL layanan AI tidak didukung.');
+  }
+
+  const headers = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+    'ngrok-skip-browser-warning': 'true',
+  };
+
+  const token = String(process.env.AI_SENTIMENT_API_TOKEN || '').trim();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const upstream = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ text: comment }),
+    signal: AbortSignal.timeout(20_000),
+  });
+
+  if (!upstream.ok) {
+    throw new Error(`Layanan AI merespons HTTP ${upstream.status}.`);
+  }
+
+  const payload = await upstream.json();
+
+  if (
+    !payload ||
+    typeof payload.sentiment !== 'string' ||
+    !payload.sentiment.trim()
+  ) {
+    throw new Error('Respons AI tidak memiliki label sentimen.');
+  }
+
+  const confidence = payload.confidence == null
+    ? null
+    : Number(payload.confidence);
+
+  return { sentiment: payload.sentiment.trim().slice(0, 80), confidence };
+}
+
 async function analyzeReview(reviewId, comment) {
   try {
+    // Server AI terpisah dipakai bila URL-nya diatur; selain itu LLM bawaan backend
+    // (src/lib/ai/sentiment.js) — mode yang dipakai di Cloudflare Workers.
     const endpoint = getSentimentEndpoint();
-
-    if (!endpoint) {
-      throw new Error('URL layanan sentiment belum dikonfigurasi.');
+    let result;
+    if (endpoint) {
+      result = await requestRemoteSentiment(endpoint, comment);
+    } else if (llm.isConfigured()) {
+      result = await analyzeSentiment(comment);
+    } else {
+      throw new Error('Layanan sentiment belum dikonfigurasi (GROQ_API_KEY atau AI_SENTIMENT_API_URL).');
     }
 
-    const url = new URL(endpoint);
-
-    if (!['http:', 'https:'].includes(url.protocol)) {
-      throw new Error('Protokol URL layanan AI tidak didukung.');
-    }
-
-    const headers = {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      'ngrok-skip-browser-warning': 'true',
-    };
-
-    const token = String(process.env.AI_SENTIMENT_API_TOKEN || '').trim();
-    if (token) headers.Authorization = `Bearer ${token}`;
-
-    const upstream = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ text: comment }),
-      signal: AbortSignal.timeout(20_000),
-    });
-
-    if (!upstream.ok) {
-      throw new Error(`Layanan AI merespons HTTP ${upstream.status}.`);
-    }
-
-    const payload = await upstream.json();
-
-    if (
-      !payload ||
-      typeof payload.sentiment !== 'string' ||
-      !payload.sentiment.trim()
-    ) {
-      throw new Error('Respons AI tidak memiliki label sentimen.');
-    }
-
-    const sentiment = payload.sentiment.trim().slice(0, 80);
-    const confidence = payload.confidence == null
-      ? null
-      : Number(payload.confidence);
+    const { sentiment, confidence } = result;
 
     if (
       confidence !== null &&

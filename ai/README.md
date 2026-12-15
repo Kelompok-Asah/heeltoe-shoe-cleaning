@@ -63,7 +63,8 @@ Pada pipeline pelatihan (`ml/train_service_recommender.py`) dan laporan evaluasi
   3. Integrasi bot Telegram (`@heeltoe_shoe_bot`) melalui mekanisme *polling* `getUpdates` yang meneruskan pesan pengguna ke endpoint lokal `[http://127.0.0.1:8000/chat](http://127.0.0.1:8000/chat)`.
 
 
-* **Server AI Permanen (`ai/server/`):** Versi *standalone* dari notebook RAG untuk produksi (Hugging Face Spaces, Docker) yang menyediakan `/chat`, `/recommend`, dan `/sentiment` dalam satu server tanpa Colab/Ngrok. Server ini menerapkan kontrak di bagian C: token `Bearer` wajib pada semua endpoint `POST`, `business_context` dari backend sebagai sumber fakta utama, dan RAG FastEmbed + FAISS atas katalog aktif dan aturan perawatan. Panduan deploy dan penghubungan ke backend ada di [`ai/server/README.md`](server/README.md).
+* **AI Bawaan Backend (`src/lib/ai/`, dipakai di production Cloudflare):** Logika notebook RAG di-*port* ke JavaScript agar berjalan di Cloudflare Workers tanpa server Python. Prompt, aturan, intent, dan format JSON-nya sama. LLM tetap Groq (`llama-3.3-70b-versatile`, cadangan `openai/gpt-oss-20b`). Embedding RAG memakai Workers AI `@cf/baai/bge-small-en-v1.5` (pooling CLS), dan urutan dokumennya terbukti sama dengan FastEmbed + FAISS. Rekomendasi memakai `heeltoe_service_classifier.joblib` yang diekspor ke JSON. Sentimen ulasan diklasifikasi Groq (`Positif`/`Negatif`), menggantikan model sentimen 20 kalimat. Detail ada di [README utama](../README.md#mode-ai-bawaan-backend).
+* **Server AI Permanen (`ai/server/`, alternatif):** Versi *standalone* dari notebook RAG untuk host Python yang mendukung Docker. Server ini menyediakan `/chat`, `/recommend`, dan `/sentiment` dalam satu server tanpa Colab/Ngrok. Server ini menerapkan kontrak di bagian C: token `Bearer` wajib pada semua endpoint `POST`, `business_context` dari backend sebagai sumber fakta utama, dan RAG FastEmbed + FAISS atas katalog aktif dan aturan perawatan. Panduan deploy dan penghubungan ke backend ada di [`ai/server/README.md`](server/README.md).
 * **Server Produksi Mandiri (`ai/api_server.py`):** Versi *standalone* FastAPI (`HeelToe AI Recommendation API v2.0.0`) untuk inferensi rekomendasi layanan tanpa ketergantungan runtime Colab.
 * **Secrets Google Colab (ikon kunci):**
 * `GROQ_API_KEY`: API key dari Groq.
@@ -98,7 +99,7 @@ React hanya memanggil endpoint backend Node.js (`/api/public/chat` dan `/api/pub
 #### Alur Hybrid `POST /api/public/recommend` & Contoh Respons
 
 1. Mengirim `POST` ke `AI_RECOMMEND_API_URL` (`timeout` 10 detik, header `ngrok-skip-browser-warning: true` dan opsional `Authorization: Bearer <AI_CHAT_API_TOKEN>`).
-2. Jika *upstream* tidak dikonfigurasi, gagal, atau *timeout*, otomatis beralih ke `predictServiceLocally` (`src/lib/recommender.js`) memakai `ml/service_recommender_model.json` (`local_exported_ml`) atau aturan domain (`local_fallback`).
+2. Jika *upstream* tidak dikonfigurasi, gagal, atau *timeout*, otomatis beralih ke `predictServiceLocally` (`src/lib/recommender.js`) dengan urutan: `ml/service_recommender_model.json` bila ada (`local_exported_ml`, khusus Node.js); model tim `heeltoe_service_classifier.joblib` yang diekspor ke `src/lib/ai/service-model.json` oleh `ai/export_service_model.py` dan dihitung di JavaScript dengan hasil identik scikit-learn, ditambah aturan domain anak/premium (`local_ml`, juga berjalan di Cloudflare Workers); lalu aturan kata kunci (`local_fallback`) bila teks tidak mengandung kata yang dikenal model. Bila `GROQ_API_KEY` diatur, kolom `reason` ditulis oleh Groq.
 3. Memperkaya hasil dengan data aktif dari tabel `services` SQLite (`service_id`, `service_code`, `price`, `estimated_duration_days`, `reason`).
 
 ```json

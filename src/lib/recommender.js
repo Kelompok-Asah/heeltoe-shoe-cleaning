@@ -1,10 +1,14 @@
 'use strict';
 // Local service recommendation inference:
-// 1. Uses exported scikit-learn weights (ml/service_recommender_model.json) when present.
-// 2. Falls back to a deterministic domain-scored classifier so the endpoint works without Python.
+// 1. Uses exported scikit-learn weights (ml/service_recommender_model.json) when present (Node only).
+// 2. Otherwise runs the AI team's model (heeltoe_service_classifier.joblib, exported to
+//    src/lib/ai/service-model.json by ai/export_service_model.py). It is bundled, so it
+//    also works on Cloudflare Workers.
+// 3. Falls back to a deterministic domain-scored classifier when the text has no known words.
 
 const fs = require('node:fs');
 const path = require('node:path');
+const serviceModel = require('./ai/service-model');
 
 // Dihitung saat dibutuhkan, bukan saat modul dimuat: Cloudflare Workers tidak punya __dirname
 // maupun file system, sehingga di sana pemanggilan ini gagal dan inferensi memakai fallback.
@@ -196,7 +200,7 @@ function predictServiceLocally(rawDescription) {
   if (model) {
     return predictWithExportedModel(cleaned, model);
   }
-  return predictWithFallback(cleaned);
+  return serviceModel.predictService(cleaned) || predictWithFallback(cleaned);
 }
 
 module.exports = {

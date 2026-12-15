@@ -80,6 +80,7 @@ before(async () => {
   ], {
     env: {
       ...process.env,
+      GROQ_API_KEY: '', // jangan pernah memanggil Groq sungguhan saat tes
       PORT: String(backendPort),
       HOST: '127.0.0.1',
       DB_PATH: path.join(tmp, 'test.db'),

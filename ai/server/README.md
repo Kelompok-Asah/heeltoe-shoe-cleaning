@@ -14,6 +14,8 @@ Server FastAPI untuk **chatbot RAG**, **rekomendasi layanan**, dan **analisis se
 
 > Header YAML di atas dipakai Hugging Face Spaces. Jangan dihapus.
 
+> **Production HeelToe tidak memakai server ini.** Di Cloudflare, chatbot, rekomendasi, dan sentimen berjalan langsung di backend ([Mode AI bawaan backend](../../README.md#mode-ai-bawaan-backend)), karena Space Docker Hugging Face kini butuh paket PRO. Server ini tetap tersedia sebagai alternatif dan referensi implementasi Python: untuk host Python lain (Render, Google Cloud Run, Hugging Face PRO) atau untuk menjalankan model `.joblib` asli secara lokal.
+
 ```text
 Browser ──► Backend HeelToe (Cloudflare Worker / Node.js)
               └─ /api/public/chat, /recommend, /reviews ──► Server AI ini (Hugging Face Space)
@@ -54,7 +56,9 @@ Membuat token acak (jalankan di terminal):
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-## Deploy ke Hugging Face Spaces (gratis)
+## Deploy ke Hugging Face Spaces
+
+> Sejak akhir 2026, Space dengan SDK Docker hanya tersedia untuk akun PRO (berbayar). Langkah di bawah berlaku untuk akun PRO. Host lain yang menerima `Dockerfile` bisa memakai langkah serupa.
 
 1. Daftar/login di [huggingface.co](https://huggingface.co), lalu buka **New Space**.
 2. Isi **Space name** (misalnya `heeltoe-ai`), pilih **SDK: Docker → Blank**, hardware **CPU basic (free)**, dan visibilitas **Public**.

@@ -45,24 +45,56 @@ SQLite (node:sqlite)
 
 ## Integrasi AI Chatbot (Groq)
 
-Widget chat React mengirim pesan ke endpoint Node.js `POST /api/public/chat`. Node.js meneruskan request ke layanan FastAPI dari notebook `ai/02_Heeltoe_automation_chatbot.ipynb`, lalu FastAPI memanggil Groq. Browser tidak menerima Groq API key maupun token penghubung AI.
+Widget chat React mengirim pesan ke endpoint backend `POST /api/public/chat`. Backend mendukung dua mode. Browser tidak pernah menerima Groq API key maupun token penghubung AI.
+
+| Mode | Aktif bila | Dipakai untuk |
+|---|---|---|
+| **AI bawaan backend** (disarankan) | `GROQ_API_KEY` diisi dan `AI_CHAT_API_URL` kosong | Production di Cloudflare dan pengembangan lokal tanpa Python |
+| **Server AI terpisah** (FastAPI) | `AI_CHAT_API_URL` + `AI_CHAT_API_TOKEN` diisi | Notebook Colab + Ngrok atau [`ai/server/`](ai/server/README.md) yang di-host sendiri |
+
+### Mode AI bawaan backend
+
+Logika notebook tim AI dijalankan langsung di backend JavaScript ([`src/lib/ai/`](src/lib/ai)), sehingga ikut berjalan di Cloudflare Workers tanpa server Python:
 
 ```text
 React ChatWidget
     | POST /api/public/chat (same origin)
     v
-Node.js public route
-    | POST /chat + Authorization: Bearer <AI_CHAT_API_TOKEN>
+Backend (Node.js / Cloudflare Durable Object)
+    |-- data usaha & katalog terkini dari database
+    |-- RAG: embedding BAAI/bge-small-en-v1.5 (Workers AI) + cosine similarity
+    |-- Groq: llama-3.3-70b-versatile, cadangan openai/gpt-oss-20b
     v
-FastAPI (Colab + Ngrok atau host Python sendiri)
-    | Groq SDK
-    v
-Groq model API
+Jawaban JSON {status, intent, is_out_of_scope, reply, suggested_actions}
 ```
 
-### Server AI permanen (disarankan untuk production)
+| Fitur | Cara kerja di backend | Asal dari tim AI |
+|---|---|---|
+| Chatbot RAG (`chatbot.js`) | Prompt, 9 aturan, intent, dan format JSON sama dengan notebook. Fakta usaha diambil dari database setiap request | `ai/02_Heeltoe_automation_chatbot_RAG.ipynb` |
+| Pencarian RAG (`retriever.js`) | Di Cloudflare memakai Workers AI `@cf/baai/bge-small-en-v1.5` (pooling CLS). Urutannya sama dengan FastEmbed + FAISS. Tanpa Workers AI (Node lokal) memakai pencarian kata kunci | FastEmbed + FAISS |
+| Rekomendasi layanan (`service-model.js`) | Model TF-IDF + LinearSVC diekspor ke `service-model.json`, lalu dihitung di JavaScript dengan hasil identik scikit-learn, ditambah aturan domain (anak/bahan premium). Alasan rekomendasi ditulis Groq bila tersedia | `heeltoe_service_classifier.joblib` |
+| Sentimen ulasan (`sentiment.js`) | Groq mengklasifikasi ulasan menjadi `Positif`/`Negatif`, sama dengan label model lama dan data analytics | Menggantikan `ai/heeltoe_sentiment_classifier.joblib` (hanya dilatih 20 kalimat) |
 
-Folder [`ai/server/`](ai/server/README.md) berisi versi permanen dari notebook RAG yang dapat di-deploy gratis ke Hugging Face Spaces. Server ini menyediakan `/chat`, `/recommend`, dan `/sentiment` sekaligus dengan URL tetap, sehingga tidak perlu menjalankan Colab dan Ngrok setiap kali aplikasi dipakai. Ikuti panduan di [`ai/server/README.md`](ai/server/README.md), lalu isi secret `AI_CHAT_API_URL`, `AI_CHAT_API_TOKEN`, dan `AI_SENTIMENT_API_TOKEN` di backend.
+Bila tim AI melatih ulang model rekomendasi, ekspor ulang lalu jalankan tes paritas:
+
+```powershell
+python ai/export_service_model.py   # tulis ulang src/lib/ai/service-model.json
+npm test                            # memastikan hasil JavaScript = scikit-learn
+```
+
+Menjalankan chatbot bawaan secara lokal (Groq API key diketik tersembunyi, tidak tersimpan di file):
+
+```powershell
+$secureKey = Read-Host 'Masukkan GROQ_API_KEY' -AsSecureString
+$env:GROQ_API_KEY = [System.Net.NetworkCredential]::new('', $secureKey).Password
+npm run dev
+```
+
+Variabel opsional: `GROQ_CHAT_MODEL`, `GROQ_FALLBACK_MODEL`, dan `GROQ_BASE_URL`. `GROQ_BASE_URL` bisa diarahkan ke Cloudflare AI Gateway untuk log, cache, dan rate limit, misalnya `https://gateway.ai.cloudflare.com/v1/<account-id>/<gateway>/groq`.
+
+### Server AI permanen (alternatif)
+
+Folder [`ai/server/`](ai/server/README.md) berisi versi FastAPI dari notebook RAG (`/chat`, `/recommend`, `/sentiment`) untuk host Python mana pun yang mendukung Docker. Pasang secret `AI_CHAT_API_URL`, `AI_CHAT_API_TOKEN`, dan `AI_SENTIMENT_API_TOKEN` di backend untuk memakainya.
 
 ### Menyiapkan layanan AI di Google Colab
 
@@ -92,7 +124,7 @@ Buka `http://127.0.0.1:5173`. Untuk mode production lokal, jalankan `npm run bui
 
 ### Kontrak API dan keamanan
 
-- Request Node.js ke FastAPI berbentuk `{ "message": "...", "history": [{ "role": "user|assistant", "content": "..." }] }`. Maksimal pesan 500 karakter dan enam riwayat terakhir diteruskan.
+- Bagian ini berlaku untuk mode server AI terpisah. Request Node.js ke FastAPI berbentuk `{ "message": "...", "history": [{ "role": "user|assistant", "content": "..." }] }`. Maksimal pesan 500 karakter dan enam riwayat terakhir diteruskan.
 - FastAPI mengembalikan `status`, `intent`, `is_out_of_scope`, `reply`, dan `suggested_actions`; React menampilkan jawaban dan saran lanjutan dari model.
 - Endpoint proxy Node.js membatasi 30 request per IP per 10 menit dan timeout layanan upstream 25 detik.
 - `AI_CHAT_API_TOKEN` melindungi endpoint `/chat` dan `/recommend` yang terekspos melalui Ngrok. `GROQ_API_KEY` hanya digunakan oleh FastAPI. Jangan menambahkan kedua token itu ke kode frontend, file yang dilacak Git, atau tangkapan layar.
@@ -359,9 +391,12 @@ Saat deploy pertama, Wrangler meminta nama subdomain `workers.dev`; URL aplikasi
 |---|---|---|
 | `APP_TZ` | var di `wrangler.jsonc` | Zona waktu aplikasi (`Asia/Jakarta`) |
 | `SEED_DEMO` | var di `wrangler.jsonc` | `1` = isi pesanan contoh saat database baru dibuat, `0` = tanpa pesanan contoh |
-| `AI_CHAT_API_URL`, `AI_CHAT_API_TOKEN` | secret | Server AI chatbot. Tanpa ini chatbot menampilkan pesan "belum dikonfigurasi" |
-| `AI_RECOMMEND_API_URL` | secret, opsional | Server rekomendasi FastAPI. Tanpa ini memakai inferensi lokal |
-| `AI_SENTIMENT_API_URL`, `AI_SENTIMENT_API_TOKEN` | secret, opsional | Server analisis sentimen ulasan. URL default mengikuti `AI_CHAT_API_URL` dengan path `/sentiment`. Bila memakai `ai/server/`, isi token yang sama dengan `AI_CHAT_API_TOKEN` |
+| `AI` | binding Workers AI di `wrangler.jsonc` | Embedding RAG chatbot (gratis 10.000 neuron/hari) |
+| `GROQ_API_KEY` | secret | LLM untuk chatbot, sentimen ulasan, dan alasan rekomendasi. Tanpa ini chatbot menampilkan pesan "belum dikonfigurasi" dan ulasan tidak dianalisis |
+| `GROQ_CHAT_MODEL`, `GROQ_FALLBACK_MODEL`, `GROQ_BASE_URL` | var/secret, opsional | Ganti model Groq atau arahkan ke Cloudflare AI Gateway |
+| `AI_CHAT_API_URL`, `AI_CHAT_API_TOKEN` | secret, opsional | Hanya bila memakai server AI terpisah (`ai/server/` atau Colab). Bila diisi, chatbot diteruskan ke server tersebut |
+| `AI_RECOMMEND_API_URL` | secret, opsional | Server rekomendasi FastAPI. Tanpa ini memakai model ML lokal |
+| `AI_SENTIMENT_API_URL`, `AI_SENTIMENT_API_TOKEN` | secret, opsional | Server analisis sentimen terpisah. URL default mengikuti `AI_CHAT_API_URL` dengan path `/sentiment`. Tanpa keduanya memakai Groq |
 
 Secret diisi dengan `npx wrangler secret put NAMA_SECRET` (nilainya diketik saat diminta, disimpan terenkripsi di Cloudflare dan tidak masuk Git). `PORT`, `HOST`, `DB_PATH`, `COOKIE_SECURE`, dan `TRUST_PROXY` tidak dipakai di Cloudflare: cookie otomatis `Secure` pada HTTPS dan IP diambil dari header `CF-Connecting-IP`.
 
@@ -374,7 +409,7 @@ Secret diisi dengan `npx wrangler secret put NAMA_SECRET` (nilainya diketik saat
 
 - Log langsung: `npx wrangler tail`, atau Dashboard → Workers & Pages → `heeltoe` → Logs.
 - Setiap ada perubahan kode, jalankan `npm run cf:deploy` lagi. Data tetap tersimpan.
-- Server AI (chatbot RAG, rekomendasi, dan sentimen) tidak berjalan di Cloudflare. Deploy `ai/server/` ke Hugging Face Spaces mengikuti [`ai/server/README.md`](ai/server/README.md), lalu isi alamat dan token-nya sebagai secret di atas.
+- Fitur AI (chatbot RAG, rekomendasi, dan sentimen) ikut berjalan di Worker. Cukup jalankan `npx wrangler secret put GROQ_API_KEY` sekali; lihat [Mode AI bawaan backend](#mode-ai-bawaan-backend). Menunggu jawaban Groq tidak dihitung sebagai waktu CPU, sehingga tetap aman di paket Free.
 
 ### Opsi 2 — Server Node.js sendiri
 
