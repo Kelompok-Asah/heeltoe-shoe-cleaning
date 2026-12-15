@@ -174,7 +174,7 @@ test('chatbot bawaan memanggil Groq dengan data usaha dari database dan konteks 
   const { url, authorization, body } = requests[0];
   assert.equal(url, '/openai/v1/chat/completions');
   assert.equal(authorization, 'Bearer test-only-groq-key');
-  assert.equal(body.model, 'llama-3.3-70b-versatile');
+  assert.equal(body.model, 'openai/gpt-oss-120b');
   assert.deepEqual(body.response_format, { type: 'json_object' });
   const system = body.messages[0].content;
   assert.match(system, /Deep Clean.*Rp55\.000/, 'harga dari database masuk prompt');
@@ -185,15 +185,15 @@ test('chatbot bawaan memanggil Groq dengan data usaha dari database dan konteks 
 
 test('chatbot pindah ke model cadangan saat model utama gagal', async () => {
   reset();
-  failingModels = new Set(['llama-3.3-70b-versatile']);
+  failingModels = new Set(['openai/gpt-oss-120b']);
   const data = await (await postJson('/api/public/chat', { message: 'harga deep clean berapa?' })).json();
   assert.equal(data.status, 'ok');
-  assert.deepEqual(requests.map((r) => r.body.model), ['llama-3.3-70b-versatile', 'openai/gpt-oss-20b']);
+  assert.deepEqual(requests.map((r) => r.body.model), ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']);
 });
 
 test('chatbot membalas status fallback saat semua model gagal', async () => {
   reset();
-  failingModels = new Set(['llama-3.3-70b-versatile', 'openai/gpt-oss-20b']);
+  failingModels = new Set(['openai/gpt-oss-120b', 'openai/gpt-oss-20b']);
   const res = await postJson('/api/public/chat', { message: 'harga deep clean berapa?' });
   assert.equal(res.status, 200);
   const data = await res.json();
@@ -235,7 +235,7 @@ test('rekomendasi memakai model ML lokal, harga dari database, dan alasan dari L
 
 test('rekomendasi tetap jalan dengan alasan bawaan saat LLM gagal', async () => {
   reset();
-  failingModels = new Set(['llama-3.3-70b-versatile']);
+  failingModels = new Set(['openai/gpt-oss-120b']);
   const data = await (await postJson('/api/public/recommend', { description: 'Midsole sepatu menguning parah' })).json();
   assert.equal(data.recommended_service, 'Unyellowing');
   assert.match(data.reason, /^Paket Unyellowing/);

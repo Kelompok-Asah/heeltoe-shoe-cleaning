@@ -63,7 +63,7 @@ React ChatWidget
 Backend (Node.js / Cloudflare Durable Object)
     |-- data usaha & katalog terkini dari database
     |-- RAG: embedding BAAI/bge-small-en-v1.5 (Workers AI) + cosine similarity
-    |-- Groq: llama-3.3-70b-versatile, cadangan openai/gpt-oss-20b
+    |-- Groq: openai/gpt-oss-120b, cadangan openai/gpt-oss-20b
     v
 Jawaban JSON {status, intent, is_out_of_scope, reply, suggested_actions}
 ```

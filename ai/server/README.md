@@ -46,7 +46,7 @@ Token dikirim sebagai header `Authorization: Bearer <AI_CHAT_API_TOKEN>`. Bila `
 |---|---|---|
 | `AI_CHAT_API_TOKEN` | ya | Token acak panjang. Nilainya **harus sama** dengan secret `AI_CHAT_API_TOKEN` di backend. |
 | `GROQ_API_KEY` | ya | API key dari [console.groq.com](https://console.groq.com/keys). Tanpa ini `/chat` membalas `fallback`. |
-| `GROQ_CHAT_MODEL` | tidak | Default `llama-3.3-70b-versatile`. |
+| `GROQ_CHAT_MODEL` | tidak | Default `openai/gpt-oss-120b`. |
 | `GROQ_FALLBACK_MODEL` | tidak | Default `openai/gpt-oss-20b`. |
 | `EMBEDDING_MODEL` | tidak | Default `BAAI/bge-small-en-v1.5`. |
 

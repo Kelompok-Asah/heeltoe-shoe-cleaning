@@ -4,13 +4,15 @@
 //
 // Environment:
 //   GROQ_API_KEY         wajib (secret). Tanpa ini fitur AI bawaan nonaktif.
-//   GROQ_CHAT_MODEL      opsional, default llama-3.3-70b-versatile.
+//   GROQ_CHAT_MODEL      opsional, default openai/gpt-oss-120b.
 //   GROQ_FALLBACK_MODEL  opsional, default openai/gpt-oss-20b (dipakai bila model utama gagal).
 //   GROQ_BASE_URL        opsional, default https://api.groq.com/openai/v1. Bisa diarahkan ke
 //                        Cloudflare AI Gateway: https://gateway.ai.cloudflare.com/v1/<akun>/<gateway>/groq
 
 const DEFAULT_BASE_URL = 'https://api.groq.com/openai/v1';
-const DEFAULT_CHAT_MODEL = 'llama-3.3-70b-versatile';
+// Notebook tim AI memakai llama-3.3-70b-versatile, tetapi Groq menghentikan model itu untuk
+// tier gratis sejak 16 Agustus 2026 (HTTP 404). gpt-oss-120b adalah pengganti yang disarankan.
+const DEFAULT_CHAT_MODEL = 'openai/gpt-oss-120b';
 const DEFAULT_FALLBACK_MODEL = 'openai/gpt-oss-20b';
 
 class LlmError extends Error {

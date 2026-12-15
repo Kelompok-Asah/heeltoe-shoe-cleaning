@@ -18,7 +18,7 @@ Semua endpoint POST mewajibkan header `Authorization: Bearer <AI_CHAT_API_TOKEN>
 Environment variable:
     AI_CHAT_API_TOKEN     wajib. Token yang sama dengan secret AI_CHAT_API_TOKEN di backend.
     GROQ_API_KEY          wajib untuk /chat (tanpa ini /chat membalas status "fallback").
-    GROQ_CHAT_MODEL       opsional, default "llama-3.3-70b-versatile".
+    GROQ_CHAT_MODEL       opsional, default "openai/gpt-oss-120b".
     GROQ_FALLBACK_MODEL   opsional, default "openai/gpt-oss-20b" (dipakai bila model utama gagal).
     EMBEDDING_MODEL       opsional, default "BAAI/bge-small-en-v1.5".
     SERVICE_MODEL_PATH    opsional, lokasi heeltoe_service_classifier.joblib.
@@ -58,7 +58,7 @@ def env(name: str, default: str = "") -> str:
     return os.getenv(name, default).strip()
 
 
-CHAT_MODEL = env("GROQ_CHAT_MODEL", "llama-3.3-70b-versatile")
+CHAT_MODEL = env("GROQ_CHAT_MODEL", "openai/gpt-oss-120b")
 FALLBACK_MODEL = env("GROQ_FALLBACK_MODEL", "openai/gpt-oss-20b")
 EMBEDDING_MODEL = env("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
 # Backend Node menunggu /chat maksimal 40 detik dan /recommend 10 detik.
