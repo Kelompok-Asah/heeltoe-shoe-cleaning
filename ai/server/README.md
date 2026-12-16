@@ -12,15 +12,13 @@ pinned: false
 
 Server FastAPI untuk **chatbot RAG**, **rekomendasi layanan**, dan **analisis sentimen ulasan**. Ini versi permanen dari notebook [`02_Heeltoe_automation_chatbot_RAG.ipynb`](../02_Heeltoe_automation_chatbot_RAG.ipynb): tidak perlu Google Colab maupun ngrok, dan URL-nya tetap.
 
-> **Production HeelToe tidak memakai server ini.** Di Cloudflare, chatbot, rekomendasi, dan sentimen berjalan langsung di backend ([Mode AI bawaan backend](../../README.md#mode-ai-bawaan-backend)), jadi tidak perlu server atau hosting tambahan. Server ini tetap disimpan sebagai **alternatif dan referensi implementasi Python**:
-> - menjalankan model `.joblib` asli dan pipeline FastEmbed + FAISS secara lokal untuk eksperimen tim AI;
-> - pindah ke host Python sendiri bila suatu saat dibutuhkan (lihat [Deploy (opsional)](#deploy-opsional)).
->
-> Header YAML di bagian paling atas hanya dibaca Hugging Face Spaces dan diabaikan host lain.
+> Header YAML di atas dipakai Hugging Face Spaces. Jangan dihapus.
+
+> **Production HeelToe tidak memakai server ini.** Di Cloudflare, chatbot, rekomendasi, dan sentimen berjalan langsung di backend ([Mode AI bawaan backend](../../README.md#mode-ai-bawaan-backend)), karena Space Docker Hugging Face kini butuh paket PRO. Server ini tetap tersedia sebagai alternatif dan referensi implementasi Python: untuk host Python lain (Render, Google Cloud Run, Hugging Face PRO) atau untuk menjalankan model `.joblib` asli secara lokal.
 
 ```text
 Browser ──► Backend HeelToe (Cloudflare Worker / Node.js)
-              └─ /api/public/chat, /recommend, /reviews ──► Server AI ini (host Python + Docker)
+              └─ /api/public/chat, /recommend, /reviews ──► Server AI ini (Hugging Face Space)
                                                               ├─ RAG: FastEmbed + FAISS
                                                               ├─ LLM: Groq
                                                               └─ Model scikit-learn (.joblib)
@@ -58,39 +56,36 @@ Membuat token acak (jalankan di terminal):
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-## Deploy (opsional)
+## Deploy ke Hugging Face Spaces
 
-Tidak diperlukan untuk production HeelToe. Server ini dikemas dengan `Dockerfile`, sehingga bisa di-deploy ke host apa pun yang menerima Docker. Langkah umumnya:
+> Sejak akhir 2026, Space dengan SDK Docker hanya tersedia untuk akun PRO (berbayar). Langkah di bawah berlaku untuk akun PRO. Host lain yang menerima `Dockerfile` bisa memakai langkah serupa.
 
-1. Salin kedua model ke folder `ai/server/` (folder ini menjadi *build context* Docker):
+1. Daftar/login di [huggingface.co](https://huggingface.co), lalu buka **New Space**.
+2. Isi **Space name** (misalnya `heeltoe-ai`), pilih **SDK: Docker → Blank**, hardware **CPU basic (free)**, dan visibilitas **Public**.
+   Space harus Public agar backend bisa memanggilnya; endpoint tetap terlindungi oleh token.
+3. Buka **Settings → Variables and secrets → New secret**, lalu tambahkan `GROQ_API_KEY` dan `AI_CHAT_API_TOKEN`.
+4. Buka **Files → Add file → Upload files**, unggah 6 file berikut ke root Space, lalu klik **Commit**:
+   - `ai/server/app.py`
+   - `ai/server/requirements.txt`
+   - `ai/server/Dockerfile`
+   - `ai/server/README.md`
    - `heeltoe_service_classifier.joblib` (dari root repo)
    - `ai/heeltoe_sentiment_classifier.joblib`
-2. Build dari folder `ai/server/`. Image memakai port `$PORT` bila disediakan host, atau 7860 bila tidak ada.
-3. Atur environment/secret `GROQ_API_KEY` dan `AI_CHAT_API_TOKEN` di host.
-4. Buka `https://<alamat-server>/`. Server siap bila muncul JSON berisi `"status": "ok"`, `"token_configured": true`, dan `"groq_configured": true`.
+5. Tunggu build selesai (tab **Logs**, sekitar 3–6 menit) sampai status Space **Running**.
+6. Buka `https://<username>-<nama-space>.hf.space/`. Server siap bila muncul JSON berisi `"status": "ok"`, `"token_configured": true`, dan `"groq_configured": true`.
 
-Pilihan host per Desember 2026. Cek ulang harganya sebelum memakai, karena bisa berubah.
+## Menghubungkan ke backend Cloudflare
 
-| Host | Biaya | Catatan |
-|---|---|---|
-| Google Cloud Run | Gratis dalam kuota, **wajib kartu** untuk akun billing | Bisa build tanpa Docker lokal: `gcloud run deploy --source ai/server`. Atur memori ≥ 1 GiB |
-| Render | Ada paket gratis (512 MB) | Tidur setelah 15 menit dan butuh sekitar 1 menit untuk bangun, lebih lama dari timeout chat backend (40 detik) |
-| Hugging Face Spaces | **Space Docker butuh akun PRO** | Unggah isi `ai/server/` (termasuk kedua `.joblib`) ke Space dengan SDK Docker; header YAML di atas sudah disiapkan |
-
-Pemakaian server ini membutuhkan sekitar 360 MB RAM setelah semua model dimuat.
-
-## Menghubungkan ke backend
-
-Bila server ini dipakai, backend meneruskan chatbot, rekomendasi, dan sentimen ke server ini, bukan ke Groq langsung. Dari root repo, isi secret berikut (nilai diketik saat diminta):
+Dari root repo, isi secret berikut (nilai diketik saat diminta):
 
 ```powershell
-npx wrangler secret put AI_CHAT_API_URL          # https://<alamat-server>/chat
-npx wrangler secret put AI_CHAT_API_TOKEN        # token yang sama dengan di server AI
+npx wrangler secret put AI_CHAT_API_URL          # https://<username>-<nama-space>.hf.space/chat
+npx wrangler secret put AI_CHAT_API_TOKEN        # token yang sama dengan di Space
 npx wrangler secret put AI_SENTIMENT_API_TOKEN   # token yang sama (untuk analisis sentimen ulasan)
-npx wrangler secret put AI_RECOMMEND_API_URL     # opsional: https://<alamat-server>/recommend
+npx wrangler secret put AI_RECOMMEND_API_URL     # opsional: https://<username>-<nama-space>.hf.space/recommend
 ```
 
-Secret langsung aktif tanpa deploy ulang. URL sentimen otomatis mengikuti `AI_CHAT_API_URL` (`/chat` diganti `/sentiment`). Untuk server Node.js, isi variabel yang sama di environment server. Untuk kembali ke mode AI bawaan, hapus secret tersebut dengan `npx wrangler secret delete AI_CHAT_API_URL` (dan secret terkait lainnya).
+Secret langsung aktif tanpa deploy ulang. URL sentimen otomatis mengikuti `AI_CHAT_API_URL` (`/chat` diganti `/sentiment`). Untuk server Node.js, isi variabel yang sama di environment server.
 
 ## Menjalankan dan menguji secara lokal
 
@@ -104,7 +99,7 @@ uvicorn app:app --app-dir ai/server --port 7860   # Swagger: http://127.0.0.1:78
 
 ## Catatan dan keterbatasan
 
-- **Host gratis biasanya menidurkan server saat sepi.** Request pertama setelahnya membangunkan server dan bisa butuh lebih dari 40 detik, sehingga chatbot mungkin gagal sekali lalu normal kembali. Masalah ini tidak terjadi pada mode AI bawaan backend.
+- **Space gratis tidur setelah 48 jam tanpa request.** Request pertama setelahnya membangunkan Space (bisa lebih dari 40 detik), sehingga chatbot mungkin gagal sekali lalu normal kembali.
 - **Batas gratis Groq** berlaku per menit dan per hari. Bila model utama tidak tersedia di akun gratis, server otomatis memakai model cadangan. Ganti lewat `GROQ_CHAT_MODEL` bila perlu.
 - **Model sentimen** (`heeltoe_sentiment_classifier.joblib`) dilatih dari 20 kalimat, sehingga hasilnya belum dapat diandalkan. Perlu data ulasan yang lebih banyak.
 - **Model rekomendasi** memakai `LinearSVC` yang tidak menghasilkan probabilitas. `confidence` adalah skor relatif (softmax dari skor keputusan), bukan probabilitas terkalibrasi.

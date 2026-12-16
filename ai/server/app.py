@@ -3,8 +3,7 @@ HeelToe AI Server — chatbot RAG, rekomendasi layanan, dan analisis sentimen.
 ===========================================================================
 
 Versi permanen dari notebook `ai/02_Heeltoe_automation_chatbot_RAG.ipynb` yang dapat
-di-deploy ke host Docker mana pun tanpa Google Colab maupun ngrok. Production HeelToe
-memakai versi JavaScript-nya (src/lib/ai/); server ini alternatif dan referensi Python.
+di-deploy ke Hugging Face Spaces (Docker) tanpa Google Colab maupun ngrok.
 
 Kontrak API mengikuti `ai/README.md` dan backend Node.js (`src/routes/public.js`,
 `src/routes/reviews.js`):
@@ -75,7 +74,7 @@ def first_existing(*candidates: Path) -> Path:
 
 
 SERVICE_MODEL_PATH = Path(env("SERVICE_MODEL_PATH")) if env("SERVICE_MODEL_PATH") else first_existing(
-    APP_DIR / "heeltoe_service_classifier.joblib",          # image Docker (model disalin ke ai/server)
+    APP_DIR / "heeltoe_service_classifier.joblib",          # Hugging Face Space (file diunggah ke root Space)
     REPO_ROOT / "heeltoe_service_classifier.joblib",        # repo lokal
 )
 SENTIMENT_MODEL_PATH = Path(env("SENTIMENT_MODEL_PATH")) if env("SENTIMENT_MODEL_PATH") else first_existing(

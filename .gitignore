@@ -56,6 +56,3 @@ Thumbs.db
 __pycache__/
 *.pyc
 .pytest_cache/
-
-# Salinan model untuk build Docker ai/server (sumbernya di root repo dan ai/)
-ai/server/*.joblib

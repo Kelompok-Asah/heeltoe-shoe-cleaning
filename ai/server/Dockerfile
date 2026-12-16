@@ -1,10 +1,9 @@
-# Image server AI HeelToe (opsional; production memakai AI bawaan backend).
-# Build context = folder ai/server, yang harus berisi app.py, requirements.txt, dan kedua model:
-#   heeltoe_service_classifier.joblib, heeltoe_sentiment_classifier.joblib
-# Bisa dipakai di host Docker mana pun (Cloud Run, Render, Hugging Face Spaces).
+# Image server AI HeelToe untuk Hugging Face Spaces (SDK: Docker).
+# Isi Space: app.py, requirements.txt, Dockerfile, README.md,
+#            heeltoe_service_classifier.joblib, heeltoe_sentiment_classifier.joblib
 FROM python:3.12-slim
 
-# User non-root UID 1000 (juga syarat Hugging Face Spaces).
+# Hugging Face Spaces menjalankan container sebagai user dengan UID 1000.
 RUN useradd -m -u 1000 user
 USER user
 ENV HOME=/home/user \
