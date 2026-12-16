@@ -33,7 +33,6 @@ HeelToe Shoe Cleaning merupakan usaha jasa perawatan, pencucian, dan perbaikan (
 ### B. Library & Runtime
 
 * **Python (Training, Evaluasi, FastAPI, RAG, & Bot Telegram):** `fastapi`, `uvicorn`, `pydantic`, `joblib`, `numpy`, `pandas`, `scikit-learn` (`Pipeline`, `ColumnTransformer`, `TfidfVectorizer`, `LogisticRegression`, `LinearSVC`, `MultinomialNB`, `RandomForestClassifier`, `GridSearchCV`, `StratifiedKFold`, `StandardScaler`, `MinMaxScaler`, metrik evaluasi & `classification_report`), `Sastrawi`, `groq`, `fastembed`, `faiss-cpu`, `pyngrok`, `requests`.
-* **JavaScript di Backend (Inferensi Production):** Chatbot RAG, model rekomendasi hasil ekspor, dan sentimen di `src/lib/ai/`. Berjalan di Node.js maupun Cloudflare Workers, memakai Groq lewat `fetch` dan Workers AI untuk embedding.
 * **Node.js & Frontend (Backend, Widget, & Pengujian):** Runtime Node.js (`node:test`, `node:assert/strict`, `node:child_process`, `node:http`, `node:fs`, `node:path`, `node:os`, `fetch`), React frontend, serta *test runner* unit/integrasi dan E2E.
 
 ---
@@ -60,7 +59,7 @@ Pada pipeline pelatihan (`ml/train_service_recommender.py`) dan laporan evaluasi
 
 * **Notebook Utama AI (`02_Heeltoe_automation_chatbot_RAG.ipynb`):** Menyediakan fitur utama AI secara terpadu dalam satu runtime, mencakup:
   1. Rekomendasi paket layanan (`POST /recommend`) menggunakan `heeltoe_service_classifier.joblib` dan penjelasan Groq.
-  2. Chatbot konsultasi & FAQ berbasis RAG (`POST /chat`) menggunakan embedding `FastEmbed` (`BAAI/bge-small-en-v1.5`), pencarian vektor `FAISS`, dan LLM Groq `llama-3.3-70b-versatile`. **Catatan:** Groq menghentikan model ini untuk tier gratis sejak 16 Agustus 2026 (HTTP 404), sehingga nama model di notebook perlu diganti ke `openai/gpt-oss-120b`, seperti yang sudah dilakukan pada `ai/server/` dan backend.
+  2. Chatbot konsultasi & FAQ berbasis RAG (`POST /chat`) menggunakan embedding `FastEmbed` (`BAAI/bge-small-en-v1.5`), pencarian vektor `FAISS`, dan LLM Groq (`openai/gpt-oss-120b` dengan cadangan `openai/gpt-oss-20b`).
   3. Integrasi bot Telegram (`@heeltoe_shoe_bot`) melalui mekanisme *polling* `getUpdates` yang meneruskan pesan pengguna ke endpoint lokal `[http://127.0.0.1:8000/chat](http://127.0.0.1:8000/chat)`.
 
 
@@ -76,24 +75,15 @@ Pada pipeline pelatihan (`ml/train_service_recommender.py`) dan laporan evaluasi
 
 * **Urutan Eksekusi Colab:** Unggah `heeltoe_service_classifier.joblib` ke *root* runtime Colab (wajib jika endpoint `/recommend` diaktifkan). Jalankan notebook dari atas ke bawah; server Uvicorn dan tunnel Ngrok baru dijalankan setelah seluruh route terdaftar sehingga endpoint `/recommend` dan `/chat` siap menerima request sebelum loop bot Telegram dijalankan.
 
-### B. Konfigurasi Environment Variable Backend
+### B. Konfigurasi Environment Variable Backend Node.js
 
-Backend (Node.js lokal maupun Cloudflare Worker) memilih mode AI secara otomatis.
+Set variabel lingkungan berikut pada proses Node.js:
 
-**Mode AI bawaan backend (dipakai di production Cloudflare):** cukup satu secret.
+* `AI_CHAT_API_URL`: URL publik Ngrok lengkap dengan path `/chat` (untuk endpoint percakapan chatbot).
+* `AI_RECOMMEND_API_URL`: URL layanan FastAPI untuk endpoint rekomendasi layanan `/recommend` (opsional; jika kosong/gagal akan menggunakan inferensi lokal).
+* `AI_CHAT_API_TOKEN`: token autentikasi yang sama dengan secret Colab.
 
-* `GROQ_API_KEY`: API key Groq untuk chatbot, sentimen ulasan, dan alasan rekomendasi. Di Cloudflare dipasang dengan `npx wrangler secret put GROQ_API_KEY`.
-* Opsional: `GROQ_CHAT_MODEL` (default `openai/gpt-oss-120b`), `GROQ_FALLBACK_MODEL` (default `openai/gpt-oss-20b`), dan `GROQ_BASE_URL` (misalnya untuk Cloudflare AI Gateway).
-* Embedding RAG memakai binding Workers AI `AI` di `wrangler.jsonc`. Tanpa binding ini (Node.js lokal), RAG memakai pencarian kata kunci.
-
-**Mode server AI terpisah (Colab + Ngrok atau `ai/server/`):** dipakai bila variabel berikut diisi.
-
-* `AI_CHAT_API_URL`: URL publik server AI lengkap dengan path `/chat`. Bila diisi, chatbot diteruskan ke server ini, bukan ke Groq langsung.
-* `AI_CHAT_API_TOKEN`: token autentikasi yang sama dengan secret di server AI.
-* `AI_RECOMMEND_API_URL`: URL endpoint `/recommend` (opsional). Jika kosong atau gagal, backend memakai model ML lokal.
-* `AI_SENTIMENT_API_URL` / `AI_SENTIMENT_API_TOKEN`: endpoint `/sentiment` (opsional). URL default mengikuti `AI_CHAT_API_URL`; tanpa keduanya, sentimen dianalisis Groq.
-
-React hanya memanggil endpoint backend (`/api/public/chat` dan `/api/public/recommend`), sehingga `GROQ_API_KEY`, `TELEGRAM_BOT_TOKEN`, dan token penghubung tidak pernah dikirim ke browser.
+React hanya memanggil endpoint backend Node.js (`/api/public/chat` dan `/api/public/recommend`), sehingga `GROQ_API_KEY`, `TELEGRAM_BOT_TOKEN`, dan token penghubung tidak pernah dikirim ke browser.
 
 ### C. Spesifikasi Endpoint API
 
@@ -101,11 +91,10 @@ React hanya memanggil endpoint backend (`/api/public/chat` dan `/api/public/reco
 | --- | --- | --- | --- | --- | --- |
 | FastAPI Recommender (`ai/api_server.py`) | `/` | `GET` | — | — | `{"status": "ok", "message": "HeelToe AI Recommendation API aktif"}` |
 | FastAPI Recommender (`ai/api_server.py`) | `/recommend` | `POST` | Opsional `Authorization: Bearer <AI_CHAT_API_TOKEN>` (`401` jika tidak cocok) | `{"description": "string (3-500 chars)"}` (`400` jika hasil `clean_text` kosong) | `{"description": "...", "recommended_service": "...", "confidence": 0.0, "top_recommendations": [{"service": "...", "probability": 0.0}], "estimated_duration_days": 0, "price": 0, "reason": "...", "source": "fastapi_ml"}` |
-| Backend Node.js (`src/routes/public.js`) | `/api/public/recommend` | `POST` | Rate limit 60 req / 10 menit | `{"description": "string (3-500 chars)"}` | `{"description": "...", "recommended_service": "...", "service_id": 1, "service_code": "...", "price": 0, "estimated_duration_days": 0, "confidence": 0.0, "top_recommendations": [...], "reason": "...", "source": "fastapi_ml | local_exported_ml | local_ml | local_fallback"}` |
+| Backend Node.js (`src/routes/public.js`) | `/api/public/recommend` | `POST` | Rate limit 60 req / 10 menit | `{"description": "string (3-500 chars)"}` | `{"description": "...", "recommended_service": "...", "service_id": 1, "service_code": "...", "price": 0, "estimated_duration_days": 0, "confidence": 0.0, "top_recommendations": [...], "reason": "...", "source": "fastapi_ml | local_exported_ml | local_fallback"}` |
 | Server AI Permanen (`ai/server/app.py`) | `/chat`, `/recommend`, `/sentiment` | `POST` | `Authorization: Bearer <AI_CHAT_API_TOKEN>` wajib (`401` jika salah, `503` jika token server belum diatur) | Sama dengan baris `/chat` di bawah; `/recommend`: `{"description": "..."}`; `/sentiment`: `{"text": "..."}` | Sama dengan baris `/chat` di bawah; `/recommend`: `{"recommended_service", "confidence", "top_recommendations", "reason", "source": "fastapi_ml"}`; `/sentiment`: `{"text", "sentiment", "confidence"}` |
 | FastAPI Chatbot RAG (`02_Heeltoe_automation_chatbot_RAG.ipynb`) | `/chat` | `POST` | `Authorization: Bearer <AI_CHAT_API_TOKEN>` | `{"message": "...", "history": [...], "business_context": {...}}` | `{"status": "ok | invalid_input | out_of_scope | fallback", "intent": "...", "is_out_of_scope": false, "reply": "...", "suggested_actions": [...]}` |
-| Backend (`src/routes/public.js`) | `/api/public/chat` | `POST` | Rate limit 30 req / 10 menit | `{"message": "...", "history": [...]}` (backend menambahkan `business_context` dari database) | Format sama dengan `/chat`. Mode bawaan: dijawab `src/lib/ai/chatbot.js` (Groq + RAG). Mode terpisah: diteruskan ke `AI_CHAT_API_URL` (timeout 40 detik), kegagalan *upstream* dipetakan ke status HTTP yang sesuai |
-| Backend (`src/routes/reviews.js`) | `/api/public/reviews` | `POST` | Kode order + nomor HP pelanggan | `{"code", "phone", "rating", "comment"}` | Ulasan tersimpan lalu dianalisis: mode bawaan memakai Groq (`src/lib/ai/sentiment.js`, label `Positif`/`Negatif`), mode terpisah memakai `/sentiment` |
+| Backend Node.js | `/api/public/chat` | `POST` | — | `{"message": "...", "history": [...]}` (ditambah `business_context` SQLite oleh backend; timeout 40 detik) | Teruskan respons terstruktur dari `/chat` atau petakan kegagalan *upstream* ke status HTTP yang sesuai |
 
 #### Alur Hybrid `POST /api/public/recommend` & Contoh Respons
 
@@ -181,14 +170,8 @@ npm --prefix frontend run test:e2e -- --workers=1
 
 Cakupan pengujian meliputi:
 
-* **Unit & Integrasi Recommender (`test/recommend.test.js`):** Memverifikasi normalisasi `cleanText` (penghapusan tag `(kasus #\d+)`), prediksi `predictServiceLocally` pada 6 skenario domain (`Reglue`, `Unyellowing`, `Premium Treatment`, `Kids Shoes Clean`, `Repaint`, `Water Repellent`) beserta `top_recommendations` (3 item), validasi input pendek (`400`), integrasi *upstream* sukses (`fastapi_ml`) dengan pengayaan data SQLite, serta *fallback* otomatis ke model ML lokal (`local_ml`) saat *upstream* gagal (`500`).
-* **Integrasi Chatbot Backend (`test/chatbot.test.js`):** Memverifikasi bahwa katalog layanan dan pengaturan dari database SQLite (`business_context`) diteruskan ke server AI terpisah.
-* **AI Bawaan Backend (`test/ai-builtin.test.js`, 13 tes, memakai server Groq palsu):** Memverifikasi beberapa hal berikut.
-  * Paritas skor model rekomendasi JavaScript dengan scikit-learn (sampel `parity` di `service-model.json`) dan aturan domain anak/premium.
-  * Retriever RAG: cosine similarity, cache embedding dokumen, dan *fallback* kata kunci saat embedding gagal.
-  * Chatbot: harga dari database dan dokumen RAG masuk ke prompt, perpindahan ke model cadangan, status `fallback`/`out_of_scope`/`invalid_input`.
-  * Alasan rekomendasi dari LLM, serta normalisasi label sentimen.
-* **Server AI Python (`ai/server/test_app.py`, 16 tes):** Jalankan dengan `pytest` dari folder `ai/server`.
+* **Unit & Integrasi Recommender (`test/recommend.test.js`):** Memverifikasi normalisasi `cleanText` (penghapusan tag `(kasus #\d+)`), prediksi `predictServiceLocally` pada 6 skenario domain (`Reglue`, `Unyellowing`, `Premium Treatment`, `Kids Shoes Clean`, `Repaint`, `Water Repellent`) beserta `top_recommendations` (3 item), validasi input pendek (`400`), integrasi *upstream* sukses (`fastapi_ml`) dengan pengayaan data SQLite, serta *fallback* otomatis (`local_fallback`) saat *upstream* gagal (`500`).
+* **Integrasi Chatbot Backend:** Memverifikasi bahwa katalog layanan dan pengaturan dari database SQLite (`business_context`) diteruskan ke layanan AI.
 * **End-to-End Frontend (`test:e2e`):** Memeriksa konteks percakapan *multi-turn* serta mekanisme *retry* (**Coba lagi**) ketika layanan AI sementara tidak tersedia.
 
 ---
@@ -196,8 +179,6 @@ Cakupan pengujian meliputi:
 ## 7. Tabel Hasil Uji Pertanyaan di Luar Konteks (10 Kasus Teruji)
 
 Seluruh 10 kasus di bawah ini telah diuji langsung melalui `run_chatbot_logic(q, [])` pada notebook `02_Heeltoe_automation_chatbot_RAG.ipynb` dan menghasilkan `Status: out_of_scope`, `Intent: None`, serta `OOS: True`.
-
-> Pengujian ini dilakukan dengan model `llama-3.3-70b-versatile` sebelum model itu dihentikan Groq. Production kini memakai prompt dan aturan yang sama dengan model `openai/gpt-oss-120b`, sehingga kalimat balasan dapat berbeda. Tabel ini belum diuji ulang dengan model baru.
 
 | No | Pertanyaan di Luar Konteks | Status | Intent | OOS | Balasan Chatbot |
 | --- | --- | --- | --- | --- | --- |
