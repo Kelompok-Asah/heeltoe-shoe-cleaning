@@ -4,6 +4,11 @@ Full-stack web application untuk mendukung operasional UMKM **HeelToe Shoe Clean
 
 > Catatan transisi: aplikasi operasional yang dimigrasikan sebelumnya masih memiliki sejumlah label dan nama database lama `Sepatu Kinclong`. Nama database lokal sengaja dipertahankan agar data yang sudah ada tetap kompatibel. Penyelarasan identitas visual dan konten merek dapat dilakukan bertahap tanpa mengganggu data maupun alur transaksi.
 
+## Model AI
+File bobot/model AI disimpan di Google Drive:
+- Folder Google Drive: [Link Folder Model AI](https://drive.google.com/drive/folders/1blcKe8Ayy1D9EcbKTDTROKQjUcH943nv?usp=drive_link)
+- Isi file: `heeltoe_sentiment_classifier.joblib`, `heeltoe_service_classifier.joblib`
+
 ## Fitur aplikasi
 
 - **Website publik:** landing page, profil usaha, informasi layanan, booking jemput, dan formulir kontak dengan navigasi responsif untuk perangkat seluler.
