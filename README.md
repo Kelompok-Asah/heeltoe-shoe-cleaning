@@ -6,7 +6,7 @@ Full-stack web application untuk mendukung operasional UMKM **HeelToe Shoe Clean
 
 ## Model AI
 File bobot/model AI disimpan di Google Drive:
-- Folder Google Drive: [Link Folder Model AI](https://drive.google.com/drive/folders/1blcKe8Ayy1D9EcbKTDTROKQjUcH943nv?usp=drive_link)
+- Folder Google Drive: [Link Folder Model AI](https://drive.google.com/drive/folders/1blcKe8Ayy1D9EcbKTDTROKOjUcH943nv?usp=drive_link)
 - Isi file: `heeltoe_sentiment_classifier.joblib`, `heeltoe_service_classifier.joblib`
 
 ## Fitur aplikasi
