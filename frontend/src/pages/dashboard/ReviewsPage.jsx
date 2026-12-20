@@ -138,7 +138,7 @@ export default function ReviewsPage() {
               <div className="label">Rata-rata rating</div>
               <div className="value">
                 {average.toFixed(2)}
-                <span className="review-kpi-star"> ?</span>
+                <span className="review-kpi-star" aria-hidden="true">★</span>
               </div>
               <div className="sub">Skala penilaian 1 sampai 5</div>
             </div>
@@ -215,7 +215,7 @@ export default function ReviewsPage() {
 
                     return (
                       <div className="review-rating-row" key={rating}>
-                        <strong>{rating} ?</strong>
+                        <strong>{rating} <span aria-hidden="true">★</span></strong>
                         <div className="review-meter">
                           <div
                             className="review-meter-fill"
@@ -324,7 +324,7 @@ export default function ReviewsPage() {
                         <div>
                           <strong>{review.customer_name}</strong>
                           <span className="muted small">
-                            {' ? '}Order {review.order_code}
+                            {' · '}Order {review.order_code}
                           </span>
                         </div>
                         <span className="small muted">
@@ -334,7 +334,7 @@ export default function ReviewsPage() {
 
                       <div className="review-entry-rating">
                         <span className="review-stars">
-                          {'?'.repeat(Number(review.rating) || 0)}
+                          {'★'.repeat(Number(review.rating) || 0)}
                         </span>
                         <strong>{review.rating}/5</strong>
                       </div>

@@ -825,3 +825,14 @@
     gap: 7px;
   }
 }
+
+/* Review dashboard layout isolation:
+   Mencegah padding 72px dari section global site.css. */
+.review-page > .review-overview-grid > section.review-panel,
+.review-page > section.review-list-panel {
+  padding: 0;
+}
+
+.review-overview-grid {
+  align-items: stretch;
+}
